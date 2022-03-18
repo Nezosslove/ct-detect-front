@@ -24,7 +24,7 @@ spec:
   selector:
     matchLabels:
       app: ct-detect-front-detect
-  detect:
+  template:
     metadata:
       labels:
         app: ct-detect-front-detect
