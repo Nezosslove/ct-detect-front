@@ -1,0 +1,70 @@
+@import "variables";
+@import "btn";
+@import "layout";
+@import "table";
+#detect {
+  @extend .fm-button;
+  @extend .tree-container;
+  .sidebar-container {
+    overflow: hidden;
+    .is-horizontal {
+      display: none;
+    }
+    .el-scrollbar {
+      height: 100%;
+    }
+    .scrollbar-wrapper {
+      overflow-x: hidden!important;
+    }
+  }
+  .grid-row {
+    display: grid;
+    grid-detect-columns: minmax(130px, 250px) repeat(11, 1fr);
+    grid-detect-rows: repeat(12, 1fr);
+    grid-row-gap: $paddingPixel;
+    grid-column-gap: $paddingPixel;
+    height: inherit;
+  }
+
+  .tree-grid-item {
+    grid-area: 1/1/span 12/ span 1;
+    box-shadow: $boxShadow;
+    border-radius: $borderRadius;
+  }
+  .dict-panel-grid-item,.panel-grid-item{
+    grid-area: 1/2/span 12/ span 11;
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px;
+  }
+}
+.dialog-footer {
+  text-align: center;
+}
+::-webkit-scrollbar {
+  width: 4px;
+  height: 3px;
+}
+
+/* 滚动条有滑块的轨道部分 */
+::-webkit-scrollbar-track-piece {
+  background-color: transparent;
+  border-radius: 4px;
+}
+
+/* 滚动条滑块(竖向:vertical 横向:horizontal) */
+::-webkit-scrollbar-thumb {
+  cursor: pointer;
+  background-color:$mainColor;
+  border-radius: 5px;
+}
+
+/* 滚动条滑块hover */
+::-webkit-scrollbar-thumb:hover {
+  background-color: #999999;
+}
+
+/* 同时有垂直和水平滚动条时交汇的部分 */
+::-webkit-scrollbar-corner {
+  display: block;    /* 修复交汇时出现的白块 */
+}

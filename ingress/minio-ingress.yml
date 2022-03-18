@@ -1,0 +1,19 @@
+---
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: minio-ingress
+  namespace: minio
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/rewrite-target:  /detectStatic/$1
+    nginx.ingress.kubernetes.io/secure-backends: "true"
+    kubernetes.io/ingress.class: "detect"
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /static/static/(.*)
+            backend:
+              serviceName: minio-service
+              servicePort: 9000
