@@ -24,7 +24,7 @@ spec:
   selector:
     matchLabels:
       app: ct-detect-front-login
-  detect:
+  template:
     metadata:
       labels:
         app: ct-detect-front-login
