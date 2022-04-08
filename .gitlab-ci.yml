@@ -52,6 +52,8 @@ job-build:
     expire_in: 40min
 
 test_docker-build:
+  before_script:
+    - docker login http://192.1.80.36:5000 -u "admin" -p "chengtai123.com"
   variables:
     DOCKER_HOST: tcp://192.1.80.36:2375/
   only:
@@ -91,6 +93,8 @@ test_k8s-deploy:
     - kubectl apply -f ingress
 
 tag-build:
+  before_script:
+    - docker login http://192.1.80.36:5000 -u "admin" -p "chengtai123.com"
   variables:
     DOCKER_HOST: tcp://192.1.80.36:2375/
   only:
