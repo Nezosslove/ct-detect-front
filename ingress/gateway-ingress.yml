@@ -8,8 +8,8 @@ spec:
   type: ClusterIP
   ports:
   - protocol: TCP
-    port: 8001
-    targetPort: 8001
+    port: 39060
+    targetPort: 39060
   selector:
     app: ct-detect-gateway
 
@@ -32,4 +32,4 @@ spec:
       - path: /api(/|$)(.*)
         backend:
           serviceName: ct-detect-gateway
-          servicePort: 8001
+          servicePort: 39060
