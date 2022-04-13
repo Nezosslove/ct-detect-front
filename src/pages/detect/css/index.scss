@@ -1,7 +1,11 @@
 @import "variables";
+@import "element";
 @import "btn";
+@import "utils";
 @import "layout";
 @import "table";
+@import "components";
+@import "tree";
 #detect {
   @extend .fm-button;
   @extend .tree-container;
@@ -42,8 +46,8 @@
   text-align: center;
 }
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 3px;
+  width: 8px;
+  height: 8px;
 }
 
 /* 滚动条有滑块的轨道部分 */

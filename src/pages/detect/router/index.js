@@ -4,7 +4,9 @@ import store from '@/pages/detect/store/index';
 import menuApi from '@/api/back/menu/index';
 import userApi from '@/api/back/user/index';
 import { getToken, getRefreshToken } from '@/common/js/auth';
+
 Vue.use(VueRouter);
+
 const routes = [
   {
     path: '/',
@@ -52,7 +54,13 @@ function setChildrenRoute (list) {
       sessionStorage.setItem('currentSubsystemId', Pmenu.id);
       Pmenu.children = [];
       Pmenu.redirect = Pmenu.redirect ? Pmenu.redirect : '';
-      const index = { router: `${Pmenu.redirect}`, component: '/home/index', name: '首页', type: 'module' };
+
+      const index = {
+        router: `${Pmenu.redirect}`,
+        component: '/home/index',
+        name: '个人工作台',
+        type: 'module'
+      };
       Pmenu.children.push(index);
       systemMenu = Pmenu;
       break;

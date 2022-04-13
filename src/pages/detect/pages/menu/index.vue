@@ -1,12 +1,12 @@
 <template>
-  <basic-layout>
-    <div class="left">
+  <div class="t-layout-inline">
+    <div class="t-layout-basis" style="width: 300px;">
       <left-tree ref="leftTree" @toForm="toForm" @toAdd="toAdd"></left-tree>
     </div>
-    <div class="right">
+    <div class="t-layout-auto">
       <add-edit ref="form" v-if="showForm" @refreshTree="refreshTreeFn"></add-edit>
     </div>
-  </basic-layout>
+  </div>
 </template>
 
 <script>

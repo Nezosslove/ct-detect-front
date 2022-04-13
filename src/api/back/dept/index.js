@@ -1,4 +1,4 @@
-import { postAsFormData, postAsRequestBody } from '@/common/js/httpMethods';
+import { get, postAsFormData, postAsRequestBody } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 /**
  * @Description 基础设置-机构管理API
@@ -17,13 +17,13 @@ export default {
    * @author wangkangzhang
    * @date 2021/6/16
   */
-  add: (obj, permissionFlag = false) => postAsFormData(`${constant.systemCode.back}/sys/bs/dept/add`, obj, permissionFlag),
+  add: (obj, permissionFlag = false) => get(`${constant.systemCode.back}/sys/bs/dept/add`, obj, permissionFlag),
   /**
    * @Description 编辑
    * @author wangkangzhang
    * @date 2021/6/16
    */
-  edit: (obj, permissionFlag = false) => postAsFormData(`${constant.systemCode.back}/sys/bs/dept/edit`, obj, permissionFlag),
+  edit: (obj, permissionFlag = false) => get(`${constant.systemCode.back}/sys/bs/dept/edit`, obj, permissionFlag),
   /**
    * @Description 获取树的信息
    * @author wangkangzhang
@@ -47,5 +47,7 @@ export default {
    * @author wangkangzhang
    * @date 2021/6/16
    */
-  dragDrop: (obj, permissionFlag = false) => postAsFormData(`${constant.systemCode.back}/sys/bs/dept/dragDrop`, obj, permissionFlag)
+  dragDrop: (obj, permissionFlag = false) => postAsFormData(`${constant.systemCode.back}/sys/bs/dept/dragDrop`, obj, permissionFlag),
+  /** 验证部门名称唯一性 */
+  validateDeptName: (obj, permissionFlag = false) => postAsFormData(`${constant.systemCode.back}/sys/bs/dept/validate/name`, obj, permissionFlag)
 };

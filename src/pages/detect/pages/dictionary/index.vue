@@ -1,12 +1,12 @@
 <template>
-  <basic-layout>
-    <div class="left">
+  <div class="t-layout-inline">
+    <div class="t-layout-basis" style="width: 300px;">
       <left-tree ref="leftTree" @toList="toList"></left-tree>
     </div>
-    <div class="right">
+    <div class="t-layout-auto">
       <list ref="list" v-if="showList" @refreshTree="refreshTree"></list>
     </div>
-  </basic-layout>
+  </div>
 </template>
 
 <script>

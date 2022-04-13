@@ -3,7 +3,7 @@ $paddingPixel: 16px;
 $borderRadius: 8px;
 $headerHeight: 100px;
 $sideBarHideWidth: 54px;
-$sideBarExpandWidth: 200px;
+$sideBarExpandWidth: 278px;
 $mainColor: #5088c1;
 $mainColor1: #38a1b4;
 $commonHeight: calc(100vh - 132px);
@@ -11,3 +11,5 @@ $boxShadow-top-left: 0px 0px 2px #BABECC;
 $boxShadow-bottom-right: 0px 0px 2px #BABECC;
 $boxShadow: $boxShadow-top-left,$boxShadow-bottom-right;
 $pageContentHeight: calc(100vh - 132px); //减掉头部100px及16px的padding值
+
+$color-primary: #004D8C;

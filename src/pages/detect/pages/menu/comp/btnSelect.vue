@@ -2,11 +2,11 @@
   <div ref="btnSelectContainer" class="btn-select-containner">
     <el-popover
       placement="bottom"
-      :width="popoverWidth"
+      :width="500"
       trigger="click">
       <el-row class="btn-row" v-for="(item, index) in dictionaryListObj" :key="index">
-        <el-col class="col-item" :span="3">{{item.name}}:</el-col>
-        <el-col :span="21">
+        <el-col class="col-item" :span="4">{{item.name}}:</el-col>
+        <el-col :span="20">
             <el-checkbox v-for="(listItem, index2) in item.list" :label="listItem.displayValue" :checked=listItem.checked :key="index2" @change="(val) => {changeFn(listItem,val)}">{{listItem.displayName}}</el-checkbox>
         </el-col>
       </el-row>
