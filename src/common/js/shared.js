@@ -1,0 +1,88 @@
+export function isDef (v) {
+  return v !== undefined && v !== null;
+}
+
+export function isString (obj) {
+  return typeof obj === 'string';
+}
+
+const _toString = Object.prototype.toString;
+
+export function isPlainObject (obj) {
+  return _toString.call(obj) === '[object Object]';
+}
+
+export function isFunction (obj) {
+  return typeof obj === 'function';
+}
+
+export function noop () {}
+
+export function isEmptyArray (val) {
+  return !Array.isArray(val) || val.length === 0;
+}
+
+export function dispatch (componentName, eventName, params) {
+  let parent = this.$parent || this.$root;
+  let name = parent.$options.componentName;
+
+  while (parent && (!name || name !== componentName)) {
+    parent = parent.$parent;
+
+    if (parent) {
+      name = parent.$options.componentName;
+    }
+  }
+  if (parent) {
+    parent.$emit.apply(parent, [eventName].concat(params));
+  }
+}
+
+const isArray = Array.isArray;
+
+export function isEmptyValue (value) {
+  if (value === undefined || value === null) {
+    return true;
+  }
+
+  if (isArray(value) && !value.length) {
+    return true;
+  }
+
+  return isString(value) && !value.trim().length;
+}
+
+function __required (rule, value, callback) {
+  if (isEmptyValue(value)) {
+    callback(new Error(rule.message));
+  } else {
+    callback();
+  }
+}
+
+export function validateRequired (trigger = 'blur') {
+  return {
+    required: true,
+    validator: __required,
+    message: '* 非空选项',
+    trigger
+  };
+}
+
+const RE = /^(?![\d]+$)(?![a-zA-Z]+$)(?![^\da-zA-Z]+$).{6,50}$/;
+
+export function validatePassword (rule, value, callback) {
+  if (value && !RE.test(value)) {
+    callback(new Error('请输入6~50个数字和字符的组合，区分大小写！'));
+  } else {
+    callback();
+  }
+}
+
+export function guid (prefix) {
+  let uid = 0;
+
+  return function () {
+    return `${prefix}_${++uid}`;
+  };
+}

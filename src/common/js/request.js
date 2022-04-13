@@ -12,7 +12,8 @@ import {
 /* 定义一个全局刷新标志 */
 window.isRefreshing = false;
 axios.defaults.withCredentials = false; // 不携带cookies
-const developMentUrl = 'http://127.0.0.1:39060'; // 开发环境下请求后台接口的url地址，可自行修改
+// const developMentUrl = 'http://192.1.40.173:39060'; // 侯晓辉
+const developMentUrl = 'http://192.1.80.36:30701/api';
 const axiosBaseUrl = process.env.NODE_ENV === 'development' ? developMentUrl : process.env.VUE_APP_BASE_URL;
 /* 定义一个token过期之后发来的请求收集数组 */
 let refreshAPI = [];
@@ -114,7 +115,7 @@ service.interceptors.request.use(config => {
     return config;
   }
   if (getToken() !== undefined) { // 携带access_token
-    config.headers.zltoken = `zltoken ${getToken()}`;
+    config.headers.CTtoken = `CTtoken ${getToken()}`;
   } else { // token已过期或者未登录
     if (getRefreshToken() !== undefined) { // 刷新令牌还未过期
       const retry = suspendRequest(config); // 刷新验证令牌期间所有请求都挂起
