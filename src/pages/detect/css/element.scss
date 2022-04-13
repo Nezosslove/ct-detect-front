@@ -1,0 +1,28 @@
+@import "variables";
+
+.el-checkbox__input.is-checked .el-checkbox__inner, .el-checkbox__input.is-indeterminate .el-checkbox__inner {
+  background-color: $color-primary;
+  border-color: $color-primary;
+}
+
+.el-checkbox__inner {
+  width: 16px;
+  height: 16px;
+
+  &:hover {
+    border-color: $color-primary;
+  }
+
+  &::after {
+    height: 8px;
+    width: 4px;
+    border-width: 2px;
+  }
+}
+
+.el-checkbox__input.is-indeterminate .el-checkbox__inner::before {
+  transform: scale(1);
+  left: 1px;
+  right: 1px;
+  top: 6px;
+}

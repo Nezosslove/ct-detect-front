@@ -7,6 +7,10 @@ import SvgIcon from '@/components/svgIcon';
 import table from '@/components/table';
 import loading from '@/components/loading/loading';
 import ctSelectTree from '@/components/selectTree/index';
+import ProxyTable from './proxy-table';
+import ProxyButton from './proxy-button';
+import ProxyTree from './proxy-tree';
+import ProxyTreeSelect from './proxy-tree-select';
 
 Vue.component('svg-icon', SvgIcon);
 // 组件库的组件以ct-开头
@@ -25,4 +29,8 @@ Vue.component('ct-date-picker', DatePicker); // 日期选择器
 Vue.component('ct-table', table); // 表格
 Vue.component('ct-uploader', uploader); // 上传组件
 Vue.component('ct-select-tree', ctSelectTree); // 默认下拉选择树
+Vue.component('ProxyTable', ProxyTable);
+Vue.component('ProxyButton', ProxyButton);
+Vue.component('ProxyTree', ProxyTree);
+Vue.component('ProxyTreeSelect', ProxyTreeSelect);
 Vue.directive('ctLoading', loading); // loading组件是以指令形式存在

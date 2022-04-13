@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="15.998" viewBox="0 0 16 15.998">
+  <g id="icon_search" transform="translate(-234 -380)">
+    <rect id="矩形_1158" data-name="矩形 1158" width="15.998" height="15.998" transform="translate(234 380)" fill="#fff" opacity="0"/>
+    <g id="组_3437" data-name="组 3437" transform="translate(234.002 380)">
+      <path id="路径_1457" data-name="路径 1457" d="M221.3,227.328a6.263,6.263,0,1,0,6.263,6.263A6.245,6.245,0,0,0,221.3,227.328Zm0,10.874a4.612,4.612,0,1,1,4.612-4.612A4.593,4.593,0,0,1,221.3,238.2Z" transform="translate(-215.04 -227.328)" fill="#004d8c"/>
+      <path id="路径_1458" data-name="路径 1458" d="M541.3,551.543h0a1.238,1.238,0,0,1-1.708,0l-5.067-5.067,1.708-1.708,5.067,5.067A1.238,1.238,0,0,1,541.3,551.543Z" transform="translate(-525.646 -535.943)" fill="#004d8c"/>
+    </g>
+  </g>
+</svg>

@@ -16,14 +16,6 @@
         :cell-style="cellStyle"
         row-key="id"
       >
-<!--        <el-table-column-->
-<!--          label="序号"-->
-<!--          type="index"-->
-<!--          align="center"-->
-<!--          width="70px"-->
-<!--          header-align="center"-->
-<!--        >-->
-<!--        </el-table-column>-->
         <el-table-column
           label="名称"
           align="center"

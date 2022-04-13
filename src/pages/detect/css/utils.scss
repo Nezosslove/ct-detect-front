@@ -1,0 +1,47 @@
+@mixin make-offset($attr, $abbr) {
+  $direction: $attr, top, right, bottom, left;
+
+  @each $item in $direction {
+    $_abbr_: nth($abbr, index($direction, $item));
+
+    @for $i from 0 through 5 {
+      .t-#{$_abbr_}-#{$i * 8} {
+        @if $item == $attr {
+          #{$attr}: $i * 8 + px;
+        } @else {
+          #{$attr}-#{$item}: $i * 8 + px;
+        }
+      }
+    }
+  }
+}
+
+@mixin make-size($attr, $abbr) {
+  @for $i from 1 through 20 {
+    .t-#{$abbr}-#{$i * 5} {
+      #{$attr}: $i * 5 * 1%;
+    }
+  }
+}
+
+@mixin make-border() {
+  $direction: top, right, bottom, left;
+
+  @each $item in $direction {
+    $_abbr_: nth((t, r, b, l), index($direction, $item));
+
+    .t-bd-#{$_abbr_} {
+      border-#{$item}: 1px solid #E4E7ED;
+    }
+  }
+}
+
+@include make-offset(margin, (mm, mt, mr, mb, ml));
+
+@include make-offset(padding, (pp, pt, pr, pb, pl));
+
+@include make-size(width, w);
+
+@include make-size(height, h);
+
+@include make-border();

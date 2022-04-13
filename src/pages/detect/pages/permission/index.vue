@@ -1,12 +1,12 @@
 <template>
-  <basic-layout>
-    <div class="left">
+  <div class="t-layout-inline">
+    <div class="t-layout-basis">
       <left-tree @toPanel="toPanel"/>
     </div>
-    <div class="right">
+    <div class="t-layout-auto">
       <panel ref="panel" v-if="showPanel"/>
     </div>
-  </basic-layout>
+  </div>
 </template>
 <script>
 import leftTree from './comp/tree';

@@ -1,7 +1,13 @@
 <template>
   <div class="container" v-loading="loading">
     <div class="form-container">
-      <el-form :model="formData" :rules="rules" ref="ctForm" label-width="150px">
+      <el-form
+        ref="ctForm"
+        :model="formData"
+        :rules="rules"
+        label-width="150px"
+        size="small"
+      >
         <el-row type="flex" class="row-bg" :gutter="20">
           <el-col :span="12">
             <el-form-item label="编码：" prop="code">

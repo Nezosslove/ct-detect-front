@@ -7,7 +7,10 @@ export default {
   state: {
     systemTitle: '样板系统', // 系统标题
     personalMsg: {}, // 个人信息
-    isCollapse: false // 是否折叠菜单
+    isCollapse: false, // 是否折叠菜单
+    workplace: '/detect/index',
+    tabItems: [],
+    activeTab: null
   },
   mutations: {
     SET_COLLAPSE: (state, value) => {
@@ -17,6 +20,34 @@ export default {
       state.personalMsg = value;
     }
   },
-  actions: {},
+  actions: {
+    addTab ({ state, dispatch, commit }, tab) {
+      if (tab.path === state.workplace) {
+        return;
+      }
+
+      if (state.tabItems.some(v => v.path === tab.path)) {
+        dispatch('setActiveTab', tab.path);
+        return;
+      }
+
+      state.tabItems.push(tab);
+      dispatch('setActiveTab', tab.path);
+    },
+    removeTab ({ state }, { path, type }) {
+      if (type === 'all') {
+        state.tabItems = [];
+      } else if (type === 'others') {
+        state.tabItems = state.tabItems.filter(tab => tab.path === path);
+      } else {
+        const index = state.tabItems.findIndex(tab => tab.path === path);
+
+        state.tabItems.splice(index, 1);
+      }
+    },
+    setActiveTab ({ state }, path) {
+      state.activeTab = path;
+    }
+  },
   getters: {}
 };

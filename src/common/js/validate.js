@@ -5,7 +5,6 @@
  */
 function validateRequiredFn (rule, value, callback) {
   setTimeout(() => {
-    console.log(value);
     if ((value !== 0 && !value) || (value + '').toString().trim() === '') {
       callback(new Error('* 非空选项!'));
     } else {
