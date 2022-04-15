@@ -33,7 +33,7 @@
               :checkable="true"
               :disabled="disabled"
               @change="onChange"
-            ></ProxyTree>
+            />
           </el-col>
         </el-row>
         <el-row v-if="currentStep === 3" class="user">
