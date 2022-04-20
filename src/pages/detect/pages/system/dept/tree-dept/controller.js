@@ -18,11 +18,26 @@ export default {
   },
   methods: {
     async init () {
-      const { data } = await api.getTree({}, true);
+      const { data } = await api.getTree({});
 
       if (data.code === 200) {
-        this.dataSource = data.data.list || [];
+        this.dataSource = Object.freeze(data.data.list || []);
+
+        setTimeout(() => {
+          const zTreeObj = this.zTreeObj;
+
+          if (zTreeObj && this.selectedNode) {
+            const node = zTreeObj.getNodeByParam('id', this.selectedNode.id);
+
+            if (node) {
+              zTreeObj.selectNode(node);
+            }
+          }
+        }, 300);
       }
+    },
+    onRegister (zTreeObj) {
+      this.zTreeObj = zTreeObj;
     },
     handleActions (action) {
       const { $ActionTypes, selectedNode } = this;

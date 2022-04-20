@@ -298,3 +298,31 @@
   }
 }
 
+.t-color-picker {
+  display: flex;
+  align-items: center;
+}
+
+.t-custom-tree-node {
+  flex: 1;
+  display: flex;
+  align-items: center;
+
+  .t-custom-tree-node-icons {
+    padding: 0 24px;
+    display: none;
+
+    .svg-icon {
+      display: inline-block;
+      vertical-align: middle;
+      margin: 0 8px;
+    }
+  }
+
+  &:hover {
+    .t-custom-tree-node-icons {
+      display: block;
+    }
+  }
+}
+

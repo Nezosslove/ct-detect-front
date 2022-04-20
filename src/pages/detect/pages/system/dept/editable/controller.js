@@ -127,7 +127,7 @@ export default {
       this.getTree();
     },
     async getTree () {
-      const { data } = await api.getTree({}, true);
+      const { data } = await api.getTree({});
 
       if (data.code === 200) {
         this.dataSource = data.data.list || [];

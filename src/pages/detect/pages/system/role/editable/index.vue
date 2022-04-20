@@ -41,7 +41,7 @@
           <div class="list-user">
             <div
               class="list-user-item"
-              v-for="(item, index) in selectedUserList"
+              v-for="(item, index) of selectedUserList"
               :key="item.id"
             >
               <span>{{ item.username }}({{ item.phone }})</span>
@@ -73,7 +73,7 @@
         <div class="t-layout-auto">
           <el-checkbox-group v-model="userIds" @change="onCheckUserChange">
             <el-checkbox
-              v-for="item in usersFilter"
+              v-for="item of usersFilter"
               :label="item.id"
               :key="item.id"
             >
