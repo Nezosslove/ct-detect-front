@@ -96,15 +96,19 @@ export default {
       }
     },
     fmtResult (result) {
-      const { accountStatusList, list, roleList, entity } = result;
+      const { accountStatusList = [], list, roleList, entity } = result;
 
       this.accountStatusList = Object.freeze(accountStatusList);
       this.deptList = Object.freeze(list);
       this.roleList = Object.freeze(roleList);
 
-      const { roleIds } = entity;
+      const { roleIds, status } = entity;
 
       entity.roleIds = roleIds ? roleIds.split(',') : [];
+
+      if (!status && accountStatusList[0]) {
+        entity.status = accountStatusList[0].displayValue;
+      }
 
       this.formData = entity;
     },

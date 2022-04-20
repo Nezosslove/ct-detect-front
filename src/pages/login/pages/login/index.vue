@@ -1,7 +1,10 @@
 <template>
   <div class="login-page">
     <div class="login-panel">
-      <div class="login-header">试验检测平台</div>
+      <div class="login-header">
+        <h2>试验检测平台</h2>
+        <h4>Test and detection platform</h4>
+      </div>
       <el-form
         ref="loginForm"
         :model="loginForm"
@@ -41,9 +44,17 @@
           </span>
           </el-form-item>
         </el-tooltip>
-        <el-checkbox v-model="remember">记住账号密码</el-checkbox>
+        <el-checkbox v-model="remember">记住账号与密码</el-checkbox>
         <el-button :loading="loading" type="primary" @click="handleLogin">登 录</el-button>
       </el-form>
+    </div>
+    <div class="app-code">
+      <div class="app-code-title">扫码下载</div>
+      <div class="app-code-picture"></div>
+    </div>
+    <div class="copyright">
+      <p>注：推荐使用 谷歌(Chrome)浏览器</p>
+      <p>版权所有: 广东诚泰交通科技发展有限公司</p>
     </div>
   </div>
 </template>
@@ -249,7 +260,7 @@ export default {
       height: 54px;
       line-height: 54px;
       color: #000000;
-      background-color: rgba(#0E2F4A, .22);
+      background-color: rgba(#C4C4C4, .13);
       border: 0;
       border-radius: 30px;
     }
@@ -262,19 +273,24 @@ export default {
       border: 0;
       padding: 0;
       border-radius: 30px;
+      box-shadow: 0 10px 24px rgba(44, 102, 200, 0.28);
     }
 
     .el-checkbox {
       margin-bottom: 20px;
 
       .el-checkbox__inner {
-        border: 1px solid #ffffff;
+        border: 1px solid #666666;
         border-radius: 50%;
         background-color: transparent;
       }
 
+      .el-checkbox__inner::after {
+        border-color: #666666;
+      }
+
       .el-checkbox__label {
-        color: #ffffff;
+        color: #666666;
         padding-left: 8px;
       }
     }
@@ -294,24 +310,35 @@ export default {
     position: absolute;
     bottom: 180px;
     right: 200px;
-    width: 426px;
-    height: 520px;
-    padding: 72px 45px;
-    background-color: rgba(17, 48, 74, 0.39);
+    width: 415px;
+    height: 500px;
+    padding: 48px 45px;
+    background-color: #ffffff;
     border-radius: 8px;
     box-sizing: border-box;
   }
 
   .login-header {
-    line-height: 1;
-    font-size: 36px;
-    font-weight: bold;
-    letter-spacing: .1em;
-    color: #ffffff;
     text-align: center;
-    margin-bottom: 70px;
     user-select: none;
-    -webkit-box-reflect: below 1px -webkit-gradient(linear, 0 0, 0 100%, from(transparent), color-stop(.2, transparent), to(rgba(0, 0, 0, .2)));
+
+    h2 {
+      line-height: 60px;
+      font-size: 42px;
+      color: #004D8C;
+      font-weight: normal;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    h4 {
+      line-height: 20px;
+      font-size: 16px;
+      color: rgba(#222222, .67);
+      font-weight: normal;
+      margin-top: 0;
+      margin-bottom: 46px;
+    }
   }
 
   .show-pwd {
@@ -323,5 +350,48 @@ export default {
     font-size: 16px;
     cursor: pointer;
     user-select: none;
+  }
+
+  .app-code {
+    position: absolute;
+    bottom: 25px;
+    left: 0;
+    display: flex;
+
+    .app-code-title {
+      flex-grow: 0;
+      width: 40px;
+      height: 160px;
+      padding: 30px 10px;
+      line-height: 1.4;
+      font-size: 18px;
+      text-align: center;
+      color: #ffffff;
+      background-color: #004D8C;
+      border-radius: 0 16px 16px 0;
+      box-sizing: border-box;
+    }
+
+    .app-code-picture {
+      width: 140px;
+      height: 140px;
+      background-color: #ffffff;
+      border-radius: 0 16px 16px 0;
+      margin-top: 10px;
+    }
+  }
+
+  .copyright {
+    position: absolute;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 18px;
+    color: #ffffff;
+    text-align: center;
+
+    p {
+      margin: 8px 0;
+    }
   }
 </style>

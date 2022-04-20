@@ -1,17 +1,27 @@
 import { get, postAsFormData, postAsRequestBody } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
-/**
- *用户模块api
- *@author chenguang
- *@date 2020/10/1 11:23
- */
+
+const prefix = `${constant.systemCode.back}/sys/bs/user`;
+
 export default {
   /** 获取用户列表数据 */
-  listJson: obj => get(`${constant.systemCode.back}/sys/bs/user/listJson`, obj, true),
+  listJson: obj => get(`${prefix}/listJson`, obj, true),
+
   /** 重置密码 */
-  resetPwd: obj => postAsRequestBody(`${constant.systemCode.back}/sys/bs/user/resetPwd`, obj, true),
+  resetPwd: obj => postAsRequestBody(`${prefix}/resetPwd`, obj, true),
+
   /** 修改密码 */
-  changePwd: obj => postAsRequestBody(`${constant.systemCode.back}/sys/bs/user/changePwd`, obj, true),
+  changePwd: obj => postAsRequestBody(`${prefix}/changePwd`, obj, true),
+
+  /** 验证员工号唯一性 */
+  validateEmployeeNumber: (obj, permissionFlag = false) => get(`${prefix}/validate/employeeNumber`, obj, permissionFlag),
+
+  /** 验证用户名唯一性 */
+  validateLoginName: (obj, permissionFlag = false) => get(`${prefix}/validate/loginname`, obj, permissionFlag),
+
+  /** 验证手机号码唯一性 */
+  validatePhone: (obj, permissionFlag = false) => get(`${prefix}/validate/phone`, obj, permissionFlag),
+
   /**
    *登录
    *@author chenguang
@@ -85,11 +95,5 @@ export default {
    * @author wangkangzhang
    * @date 2021/6/18
    */
-  listAllJson: (obj, permissionFlag = false) => postAsFormData(`${constant.systemCode.back}/sys/bs/role/listAllJson`, obj, permissionFlag),
-  /** 验证员工号唯一性 */
-  validateEmployeeNumber: (obj, permissionFlag = false) => get(`${constant.systemCode.back}/sys/bs/user/validate/employeeNumber`, obj, permissionFlag),
-  /** 验证用户名唯一性 */
-  validateLoginName: (obj, permissionFlag = false) => get(`${constant.systemCode.back}/sys/bs/user/validate/loginname`, obj, permissionFlag),
-  /** 验证手机号码唯一性 */
-  validatePhone: (obj, permissionFlag = false) => get(`${constant.systemCode.back}/sys/bs/user/validate/phone`, obj, permissionFlag)
+  listAllJson: (obj, permissionFlag = false) => postAsFormData(`${constant.systemCode.back}/sys/bs/role/listAllJson`, obj, permissionFlag)
 };
