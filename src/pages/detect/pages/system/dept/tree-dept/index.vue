@@ -12,6 +12,7 @@
         :setting="setting"
         :dataSource="dataSource"
         @click="onNodeClick"
+        @register="onRegister"
       />
     </div>
   </div>

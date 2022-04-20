@@ -64,7 +64,7 @@ export default {
           return (username && username.includes(search)) || (phone && phone.includes(search));
         });
       }
-      return userList;
+      return userList.sort((a, b) => (a.sortOrder - b.sortOrder));
     }
   },
   created () {
@@ -169,7 +169,9 @@ export default {
         return { id, type, url: actionUrl };
       });
 
-      _formData.userIds = this.selectedUserList.map(item => item.id).join(',');
+      const selectedUserList = this.selectedUserList.sort((a, b) => (a.sortOrder - b.sortOrder));
+
+      _formData.userIds = selectedUserList.map(item => item.id).join(',');
 
       return _formData;
     },
@@ -213,6 +215,7 @@ export default {
         }
       });
 
+      this.selectedUserList = selectedUserList.sort((a, b) => (a.sortOrder - b.sortOrder));
       this.showAssociatedUsersDialog = false;
     },
     onUserDelete (user, index) {

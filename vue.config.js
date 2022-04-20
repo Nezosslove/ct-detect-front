@@ -12,7 +12,7 @@ function resolve (dir) {
 }
 const systemList = new Map([
   ['login', '登录页'],
-  ['detect', '实验检测系统']
+  ['detect', '试验检测平台']
 ]);
 /**
  * 静态公共css文件
