@@ -80,7 +80,8 @@ export default {
     async getTree () {
       const { data } = await menuApi.getTree({}, true);
       if (data.code === this.$constant.responseCode.OK) {
-        this.readerAsTree(data.data.list);
+        this.treeData = data.data.list;
+        // this.readerAsTree(data.data.list);
         this.setBtns(data);
       }
     },

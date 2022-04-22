@@ -1,4 +1,4 @@
-import { get, postAsRequestBody } from '@/common/js/httpMethods';
+import { get, postAsRequestBody, postAsFormData } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 
 const prefix = `${constant.systemCode.back}/sys/bs/mobile/appDesk`;
@@ -8,7 +8,7 @@ export default {
   getTree: (params, config = {}) => get(`${prefix}/getTree`, params, config),
 
   /** 新增 */
-  add: (params, config = {}) => postAsRequestBody(`${prefix}/add`, params, config),
+  add: (params, config = {}) => get(`${prefix}/add`, params, config),
 
   /** 编辑 */
   edit: (params, config = {}) => get(`${prefix}/edit`, params, config),
@@ -20,14 +20,11 @@ export default {
   dragDrop: (obj, requestParams = {}) => postAsRequestBody(`${prefix}/dragDrop`, obj, requestParams),
 
   /** 删除 */
-  remove: (params, config = {}) => get(`${prefix}/remove`, params, config),
+  remove: (params, config = {}) => postAsFormData(`${prefix}/remove`, params, config),
 
-  /** 人员 */
-  getUserTree: (params, config = {}) => postAsRequestBody('backstage/sys/bs/user/getTree', params, config),
+  /** 验证编码 */
+  validateCode: obj => get(`${prefix}/validate/code`, obj, true),
 
-  /** 角色 */
-  getRoleTree: (params, config = {}) => postAsRequestBody('backstage/sys/bs/role/getTree', params, config),
-
-  /** 获取字典 */
-  getDictionary: (params, config = {}) => get('backstage/sys/bs/dictionary/listByValue', params, config)
+  /** 验证名称 */
+  validateName: obj => get(`${prefix}/validate/name`, obj, true)
 };

@@ -3,6 +3,7 @@ import api from '@/api/back/dict';
 export default {
   data () {
     return {
+      search: '',
       defaultProps: {
         children: 'children',
         label: 'text'
@@ -14,11 +15,23 @@ export default {
   created () {
     this.init();
   },
+  watch: {
+    search (val) {
+      this.$nextTick(() => {
+        const elTree = this.$refs.elTree;
+
+        if (elTree) {
+          elTree.filter(val);
+        }
+      });
+    }
+  },
   methods: {
-    init () {
-      this.getTree();
+    init (current) {
+      this.search = '';
+      this.getTree(current);
     },
-    async getTree () {
+    async getTree (current) {
       try {
         const { data } = await api.getTree({});
 
@@ -27,15 +40,21 @@ export default {
 
           this.actionButtons = Object.freeze(operateBtn);
           this.dataSource = Object.freeze(list);
+
+          this.$nextTick(() => {
+            const elTree = this.$refs.elTree;
+
+            if (current && elTree) {
+              const node = elTree.getNode(current);
+
+              if (node) {
+                elTree.setCurrentKey(node.data.id);
+                this.onNodeClick(node.data);
+              }
+            }
+          });
         }
       } catch (e) {}
-    },
-    async onNodeClick (node, data) {
-      if (this.actionButtons.includes('edit')) {
-        this.$emit('dispatch', { action: this.$ActionTypes.SHOW, record: data });
-      } else {
-        this.$message.warning('您无权查看该内容！');
-      }
     },
     filterNodes (value, data) {
       if (!value) return true;
@@ -77,25 +96,37 @@ export default {
 
         if (_data.code === 200) {
           this.$message.success('删除成功');
+          this.$emit('after-remove');
           this.init();
         } else {
           this.$message.error(data.msg);
         }
       });
     },
+    onNodeClick (data) {
+      if (data.id === 'root') {
+        return this.$message.info('根节点无法编辑！');
+      }
+
+      if (this.actionButtons.includes('edit')) {
+        this.$emit('dispatch', { action: this.$ActionTypes.SHOW, record: data });
+      } else {
+        this.$message.warning('您无权查看该内容！');
+      }
+    },
     renderNodeContent (h, { node, data }) {
-      const { type, text } = data;
+      const { type, id, text } = data;
       const { actionButtons } = this;
 
       return (
-        <span class="t-custom-tree-node" onClick={() => this.onNodeClick(node, data)}>
-          {type === '1' && <svg-icon size={16} iconClass="dictionaryIndex" />}
+        <span class="t-custom-tree-node">
           {type === '0' && <svg-icon size={16} iconClass="dictionaryContent" />}
+          {type === '1' && <svg-icon size={16} iconClass="dictionaryIndex" />}
           <span class="tree-node-label">{text}</span>
           <span class="t-custom-tree-node-icons">
-            {(type === '1' || data.id === 'root') && actionButtons.includes('add') && <svg-icon title="添加内容节点" size={16} iconClass="add" onClick={(evt) => this.doAdd(evt, node, data)} />}
-            {(type === '1' || data.id === 'root') && actionButtons.includes('addCatalog') && <svg-icon title="添加目录节点" size={16} iconClass="addCatalog" onClick={(evt) => this.doAddCatalog(evt, node, data)} />}
-            {type !== 'root' && actionButtons.includes('remove') && <svg-icon fill="#ec4141" title="删除" size={16} iconClass="delete" onClick={(evt) => this.doRemove(evt, node, data)} />}
+            {(type === '1' || id === 'root') && actionButtons.includes('add') && <svg-icon title="添加内容节点" size={14} iconClass="icon_new" onClick={(evt) => this.doAdd(evt, node, data)} />}
+            {(type === '1' || id === 'root') && actionButtons.includes('addCatalog') && <svg-icon title="添加目录节点" size={14} iconClass="addCatalog" onClick={(evt) => this.doAddCatalog(evt, node, data)} />}
+            {id !== 'root' && actionButtons.includes('remove') && <svg-icon title="删除" size={14} iconClass="icon_delete" onClick={(evt) => this.doRemove(evt, node, data)} />}
           </span>
         </span>
       );
