@@ -1,18 +1,16 @@
 <template>
-  <div class="t-layout-inline t-h-100">
-    <div class="t-layout-basis t-bd-r t-w-30">
+  <ProxySplitter class="t-h-100">
+    <template v-slot:aside>
       <TreeDept
         ref="treeDept"
         @dispatch="onDispatch"
       />
-    </div>
-    <div class="t-layout-auto t-pl-24">
-      <Editable
-        ref="treeAuth"
-        :params="params"
-      />
-    </div>
-  </div>
+    </template>
+    <Editable
+      ref="treeAuth"
+      :params="params"
+    />
+  </ProxySplitter>
 </template>
 
 <script>

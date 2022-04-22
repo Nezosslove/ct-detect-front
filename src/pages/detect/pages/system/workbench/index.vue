@@ -1,38 +1,52 @@
 <template>
-  <div class="t-layout-inline">
-    <div class="t-layout-basis">
-      <AppTree ref="appTree" @dispatch="onDispatch" />
-    </div>
-    <div class="t-layout-auto">
-      <Editable ref="editable" :params="params" @after-save="afterSave" />
-    </div>
-  </div>
+  <ProxySplitter class="t-h-100">
+    <template v-slot:aside>
+      <TreeApp
+        ref="treeApp"
+        @dispatch="onDispatch"
+        @after-remove="afterRemove"
+      />
+    </template>
+    <Editable
+      v-if="showEditable"
+      ref="editable"
+      :params="params"
+      @after-save="afterSave"
+    />
+  </ProxySplitter>
 </template>
 
 <script>
-import AppTree from './app-tree';
+import TreeApp from './tree-app';
 import Editable from './editable';
 
 export default {
   name: 'index',
   components: {
-    AppTree,
+    TreeApp,
     Editable
   },
   data () {
     return {
+      showEditable: false,
       params: {}
     };
   },
   methods: {
     onDispatch (params) {
       this.params = params;
+      this.showEditable = true;
       this.$nextTick(() => {
         this.$refs.editable.init(params);
       });
     },
-    afterSave () {
-      this.$refs.appTree.init();
+    afterSave (treeId) {
+      this.$refs.treeApp.init(treeId);
+    },
+    afterRemove (update) {
+      if (update) {
+        this.showEditable = false;
+      }
     }
   }
 };

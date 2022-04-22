@@ -62,7 +62,7 @@ export default {
           this.doAdd({ ...this.params, action });
           break;
         case $ActionTypes.EDIT:
-          this.doAdd({ action, record });
+          this.doEdit({ action, record });
           break;
         case $ActionTypes.REMOVE:
           this.doRemove(record);
@@ -96,12 +96,14 @@ export default {
       this.loading = false;
     },
     doAdd (params) {
+      this.dialogTitle = '新增';
       this.showDialog = true;
       this.$nextTick(() => {
         this.$refs.editable.init(params, 'listDict');
       });
     },
     doEdit (params) {
+      this.dialogTitle = '编辑';
       this.showDialog = true;
       this.$nextTick(() => {
         this.$refs.editable.init(params, 'listDict');
@@ -120,6 +122,7 @@ export default {
 
         if (data.code === 200) {
           this.$message.success('删除成功!');
+          this.$emit('after-remove', this.dataSource.length === 1);
           this.init();
         } else {
           this.$message.error(data.msg);

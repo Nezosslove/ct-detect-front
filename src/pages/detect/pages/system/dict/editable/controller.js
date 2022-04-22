@@ -132,8 +132,13 @@ export default {
         if (valid) {
           try {
             const { data } = await api.save(this.formData);
+
             if (data.code === 200) {
-              this.$emit('after-save');
+              const { id } = data.data.treeNode || {};
+
+              this.$emit('after-save', id);
+            } else {
+              this.$message.error(data.msg);
             }
           } catch (e) {}
         }
