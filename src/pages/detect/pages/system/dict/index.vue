@@ -1,36 +1,36 @@
 <template>
-  <div class="t-layout-inline t-h-100">
-    <div class="t-layout-basis t-w-25 t-pr-16 t-bd-r">
-      <DictTree
-        ref="dictTree"
+  <ProxySplitter class="t-h-100">
+    <template v-slot:aside>
+      <TreeDict
+        ref="treeDict"
         @dispatch="onDispatch"
+        @after-remove="afterRemoveTree"
       />
-    </div>
-    <div class="t-layout-auto t-pl-16">
-      <Editable
-        v-if="showEditable"
-        ref="editable"
-        :params="params"
-        @after-save="afterSave"
-      />
-      <ListDict
-        v-if="showListDict"
-        ref="listDict"
-        :params="params"
-      />
-    </div>
-  </div>
+    </template>
+    <Editable
+      v-if="showEditable"
+      ref="editable"
+      :params="params"
+      @after-save="afterSave"
+    />
+    <ListDict
+      v-if="showListDict"
+      ref="listDict"
+      :params="params"
+      @after-remove="afterRemoveDict"
+    />
+  </ProxySplitter>
 </template>
 
 <script>
-import DictTree from './dict-tree';
+import TreeDict from './tree-dict';
 import Editable from './editable';
 import ListDict from './list-dict';
 
 export default {
   name: 'index',
   components: {
-    DictTree,
+    TreeDict,
     Editable,
     ListDict
   },
@@ -75,9 +75,18 @@ export default {
         this.$refs.listDict.init(params);
       });
     },
-    afterSave () {
-      this.showDialog = false;
-      this.$refs.dictTree.init();
+    afterSave (treeMenu) {
+      this.$refs.treeDict.init(treeMenu);
+    },
+    afterRemoveTree () {
+      this.showEditable = false;
+      this.showListDict = false;
+    },
+    afterRemoveDict (update) {
+      if (update) {
+        this.showListDict = false;
+        this.$refs.treeDict.init();
+      }
     }
   }
 };

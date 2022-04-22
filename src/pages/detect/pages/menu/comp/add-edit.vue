@@ -173,6 +173,7 @@ export default {
         }
         this.setRules(this.formData.type); // 设置校验规则
         this.dictionaryBtnsList = data.data.dictionaryList;
+        console.log(this.dictionaryBtnsList);
         this.loading = false;
       }
     },

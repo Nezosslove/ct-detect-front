@@ -16,6 +16,7 @@ export default {
         label: 'text'
       },
       formData: {},
+      appSystemTypeList: [],
       userTree: [],
       roleTree: [],
       treeType: '',
@@ -26,10 +27,20 @@ export default {
     rules () {
       return {
         name: [
-          validateRequired()
+          validateRequired(),
+          {
+            validator: this.validateUniqueness(api.validateName, 'name'),
+            message: '该名称已存在',
+            trigger: 'blur'
+          }
         ],
         code: [
-          validateRequired()
+          validateRequired(),
+          {
+            validator: this.validateUniqueness(api.validateCode, 'code'),
+            message: '该编码已存在',
+            trigger: 'blur'
+          }
         ],
         appSystemType: [
           validateRequired()
@@ -54,67 +65,52 @@ export default {
       return [];
     }
   },
-  created () {
-    this.getAppTypeDict();
-  },
   methods: {
     init ({ action, record } = {}) {
       const { $ActionTypes } = this;
 
-      this.$nextTick(() => {
-        const form = this.$refs.crudForm;
-
-        if (form) {
-          form.clearValidate();
-          form.resetFields();
-        }
-      });
-
       switch (action) {
         case $ActionTypes.SHOW:
-          this.doShow(record.id);
+          this.doShow(record);
           break;
         case $ActionTypes.ADD:
-          this.doAdd(record.id);
+          this.doAdd(record);
           break;
         case $ActionTypes.EDIT:
-          this.doEdit(record.id);
-          break;
-        case $ActionTypes.RESET_PASSWORD:
-          this.disabled = false;
+          this.doEdit(record);
           break;
       }
     },
-    /** 獲取APP類型 */
-    async getAppTypeDict () {
+    async doAdd ({ parentId, parentIds }) {
       try {
-        const { data } = await api.getDictionary({ value: 'appSystemType' });
-        if ([200, 201].includes(data.code)) {
-          this.appSystemTypeList = data.data;
-        }
-      } catch (e) {}
-    },
-    async doAdd (id) {
-      try {
-        const { data } = await api.add({ parentId: id });
-        if ([200, 201].includes(data.code)) {
+        const { data } = await api.add({ parentId, parentIds });
+        if (data.code === 200) {
           const { entity, ...rest } = data.data;
 
-          this.fmtResult({ ...rest, entity: { ...entity, appSystemType: 'android' } });
+          this.fmtResult({
+            ...rest,
+            entity: {
+              ...entity,
+              appSystemType: 'android',
+              parentId,
+              parentIds
+            }
+          });
           this.disabled = false;
         }
       } catch (e) {}
     },
-    async doShow (id) {
+    async doShow ({ id }) {
       try {
         const { data } = await api.show({ id });
-        if ([200, 201].includes(data.code)) {
+
+        if (data.code === 200) {
           this.fmtResult(data.data);
           this.disabled = true;
         }
       } catch (e) {}
     },
-    async doEdit (id) {
+    async doEdit ({ id }) {
       try {
         const { data } = await api.edit({ id });
         if (data.code === this.$constant.responseCode.OK) {
@@ -123,10 +119,11 @@ export default {
         }
       } catch (e) {}
     },
-    fmtResult ({ entity, roles, users }) {
+    fmtResult ({ appSystemTypeList, roles, users, entity }) {
       this.formData = entity || {};
       this.roleTree = roles;
       this.userTree = users;
+      this.appSystemTypeList = Object.freeze(appSystemTypeList);
 
       const { scopeType, userIds, roleIds } = entity;
 
@@ -185,11 +182,13 @@ export default {
       this.$refs.elForm.validate(async valid => {
         if (valid) {
           const { data } = await api.save(this.fmtRequest(this.formData, this.treeType));
-          if (data.code === 201) {
+          if (data.code === 200) {
             this.$refs.uploader.handleConfirm();
             this.$message.success('保存成功！');
-            this.formData = {};
-            this.$emit('refresh');
+
+            const { id } = data.data.entity || {};
+
+            this.$emit('after-save', id);
           } else {
             this.$message.error(data.msg);
           }
@@ -198,12 +197,32 @@ export default {
       });
     },
     handleItemUploadSuccess ({ serverFilename }) {
-      this.formData.url = `/supervisionstatic/${serverFilename}`;
+      this.formData.url = `/default/${serverFilename}`;
     },
     handleTypeChange () {
       const elTree = this.$refs.elTree;
 
       elTree && elTree.setCheckedKeys([]);
+    },
+    /** 校验唯一性 */
+    validateUniqueness (api, field) {
+      const params = {
+        id: this.formData.id || ''
+      };
+
+      return async (rule, value, callback) => {
+        try {
+          const { data } = await api({ ...params, [field]: value });
+
+          if (data.code === 200) {
+            if (data.data) {
+              callback();
+            } else {
+              callback(rule.message);
+            }
+          }
+        } catch (e) {}
+      };
     }
   }
 };

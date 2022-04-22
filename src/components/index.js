@@ -11,6 +11,7 @@ import ProxyTable from './proxy-table';
 import ProxyButton from './proxy-button';
 import ProxyTree from './proxy-tree';
 import ProxyTreeSelect from './proxy-tree-select';
+import ProxySplitter from './proxy-splitter';
 
 Vue.component('svg-icon', SvgIcon);
 // 组件库的组件以ct-开头
@@ -33,4 +34,5 @@ Vue.component('ProxyTable', ProxyTable);
 Vue.component('ProxyButton', ProxyButton);
 Vue.component('ProxyTree', ProxyTree);
 Vue.component('ProxyTreeSelect', ProxyTreeSelect);
+Vue.component('ProxySplitter', ProxySplitter);
 Vue.directive('ctLoading', loading); // loading组件是以指令形式存在
