@@ -92,6 +92,7 @@ export default {
           const { data } = await api.save(this.formData);
 
           if (data.code === 200) {
+            this.$message.success('保存成功');
             this.$emit('after-save');
           } else {
             this.$message.error(data.msg);
@@ -117,6 +118,7 @@ export default {
       });
 
       if (data.code === 200) {
+        this.$message.success('保存成功');
         this.$emit('after-save');
       } else {
         this.$message.error(data.msg);

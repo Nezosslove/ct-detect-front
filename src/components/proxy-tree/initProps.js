@@ -160,7 +160,8 @@ export default function initProps (context) {
     },
     check: {
       enable: checkable,
-      chkStyle: multiple ? 'checkbox' : 'radio'
+      chkStyle: multiple ? 'checkbox' : 'radio',
+      radioType: 'all'
     },
     view: {
       selectedMulti: false,

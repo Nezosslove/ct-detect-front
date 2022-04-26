@@ -220,7 +220,7 @@ export default {
       const { checkable, zTreeObj } = this;
 
       if (checkable && zTreeObj) {
-        (zTreeObj.getNodes() || []).forEach(node => {
+        zTreeObj.getNodes().forEach(node => {
           if (node.chkDisabled !== disabled) {
             zTreeObj.setChkDisabled(node, disabled, true, true);
           }
@@ -247,7 +247,10 @@ export default {
 
         this.zTreeObj = zTreeObj;
         this._treeNodes = treeNodes;
-        this.setDisabledChecked(this.disabled);
+
+        if (this.disabled) {
+          this.setDisabledChecked(this.disabled);
+        }
 
         for (const { id, tId } of treeNodes) {
           if (_treeStore.has(id)) {
