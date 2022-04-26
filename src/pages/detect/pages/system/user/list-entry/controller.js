@@ -162,12 +162,12 @@ export default {
         }, true);
 
         if (data.code === 200) {
-          const { operateBtn, accountStatusList, tableList, total } = data.data;
+          const { operateBtn, accountStatusList, tableList } = data.data;
 
           this.actionButtons = Object.freeze(operateBtn || []);
           this.accountStatusList = Object.freeze(accountStatusList || []);
           this.dataSource = Object.freeze(tableList);
-          this.total = total;
+          this.total = data.total;
         }
       } catch (e) {}
 

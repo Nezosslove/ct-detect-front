@@ -44,6 +44,7 @@
             v-bind="$attrs"
             :current-page.sync="sCurrentPage"
             :page-size.sync="sPageSize"
+            :total="total"
             @size-change="$_handlePageSizeChange"
             @current-change="$_handleCurrentPageChange"
           />
@@ -92,6 +93,7 @@ export default {
       type: Number,
       default: 1
     },
+    total: Number,
     searchable: {
       type: Boolean,
       default: false

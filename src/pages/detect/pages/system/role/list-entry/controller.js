@@ -114,11 +114,11 @@ export default {
         });
 
         if (data.code === 200) {
-          const { operateBtn, tableList, total } = data.data;
+          const { operateBtn, tableList } = data.data;
 
           this.actionButtons = Object.freeze(operateBtn || []);
           this.dataSource = Object.freeze(tableList);
-          this.total = total;
+          this.total = data.total;
         }
       } catch (e) {}
 
