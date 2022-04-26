@@ -100,7 +100,6 @@ export default {
 
       const { valueStore } = this;
       const treeRef = this.$refs.tree;
-      const setCheckNode = treeRef.setCheckNode;
 
       value = value.split(',').filter(val => val);
 
@@ -114,11 +113,11 @@ export default {
 
         value.splice(i, 1);
 
-        setCheckNode(id, true);
+        treeRef.setCheckNode(id, true);
       }
 
       valueStore.forEach((value, key) => {
-        setCheckNode(key, false);
+        treeRef.setCheckNode(key, false);
         valueStore.delete(key);
       });
 
@@ -171,13 +170,22 @@ export default {
     /** 重置 */
     clearSelection () {
       const { valueStore, zTreeObj } = this;
+      const val = this.displayValue;
 
       valueStore.clear();
       this.displayValue = '';
       this.displayLabel = '';
 
       if (zTreeObj) {
-        zTreeObj.checkAllNodes(false);
+        if (this.multiple) {
+          zTreeObj.checkAllNodes(false);
+        } else {
+          const nodes = zTreeObj.getNodesByParam('id', val);
+
+          nodes.forEach(node => {
+            zTreeObj.checkNode(node, false);
+          });
+        }
       }
     },
     /** 清空 */
