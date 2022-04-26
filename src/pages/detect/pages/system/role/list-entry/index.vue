@@ -53,8 +53,8 @@
               <el-row :gutter="24">
                 <el-col :span="24">
                   <div class="t-flex-end">
-                    <ProxyButton :code="$ActionTypes.SEARCH" @click="handleActions" />
                     <ProxyButton :code="$ActionTypes.RESET" @click="handleActions" />
+                    <ProxyButton :code="$ActionTypes.SEARCH" @click="handleActions" />
                   </div>
                 </el-col>
               </el-row>

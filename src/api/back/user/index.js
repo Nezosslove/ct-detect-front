@@ -4,7 +4,7 @@ import constant from '@/common/js/constant';
 const prefix = `${constant.systemCode.back}/sys/bs/user`;
 
 export default {
-  /** 获取用户列表数据 */
+  /** 获取列表数据 */
   listJson: obj => get(`${prefix}/listJson`, obj, true),
 
   /** 重置密码 */
