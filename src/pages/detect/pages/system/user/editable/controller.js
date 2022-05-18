@@ -220,8 +220,8 @@ export default {
 
       return encryptor.encrypt(txt);
     },
-    filterTreeNode (treeNode) {
-      return treeNode.type === 'dept';
+    filterTreeNode () {
+      return true;
     }
   }
 };
