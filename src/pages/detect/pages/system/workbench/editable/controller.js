@@ -113,7 +113,7 @@ export default {
     async doEdit ({ id }) {
       try {
         const { data } = await api.edit({ id });
-        if (data.code === this.$constant.responseCode.OK) {
+        if (data.code === 200) {
           this.fmtResult(data.data);
           this.disabled = false;
         }

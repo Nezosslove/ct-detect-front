@@ -116,13 +116,16 @@ export default {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 24px;
+    padding: 16px 24px;
     font-size: 14px;
-    margin-bottom: 16px;
+    background-color: #f5f5f5;
     box-sizing: border-box;
+    border-radius: 2px;
+    margin: 0 16px 16px;
 
     .el-icon-delete {
       color: #FF2E2E;
+      cursor: pointer;
     }
   }
 }

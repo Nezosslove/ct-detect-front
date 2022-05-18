@@ -6,6 +6,7 @@
         :setting="setting"
         :dataSource="dataSource"
         @click="onNodeClick"
+        @register="onRegister"
       ></ProxyTree>
     </div>
   </div>
