@@ -5,10 +5,11 @@ import initProps from './initProps';
 const genTreeID = guid('treeId');
 
 function fuzzySearch (options = {}, callback = noop) {
-  const { searchKey } = options;
+  const { searchKey = 'text' } = options;
 
   let _zTreeObj = null;
   let _keywords = '';
+  let tree = null;
 
   function filter (node) {
     return node[searchKey] && node[searchKey].includes(_keywords);
@@ -40,10 +41,16 @@ function fuzzySearch (options = {}, callback = noop) {
       return;
     }
 
+    if (!tree) {
+      tree = document.querySelector(`#${zTreeObj.setting.treeId}`);
+    }
+
     _zTreeObj = zTreeObj;
     _keywords = (keywords + '').trim();
 
     let hasResult = true;
+
+    tree.style.display = 'none';
 
     if (_keywords) {
       _zTreeObj.hideNodes(_zTreeObj.getNodesByParam('isHidden', false));
@@ -56,6 +63,8 @@ function fuzzySearch (options = {}, callback = noop) {
     } else {
       _zTreeObj.showNodes(_zTreeObj.getNodesByParam('isHidden', true));
     }
+
+    tree.style.display = '';
 
     callback(hasResult);
   };
@@ -104,11 +113,6 @@ export default {
     labelPropName: {
       type: String,
       default: 'text'
-    },
-    /** 是否存在重复节点 */
-    hasRepeat: {
-      type: Boolean,
-      default: false
     },
     /** 节点操作 */
     actions: Array,
@@ -196,9 +200,6 @@ export default {
     });
   },
   watch: {
-    disabled (value) {
-      this.setDisabledChecked(value);
-    },
     multiple () {
       this.initTreeConfig();
     },
@@ -214,18 +215,6 @@ export default {
       this.treeConfig = initProps(this);
 
       this.__register(this.treeConfig, this.dataSource);
-    },
-    /** 慎用 */
-    setDisabledChecked (disabled) {
-      const { checkable, zTreeObj } = this;
-
-      if (checkable && zTreeObj) {
-        zTreeObj.getNodes().forEach(node => {
-          if (node.chkDisabled !== disabled) {
-            zTreeObj.setChkDisabled(node, disabled, true, true);
-          }
-        });
-      }
     },
     /** 实例注册 */
     __register (config, nodes) {
@@ -248,17 +237,18 @@ export default {
         this.zTreeObj = zTreeObj;
         this._treeNodes = treeNodes;
 
-        if (this.disabled) {
-          this.setDisabledChecked(this.disabled);
-        }
+        let hasRepeat = false;
 
         for (const { id, tId } of treeNodes) {
           if (_treeStore.has(id)) {
+            hasRepeat = true;
             _treeStore.get(id).push(tId);
           } else {
             _treeStore.set(id, [tId]);
           }
         }
+
+        this.hasRepeat = hasRepeat;
 
         _treeStore.forEach((v, k) => {
           if (v.length > 1) {
@@ -361,16 +351,20 @@ export default {
   render (h) {
     const { treeId, isEmpty } = this;
 
-    return h('ul', {
-      staticClass: 't-tree',
-      class: {
-        'is-empty': isEmpty
-      },
-      attrs: {
-        id: treeId
-      },
-      key: treeId
-    });
+    return (
+      <ul
+        {...{
+          staticClass: 't-tree',
+          class: {
+            'is-empty': isEmpty
+          },
+          attrs: {
+            id: treeId
+          },
+          key: treeId
+        }}
+      />
+    );
   }
 };
 </script>

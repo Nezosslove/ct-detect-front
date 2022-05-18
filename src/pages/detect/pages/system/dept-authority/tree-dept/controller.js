@@ -20,6 +20,12 @@ export default {
     },
     onNodeClick (event, treeId, treeNode) {
       this.$emit('dispatch', { action: this.$ActionTypes.SHOW, record: treeNode });
+    },
+    onRegister (zTreeObj) {
+      const node = zTreeObj.getNodeByParam('id', 'root');
+      if (node) {
+        zTreeObj.selectNode(node);
+      }
     }
   }
 };

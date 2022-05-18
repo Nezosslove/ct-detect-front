@@ -73,6 +73,12 @@ export default {
     },
     openAuthDialog () {
       this.showAuthDialog = true;
+    },
+    onRegister (zTreeObj) {
+      const node = zTreeObj.getNodeByParam('id', 'root');
+      if (node) {
+        zTreeObj.setChkDisabled(node, true, true, true);
+      }
     }
   }
 };
