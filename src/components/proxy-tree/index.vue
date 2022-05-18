@@ -131,6 +131,11 @@ export default {
       type: Boolean,
       default: false
     },
+    /** checkable 状态下节点选择完全受控（父子节点选中状态不再关联） */
+    checkStrictly: {
+      type: Boolean,
+      default: false
+    },
     /** 用于捕获异步加载之前的事件回调函数，zTree 根据返回值确定是否允许进行异步加载 */
     beforeAsync: Function,
     /** 用于捕获 勾选 或 取消勾选 之前的事件回调函数，并且根据返回值确定是否允许 勾选 或 取消勾选 */

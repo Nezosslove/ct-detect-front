@@ -53,6 +53,11 @@ export default {
       type: String,
       default: 'text'
     },
+    /** checkable 状态下节点选择完全受控（父子节点选中状态不再关联） */
+    checkStrictly: {
+      type: Boolean,
+      default: false
+    },
     /** 是否存在重复节点 */
     hasRepeat: {
       type: Boolean,

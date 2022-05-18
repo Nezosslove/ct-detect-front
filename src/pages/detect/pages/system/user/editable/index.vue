@@ -71,6 +71,7 @@
                   v-model="formData.deptIds"
                   :data-source="deptList"
                   :disabled="disabled"
+                  :checkStrictly="true"
                   :filter="filterTreeNode"
                 />
               </el-form-item>
