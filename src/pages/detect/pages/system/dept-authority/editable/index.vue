@@ -25,6 +25,7 @@
           <ProxyTree
             :dataSource="dataSource"
             :checkable="true"
+            :checkStrictly="true"
             @change="onChange"
           ></ProxyTree>
         </div>

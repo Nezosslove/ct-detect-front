@@ -113,6 +113,7 @@ export default function initProps (context) {
     editable,
     multiple,
     showIcon,
+    checkStrictly,
     actions,
     beforeAsync,
     beforeCheck,
@@ -146,6 +147,8 @@ export default function initProps (context) {
     };
   }
 
+  // checkStrictly
+
   // eslint-disable-next-line no-undef
   return $.extend(true, {
     data: {
@@ -161,7 +164,8 @@ export default function initProps (context) {
     check: {
       enable: checkable,
       chkStyle: multiple ? 'checkbox' : 'radio',
-      radioType: 'all'
+      radioType: 'all',
+      chkboxType: checkStrictly ? { Y: '', N: '' } : { Y: 'ps', N: 'ps' }
     },
     view: {
       selectedMulti: false,
