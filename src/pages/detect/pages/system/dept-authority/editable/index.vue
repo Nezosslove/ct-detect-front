@@ -10,6 +10,7 @@
         :dataSource="staticDataSource"
         :checkable="true"
         :disabled="true"
+        @register="onRegister"
       ></ProxyTree>
     </div>
     <ct-dialog

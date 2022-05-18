@@ -71,7 +71,7 @@ export default {
   },
   watch: {
     value (newVal) {
-      if (this.displayValue === newVal) {
+      if (this.displayValue && this.displayValue === newVal) {
         return;
       }
 
