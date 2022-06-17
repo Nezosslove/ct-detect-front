@@ -33,6 +33,11 @@
               <el-input v-model="formData.sortOrder" maxlength="10" :disabled="disabled"></el-input>
             </el-form-item>
           </el-col>
+          <el-col :span="12">
+            <el-form-item label="表模板：" prop="template">
+              <el-input v-model="formData.template" maxlength="100" :disabled="disabled"></el-input>
+            </el-form-item>
+          </el-col>
         </el-row>
         <el-row :gutter="24">
           <el-col :span="24">
