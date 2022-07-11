@@ -1,6 +1,6 @@
 <template>
   <div class="t-layout">
-    <div v-if="isAdjust" class="t-layout-auto">
+    <div v-if="isAdjust" class="t-layout--auto">
       <ProxyTree
         ref="proxyTree"
         :setting="setting"
@@ -12,7 +12,7 @@
     <el-form
       v-else
       ref="elForm"
-      class="t-form-editable t-layout-auto"
+      class="t-form-editable t-layout--auto"
       :model="formData"
       :rules="rules"
       label-width="100px"
@@ -31,7 +31,7 @@
         </el-col>
       </el-row>
     </el-form>
-    <div class="t-layout-basis t-dialog-footer">
+    <div class="t-layout--basis t-dialog-footer">
       <ProxyButton :code="$ActionTypes.SAVE" :show-icon="false" type="primary" @click="doSave"></ProxyButton>
     </div>
   </div>

@@ -1,7 +1,7 @@
 <template>
   <section class="t-table-container" v-loading="loading">
     <div class="t-table-header t-mb-16" v-if="showHeader">
-      <slot name="header"></slot>
+      <slot name="header" />
     </div>
     <div class="t-table-body">
       <el-table
@@ -15,13 +15,10 @@
         @sort-change="$_handleSortChange"
       >
         <ProxyTableColumn
-          v-for="column in columns"
-          :key="column.prop || column.type"
-          v-bind="{
-            index: (column.type === 'index' && pagination) ? calcIndex : null,
-            ...column
-          }"
-        ></ProxyTableColumn>
+          v-for="column in stateColumns"
+          :key="column._key"
+          v-bind="column"
+        />
         <slot />
       </el-table>
     </div>
@@ -36,7 +33,7 @@
           size="small"
           placeholder="输入关键词"
           @input="$_handleSearch"
-        ></el-input>
+        />
         <div class="t-table-pagination" v-if="pagination">
           <el-pagination
             size="small"
@@ -115,15 +112,11 @@ export default {
       sPageSize: this.pageSize,
       sKeywords: '',
       sSortOrder: '',
-      sSortColumn: ''
+      sSortColumn: '',
+      stateColumns: []
     };
   },
   computed: {
-    calcIndex ({ sCurrentPage, sPageSize }) {
-      const startIndex = (sCurrentPage - 1) * sPageSize;
-
-      return index => startIndex + index + 1;
-    },
     values ({ sCurrentPage, sPageSize, sKeywords, sSortOrder, sSortColumn }) {
       return {
         currentPage: sCurrentPage,
@@ -151,6 +144,9 @@ export default {
       }
     }
   },
+  created () {
+    this.setColumns(this.columns);
+  },
   mounted () {
     const { pagination, searchable } = this.$props;
 
@@ -165,6 +161,26 @@ export default {
     }
   },
   methods: {
+    setColumns (columns) {
+      const _columns = columns.map((column) => {
+        if (column.type && column.type === 'index' && this.pagination) {
+          return {
+            _key: column.type,
+            index: (index) => {
+              return (this.sCurrentPage - 1) * this.sPageSize + index + 1;
+            },
+            ...column
+          };
+        }
+
+        return {
+          _key: column.prop,
+          ...column
+        };
+      });
+
+      this.stateColumns = Object.freeze(_columns);
+    },
     /** pageSize 改变时会触发 */
     $_handlePageSizeChange (val) {
       this.sCurrentPage = 1;

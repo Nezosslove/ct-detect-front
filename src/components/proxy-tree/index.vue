@@ -254,6 +254,7 @@ export default {
         }
 
         this.hasRepeat = hasRepeat;
+        this.hasNodes = _treeStore.size > 0;
 
         _treeStore.forEach((v, k) => {
           if (v.length > 1) {
@@ -330,7 +331,7 @@ export default {
       this.$emit('change', this.getCheckedNodes());
     },
     /** 搜索 */
-    doSearch (keywords) {
+    search (keywords) {
       if (this._timer) {
         clearTimeout(this._timer);
       }

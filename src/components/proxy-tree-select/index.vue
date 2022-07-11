@@ -57,11 +57,6 @@ export default {
     checkStrictly: {
       type: Boolean,
       default: false
-    },
-    /** 是否存在重复节点 */
-    hasRepeat: {
-      type: Boolean,
-      default: false
     }
   },
   data () {
@@ -87,26 +82,39 @@ export default {
         return;
       }
 
-      const treeRef = this.$refs.tree;
-
-      if (treeRef) {
-        treeRef.doSearch(val);
+      if (this.timer) {
+        clearTimeout(this.timer);
       }
+
+      this.timer = setTimeout(() => {
+        const treeRef = this.$refs.tree;
+
+        if (treeRef) {
+          treeRef.search(val);
+        }
+      }, 100);
     }
   },
   methods: {
     /** 设置选中的node节点 */
     setValue (zTreeObj, value) {
-      if (!zTreeObj || value == null) {
-        return false;
+      if (!zTreeObj) {
+        return;
       }
 
-      value = value.trim();
+      if (value === null || value === undefined) {
+        value = '';
+      }
 
-      const { valueStore } = this;
       const treeRef = this.$refs.tree;
 
-      value = value.split(',').filter(val => val);
+      if (!treeRef.hasNodes) {
+        return;
+      }
+
+      value = String(value).trim().split(',').filter(val => val);
+
+      const { valueStore } = this;
 
       for (let i = value.length - 1; i >= 0; i--) {
         const id = value[i];
@@ -205,6 +213,7 @@ export default {
     },
     __register (zTreeObj) {
       this.zTreeObj = zTreeObj;
+
       this.setValue(zTreeObj, this.value);
       this.$emit('register', zTreeObj);
     }

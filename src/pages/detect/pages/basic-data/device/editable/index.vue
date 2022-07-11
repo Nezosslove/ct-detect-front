@@ -1,6 +1,6 @@
 <template>
   <div class="t-layout">
-    <div class="t-layout-auto">
+    <div class="t-layout--auto">
       <el-form
         ref="elForm"
         class="t-form-editable"
@@ -24,7 +24,7 @@
         </el-row>
       </el-form>
     </div>
-    <div class="t-layout-basis t-dialog-footer" v-if="!disabled">
+    <div class="t-layout--basis t-dialog-footer" v-if="!disabled">
       <ProxyButton :code="$ActionTypes.SAVE" :show-icon="false" type="primary" @click="doSave"></ProxyButton>
     </div>
   </div>

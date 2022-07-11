@@ -1,9 +1,9 @@
 <template>
   <div class="t-layout">
-    <div class="t-layout-basis t-mb-16">
+    <div class="t-layout--basis t-mb-16">
       <ProxyButton :code="$ActionTypes.EDIT" @click="handleActions"></ProxyButton>
     </div>
-    <div class="t-layout-auto">
+    <div class="t-layout--auto">
       <el-row :gutter="24">
         <el-col :span="12">
           <div class="form-item">

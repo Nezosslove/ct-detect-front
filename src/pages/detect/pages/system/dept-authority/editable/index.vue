@@ -1,9 +1,9 @@
 <template>
   <div class="t-layout">
-    <div class="t-layout-basis t-mb-16">
+    <div class="t-layout--basis t-mb-16">
       <ProxyButton type="primary" @click="openAuthDialog">设置权限</ProxyButton>
     </div>
-    <div class="t-layout-auto">
+    <div class="t-layout--auto">
       <ProxyTree
         ref="proxyTree"
         :setting="setting"
@@ -21,7 +21,7 @@
       height="600px"
     >
       <div class="t-layout">
-        <div class="t-layout-auto">
+        <div class="t-layout--auto">
           <ProxyTree
             :dataSource="dataSource"
             :checkable="true"
@@ -29,7 +29,7 @@
             @change="onChange"
           ></ProxyTree>
         </div>
-        <div class="t-layout-basis t-dialog-footer">
+        <div class="t-layout--basis t-dialog-footer">
           <ProxyButton :code="$ActionTypes.SAVE" :show-icon="false" type="primary" @click="doSave"></ProxyButton>
         </div>
       </div>

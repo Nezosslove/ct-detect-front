@@ -1,6 +1,6 @@
 <template>
   <div class="t-layout">
-    <div class="t-layout-auto">
+    <div class="t-layout--auto">
       <ProxyTable
         ref="proxyTable"
         :loading="loading"
@@ -13,10 +13,10 @@
       >
         <template v-slot:header>
           <div class="t-layout-inline">
-            <div class="t-layout-auto">
+            <div class="t-layout--auto">
               <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
             </div>
-            <div class="t-layout-basis t-layout-inline">
+            <div class="t-layout--basis t-layout-inline">
               <div>
                 <el-input
                   v-model="search"
