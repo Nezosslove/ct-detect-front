@@ -177,7 +177,7 @@ export default {
       this.startFlag = true;
       const isExitData = await uploadApi.exist({ identifier: this.item.identifier });
       if (isExitData.data.code === this.requestCode.rapid_upload) { // 秒传判断
-        const confirmFlag = this.needToConfirm ? '0' : '1';
+        const confirmFlag = this.needToConfirm ? '1' : '0';
         uploadApi.rapid({ sessionId: this.sessionId, identifier: this.item.identifier, filename: this.item.fileName, confirmFlag: confirmFlag }).then(({ data }) => {
           if (data.code === this.$constant.responseCode.OK) {
             this.item.uploadedProgress = 100;

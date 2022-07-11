@@ -1,12 +1,12 @@
 <template>
   <div class="t-layout">
-    <div class="t-layout-basis t-mb-16">
+    <div class="t-layout--basis t-mb-16">
       <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
       <ProxyButton :code="$ActionTypes.EDIT" :disabled="disabled" @click="handleActions" />
       <ProxyButton :code="$ActionTypes.REMOVE" :disabled="disabled" @click="handleActions" />
       <ProxyButton :code="$ActionTypes.ADJUST" @click="handleActions" />
     </div>
-    <div class="t-layout-auto">
+    <div class="t-layout--auto">
       <ProxyTree
         ref="proxyTree"
         :setting="setting"

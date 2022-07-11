@@ -1,9 +1,9 @@
 <template>
   <div class="t-layout">
-    <div class="t-layout-basis t-mb-16">
+    <div class="t-layout--basis t-mb-16">
       <ProxyButton type="primary" @click="doSave">保 存</ProxyButton>
     </div>
-    <div class="t-layout-basis t-mb-16">
+    <div class="t-layout--basis t-mb-16">
       <el-select v-model="roleId" size="small" @change="onRoleChange">
         <el-option
           v-for="item in roleList"
@@ -13,7 +13,7 @@
         />
       </el-select>
     </div>
-    <div class="t-layout-auto">
+    <div class="t-layout--auto">
       <ProxyTree
         ref="proxyTree"
         :setting="setting"

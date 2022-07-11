@@ -94,3 +94,15 @@ export const del = (url, params, permissionFlag) => {
   const config = permissionFlag ? setPermissionFlag(permissionFlag) : {};
   return request.delete(url, { data: params }, config);
 };
+
+export function fetchBlob (url, params, headers = {}) {
+  return request.post(url, Qs.stringify(params), {
+    method: 'post',
+    responseType: 'blob',
+    timeout: 60 * 1000,
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest',
+      ...headers
+    }
+  });
+}

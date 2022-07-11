@@ -1,13 +1,13 @@
 <template>
   <div class="t-layout">
-    <div class="t-layout-basis">
+    <div class="t-layout--basis">
       <el-steps class="el-steps-custom t-pt-16" :active="currentStep" align-center>
         <el-step title="基本信息"></el-step>
         <el-step title="功能授权"></el-step>
         <el-step title="关联用户"></el-step>
       </el-steps>
     </div>
-    <div class="t-layout-auto" style="overflow: auto;">
+    <div class="t-layout--auto" style="overflow: auto;">
       <el-form
         ref="elForm"
         class="t-form-editable"
@@ -59,7 +59,7 @@
       height="600px"
     >
       <div class="t-layout associated-users-selector">
-        <header class="t-layout-basis">
+        <header class="t-layout--basis">
           <el-checkbox :indeterminate="isIndeterminate" v-model="checkAll" @change="onCheckAllChange">
             <span>全选</span>
             <el-input
@@ -70,7 +70,7 @@
             />
           </el-checkbox>
         </header>
-        <div class="t-layout-auto">
+        <div class="t-layout--auto">
           <el-checkbox-group v-model="userIds" @change="onCheckUserChange">
             <el-checkbox
               v-for="item of usersFilter"
@@ -82,13 +82,13 @@
             </el-checkbox>
           </el-checkbox-group>
         </div>
-        <footer class="t-layout-basis t-pb-16 t-pt-16">
+        <footer class="t-layout--basis t-pb-16 t-pt-16">
           <span class="selected-result">选中：{{ userIds.length }}人</span>
           <ProxyButton type="primary" @click="onSure">确 定</ProxyButton>
         </footer>
       </div>
     </ct-dialog>
-    <div class="t-layout-basis t-dialog-footer">
+    <div class="t-layout--basis t-dialog-footer">
       <ProxyButton v-show="enableCancelButton" @click="onCancel">取 消</ProxyButton>
       <ProxyButton v-show="enablePrevButton" @click="onPrev">上一步</ProxyButton>
       <ProxyButton v-show="enableNextButton" type="primary" @click="onNext">下一步</ProxyButton>

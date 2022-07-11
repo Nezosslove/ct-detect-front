@@ -197,7 +197,7 @@ export default {
       });
     },
     handleItemUploadSuccess ({ serverFilename }) {
-      this.formData.url = `/default/${serverFilename}`;
+      this.formData.url = `/detectpublic/${serverFilename}`;
     },
     handleTypeChange () {
       const elTree = this.$refs.elTree;

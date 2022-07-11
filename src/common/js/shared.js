@@ -69,6 +69,27 @@ export function validateRequired (trigger = 'blur') {
   };
 }
 
+export function validateNumeric (allowDot = false, allowMinus = false, message = '请输入数字') {
+  let re = (allowMinus ? '-?' : '') + '\\d+' + (allowDot ? '(\\.\\d+)?' : '');
+  re = new RegExp('^' + re + '$');
+
+  if (!allowDot && !allowMinus) {
+    message = '请输入0或正整数';
+  }
+
+  return {
+    validator (rule, value, callback) {
+      if (re.test(value)) {
+        callback();
+      } else {
+        callback(new Error(rule.message));
+      }
+    },
+    message,
+    trigger: 'blur'
+  };
+}
+
 const RE = /^(?![\d]+$)(?![a-zA-Z]+$)(?![^\da-zA-Z]+$).{6,50}$/;
 
 export function validatePassword (rule, value, callback) {

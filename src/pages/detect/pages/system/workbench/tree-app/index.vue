@@ -1,9 +1,9 @@
 <template>
   <div class="t-layout">
-    <div class="t-layout-basis t-mb-16">
+    <div class="t-layout--basis t-mb-16">
       <el-input v-model="search" size="small" prefix-icon="el-icon-search" />
     </div>
-    <div class="t-layout-auto">
+    <div class="t-layout--auto">
       <el-tree
         ref="elTree"
         class="tree-box"

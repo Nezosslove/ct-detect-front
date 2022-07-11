@@ -1,5 +1,5 @@
 <template>
-  <div class="dialog-container" v-if="visible">
+  <div class="dialog-container" v-if="sVisible">
     <div class="dialog-title" v-if="miniSize" @mousedown="drag"><!-- 弹窗头部拖拽 -->
       <h4 class="title">
         <span :class="`${icon} ct-dialog-icon`"></span>
@@ -56,6 +56,7 @@ export default {
   },
   data () {
     return {
+      sVisible: false,
       showFooter: true,
       position: { // 弹窗相对于左上角的位置
         left: 0,
@@ -270,13 +271,17 @@ export default {
     }
   },
   watch: {
-    visible (value) {
-      if (value) {
-        if (this.appendToBody) { // 加载至body元素中
-          document.body.appendChild(this.$el);
+    visible (val) {
+      if (val !== this.sVisible) {
+        this.sVisible = val;
+
+        if (this.sVisible) {
+          if (this.appendToBody) {
+            document.body.appendChild(this.$el);
+          }
+        } else {
+          this.handleClose();
         }
-      } else if (!this.visible) {
-        this.handleClose();
       }
     },
     topContainerWidth () {
@@ -511,6 +516,7 @@ export default {
       this.miniSize = false;
       this.contentShow = true;
       this.setInitialSize();
+      this.sVisible = false;
       this.$emit('update:visible', false);
       this.$emit('close');
     }
