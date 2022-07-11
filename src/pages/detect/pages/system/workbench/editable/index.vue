@@ -1,6 +1,6 @@
 <template>
   <div class="t-layout">
-    <div class="t-layout-auto">
+    <div class="t-layout--auto">
       <el-form
         ref="elForm"
         class="t-form-editable"
@@ -47,7 +47,7 @@
                 v-model="formData.icon"
                 :multiple="false"
                 :numberLimit="1"
-                bucket="default"
+                bucket="detectpublic"
                 @item-upload-success="handleItemUploadSuccess"
               />
             </el-form-item>
@@ -89,7 +89,7 @@
         </el-row>
       </el-form>
     </div>
-    <div class="t-layout-basis t-dialog-footer">
+    <div class="t-layout--basis t-dialog-footer">
       <ProxyButton :code="$ActionTypes.SAVE" :show-icon="false" type="primary" @click="doSave" />
     </div>
   </div>

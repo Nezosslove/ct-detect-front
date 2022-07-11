@@ -20,16 +20,16 @@
   flex-direction: column;
   height: 100%;
 
-  &.t-layout-basis,
-  &.t-layout-auto {
+  &.t-layout--basis,
+  &.t-layout--auto {
     height: auto;
   }
 
-  .t-layout-basis {
+  .t-layout--basis {
     flex-shrink: 0;
   }
 
-  .t-layout-auto {
+  .t-layout--auto {
     flex-grow: 1;
     min-height: 1%;
     overflow: auto;
@@ -41,16 +41,16 @@
   flex-direction: row;
   width: 100%;
 
-  &.t-layout-basis,
-  &.t-layout-auto {
+  &.t-layout--basis,
+  &.t-layout--auto {
     width: auto;
   }
 
-  .t-layout-basis {
+  .t-layout--basis {
     flex-shrink: 0;
   }
 
-  .t-layout-auto {
+  .t-layout--auto {
     flex-grow: 1;
     min-width: 1%;
   }
@@ -400,3 +400,44 @@
   }
 }
 
+.t-download-card {
+  position: relative;
+  width: 100%;
+  padding: 12px;
+  background-color: #f5f5f5;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+
+  > .button-delete {
+    float: right;
+    color: red;
+    cursor: pointer;
+  }
+}
+
+.t-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  > li {
+    padding: 12px;
+    box-sizing: border-box;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+
+    &.is-active {
+      color: #ffffff;
+      background-color: #004D8C !important;
+    }
+
+    &:hover {
+      background-color: #f5f5f5;
+    }
+  }
+}

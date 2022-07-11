@@ -64,6 +64,11 @@ const genActions = (function genActions () {
       code: 'import',
       chinese: '导入',
       icon: 'icon_import'
+    },
+    LIST: {
+      code: 'list',
+      chinese: '列表',
+      icon: ''
     }
   };
 

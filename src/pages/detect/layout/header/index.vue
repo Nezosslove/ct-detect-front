@@ -15,7 +15,7 @@
         </div>
       </div>
       <div class="item">
-        <svg-icon fill="#004D8C" :size="24" icon-class="icon_doc"></svg-icon>
+        <svg-icon fill="#004D8C" :size="24" icon-class="icon_doc" @click="openDocDialog"></svg-icon>
       </div>
       <div class="item" @click="openPasswordDialog">
         <svg-icon fill="#004D8C" :size="24" icon-class="icon_password"></svg-icon>
@@ -32,7 +32,7 @@
       height="400px"
     >
       <div class="t-layout">
-        <div class="t-layout-auto">
+        <div class="t-layout--auto">
           <el-form
             ref="elForm"
             class="t-form-editable"
@@ -52,8 +52,42 @@
             </el-form-item>
           </el-form>
         </div>
-        <div class="t-layout-basis t-dialog-footer">
+        <div class="t-layout--basis t-dialog-footer">
           <ProxyButton :code="$ActionTypes.SAVE" :show-icon="false" type="primary" @click="doSave"></ProxyButton>
+        </div>
+      </div>
+    </ct-dialog>
+    <PreviewPDF />
+    <ct-dialog
+      title="帮助文档"
+      :visible.sync="showDocDialog"
+      :close-on-click-modal="false"
+      width="80%"
+      height="80%"
+    >
+      <div class="t-layout-inline t-h-100">
+        <div class="t-layout--basis t-w-25">
+          <ul class="t-list">
+            <li v-for="(item, index) of docList" :key="item.id" :class="{ 'is-active': index === activeIndex }" @click="onViewDoc(item, index)">{{ item.fileName }}</li>
+          </ul>
+        </div>
+        <div class="t-layout--auto">
+          <div class="t-layout">
+            <div class="t-layout--auto">
+              <iframe
+                v-if="helpDocURL"
+                class="previewIframe"
+                style="width: 100%; height: 99%; border: 0;"
+                :src="helpDocURL"
+              ></iframe>
+              <div v-else style="line-height: 3; text-align: center;">暂无附件</div>
+            </div>
+            <div v-if="helpDocURL" class="t-layout--basis">
+              <div style="display: flex; justify-content: center; align-items: center; padding: 16px;">
+                <ProxyButton :show-icon="false" type="primary" @click="doDownload">下 载</ProxyButton>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </ct-dialog>
@@ -61,10 +95,13 @@
 </template>
 
 <script>
+import PreviewPDF from '@/components/previewPDF';
 import { mapGetters } from 'vuex';
 import user from '@/api/back/user';
 import JSEncrypt from 'jsencrypt/bin/jsencrypt';
 import { validateRequired, validatePassword } from '@/common/js/shared';
+import fileManageApi from '@/api/back/file-manage';
+import uploadApi from '@/api/upload';
 
 /** 密钥对生成 http://web.chacuo.net/netrsakeypair */
 const publicKey = 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDE9qTmEHxIyn8eq4lHenRZqMxH\n' +
@@ -74,11 +111,18 @@ const publicKey = 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDE9qTmEHxIyn8eq4lHenRZq
 
 export default {
   name: 'index',
+  components: {
+    PreviewPDF
+  },
   data () {
     return {
       publicKey,
       showPasswordDialog: false,
-      formData: {}
+      formData: {},
+      docList: [],
+      showDocDialog: false,
+      helpDocURL: '',
+      activeIndex: 0
     };
   },
   computed: {
@@ -120,6 +164,23 @@ export default {
     openPasswordDialog () {
       this.showPasswordDialog = true;
     },
+    openDocDialog () {
+      this.getHelpDoc();
+      this.showDocDialog = true;
+    },
+    async onViewDoc (item, index = 0) {
+      await this.getPreviewURL(item);
+
+      this.activeIndex = index;
+      this.helpDocURL = item._url;
+      this._downloadURL = item._downloadURL;
+    },
+    setFullURL (url) {
+      if (!url) {
+        return null;
+      }
+      return '/static/plugin/pdfjs/web/viewer.html' + '?file=' + encodeURIComponent(url);
+    },
     async doSave () {
       try {
         this.$refs.elForm.validate(async valid => {
@@ -152,6 +213,47 @@ export default {
       encryptor.setPublicKey(this.publicKey);
 
       return encryptor.encrypt(txt);
+    },
+    async getHelpDoc () {
+      try {
+        const { data } = await fileManageApi.listJsonByModular({
+          modular: '帮助手册'
+        });
+
+        if (data.code === 200) {
+          this.docList = data.data.tableList.map(item => {
+            item._url = null;
+            return item;
+          });
+
+          if (this.docList[0]) {
+            this.onViewDoc(this.docList[0]);
+          }
+        }
+      } catch (e) {}
+    },
+    async getPreviewURL (item) {
+      if (item._url) {
+        return;
+      }
+
+      try {
+        const { data: d } = await uploadApi.findBySessionId({ sessionId: item.sessionId });
+
+        if (d.code === 200) {
+          item._attachmentId = d.data[0].id;
+
+          const { data } = await uploadApi.getPreviewUrl({ attachmentId: item._attachmentId });
+
+          if (data.code === 200) {
+            item._url = this.setFullURL(data.data.url);
+            item._downloadURL = data.data.url;
+          }
+        }
+      } catch (e) {}
+    },
+    doDownload () {
+      window.open(this._downloadURL);
     }
   }
 };

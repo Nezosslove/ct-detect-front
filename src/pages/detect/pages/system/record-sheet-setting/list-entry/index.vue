@@ -13,11 +13,11 @@
   >
     <template v-slot:header>
       <div class="t-layout-inline">
-        <div class="t-layout-auto">
+        <div class="t-layout--auto">
           <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
           <ProxyButton :code="$ActionTypes.REMOVE" :disabled="hasSelection" @click="handleActions" />
         </div>
-        <div class="t-layout-basis t-layout-inline">
+        <div class="t-layout--basis t-layout-inline">
           <div>
             <el-input
               v-model="searchForm.search"
