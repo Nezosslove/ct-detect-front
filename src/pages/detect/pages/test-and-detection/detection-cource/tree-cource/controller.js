@@ -28,6 +28,9 @@ export default {
         zTreeObj.selectNode(node);
       }
     },
+    beforeClick (treeId, treeNode) {
+      return !!treeNode.type;
+    },
     onSearch () {
       if (this.timer) {
         clearTimeout(this.timer);
