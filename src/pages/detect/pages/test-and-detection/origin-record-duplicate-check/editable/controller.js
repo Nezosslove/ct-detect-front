@@ -1,4 +1,5 @@
 import api from '@/api/test-and-detection/origin-record-duplicate-check';
+import { baseURL } from '@/common/js/ip';
 
 export default {
   props: {
@@ -35,7 +36,7 @@ export default {
           const { object, description } = data.data;
 
           this.reportName = description;
-          this.previewURL = `/report/reportJsp/showReport.jsp?rpx=${description}.rpx&id=${object.id}`;
+          this.previewURL = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${description}.rpx&id=${object.id}`;
 
           document.querySelector('#iframe').onload = () => {
             this.loading = false;
