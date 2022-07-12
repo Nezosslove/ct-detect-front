@@ -23,5 +23,5 @@ export default {
   save: obj => postAsRequestBody(`${prefix}/save`, obj, true),
 
   /** 导出 */
-  export: obj => postAsRequestBody(`${prefix}/export`, obj, true)
+  export: obj => get(`${prefix}/export`, obj, true)
 };
