@@ -65,15 +65,24 @@
       <div class="t-layout-inline t-h-100">
         <div class="t-layout--basis t-w-25">
           <ul class="t-list">
-            <li v-for="(item, index) of docList" :key="item.id" :class="{ 'is-active': index === activeIndex }" @click="onViewDoc(item, index)">{{ item.fileName }}</li>
+            <li v-for="(item, index) of docList" :key="item.id" :class="{ 'is-active': index === activeIndex }" @click="onViewDoc(item, index)">{{ item.description }}</li>
           </ul>
         </div>
-        <div class="t-layout--auto" v-loading="loading">
-          <iframe
-            id="iframe"
-            style="width: 100%; height: 99%; border: 0;"
-            :src="previewURL"
-          ></iframe>
+        <div class="t-layout--auto" v-loading="reportLoading">
+          <div class="t-layout">
+            <div class="t-layout--auto">
+              <iframe
+                id="iframe"
+                style="width: 100%; height: 99%; border: 0;"
+                :src="previewURL"
+              ></iframe>
+            </div>
+            <div v-if="previewURL" class="t-layout--basis">
+              <div style="display: flex; justify-content: center; align-items: center; padding: 16px;">
+                <ProxyButton :show-icon="false" type="primary" @click="doDownload">下 载</ProxyButton>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </ct-dialog>

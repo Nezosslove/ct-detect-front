@@ -14,4 +14,6 @@ function getURL (user) {
   return process.env.VUE_APP_BASE_URL;
 }
 
-export default getURL();
+export const baseURL = getURL();
+
+export default baseURL;

@@ -1,4 +1,5 @@
 import api from '@/api/test-and-detection/origin-record-export';
+import { baseURL } from '@/common/js/ip';
 
 export default {
   data () {
@@ -49,6 +50,7 @@ export default {
         trustDept: '',
         trustDate: []
       },
+      reportLoading: true,
       showDialog: false,
       previewURL: '',
       docList: [],
@@ -117,11 +119,17 @@ export default {
     async doExport ({ id }) {
       this.showDialog = true;
 
+      this.exportID = id;
+
       try {
         const { data } = await api.export({ id });
 
         if (data.code === 200) {
-          console.log(data.data);
+          this.docList = Object.freeze(data.data);
+
+          if (this.docList[0]) {
+            this.onViewDoc(this.docList[0]);
+          }
         }
       } catch (e) {}
     },
@@ -135,8 +143,16 @@ export default {
       this.$refs.search.resetFields();
       this.doQuery();
     },
-    onViewDoc () {
-      //
+    onViewDoc (item, index = 0) {
+      this.activeIndex = index;
+      this.previewURL = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${item.description}.rpx&id=${item.object.id}`;
+      this.reportLoading = true;
+      document.querySelector('#iframe').onload = () => {
+        this.reportLoading = false;
+      };
+    },
+    doDownload () {
+      window.open(`${baseURL}/report/report/generalPdfFile?id=${this.exportID}`);
     }
   }
 };
