@@ -14,4 +14,4 @@ function getURL (user) {
   return process.env.VUE_APP_BASE_URL;
 }
 
-export default getURL('钱星辉');
+export default getURL();

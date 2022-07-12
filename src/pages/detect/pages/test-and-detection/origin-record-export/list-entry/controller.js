@@ -1,26 +1,23 @@
-import api from '@/api/back/record-sheet-setting';
+import api from '@/api/test-and-detection/origin-record-export';
 
 export default {
   data () {
     return {
       columns: Object.freeze([
         {
-          type: 'selection'
-        },
-        {
           label: '序号',
           type: 'index'
         },
         {
-          prop: 'tableName',
+          prop: 'projectName',
           label: '工程名称'
         },
         {
-          prop: 'tableCodeNames',
+          prop: 'trustDept',
           label: '委托单位'
         },
         {
-          prop: 'classifyNames',
+          prop: 'trustDate',
           label: '委托日期',
           sortable: true
         },
@@ -44,28 +41,21 @@ export default {
       pageNum: 1,
       pageSize: 20,
       total: 0,
-      search: '',
       sort: '',
       loading: false,
       actionButtons: [],
-      classifyList: [],
-      record: {},
       searchForm: {
-        search: '',
-        tableName: '',
-        tableNum: '',
-        classify: ''
+        projectName: '',
+        trustDept: '',
+        trustDate: []
       },
-      selection: []
+      showDialog: false,
+      previewURL: '',
+      docList: [],
+      activeIndex: 0
     };
   },
-  computed: {
-    hasSelection ({ selection }) {
-      return selection.length === 0;
-    }
-  },
   created () {
-    this.getTree();
     this.init();
   },
   methods: {
@@ -77,17 +67,11 @@ export default {
       const { $ActionTypes } = this;
 
       switch (action) {
-        case $ActionTypes.ADD:
-          this.$emit('dispatch', { action, record });
-          break;
-        case $ActionTypes.SHOW:
-          this.$emit('dispatch', { action, record });
-          break;
         case $ActionTypes.EDIT:
           this.$emit('dispatch', { action, record });
           break;
-        case $ActionTypes.REMOVE:
-          this.doRemove(this.selection);
+        case $ActionTypes.EXPORT:
+          this.doExport(record);
           break;
         case $ActionTypes.SEARCH:
           this.doSearch();
@@ -99,11 +83,12 @@ export default {
     },
     async fetchData (query) {
       const {
-        sortColumn = 'createDate',
+        sortColumn = 'trustDate',
         sortOrder = 'desc'
       } = query || {};
 
       const { pageNum, pageSize, searchForm } = this;
+      const { trustDate, ...others } = searchForm;
 
       this.loading = true;
 
@@ -113,8 +98,9 @@ export default {
           pageSize,
           sort: sortColumn,
           direction: sortOrder,
-          listGridColumnInfo: 'tableName,tableCode',
-          ...searchForm
+          trustDateStart: trustDate[0] || '',
+          trustDateEnd: trustDate[1] || '',
+          ...others
         }, true);
 
         if (data.code === 200) {
@@ -128,17 +114,16 @@ export default {
 
       this.loading = false;
     },
-    async getTree () {
+    async doExport ({ id }) {
+      this.showDialog = true;
+
       try {
-        const { data } = await api.getTree();
+        const { data } = await api.export({ id });
 
         if (data.code === 200) {
-          this.classifyList = (data.data.ztreeList || []);
+          console.log(data.data);
         }
       } catch (e) {}
-    },
-    onSelectionChange (val) {
-      this.selection = val.map(item => item.id);
     },
     doQuery () {
       this.init();
@@ -150,24 +135,8 @@ export default {
       this.$refs.search.resetFields();
       this.doQuery();
     },
-    doRemove (selection) {
-      this.$confirm('此操作将永久删除被选中的数据, 是否继续?', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(async () => {
-        const { data } = await api.remove(selection);
-
-        if (data.code === 200) {
-          this.$message.success('删除成功!');
-          this.selection = [];
-          this.init();
-        } else {
-          this.$message.error(data.msg);
-        }
-      }).catch((e) => {
-        console.log(e);
-      });
+    onViewDoc () {
+      //
     }
   }
 };
