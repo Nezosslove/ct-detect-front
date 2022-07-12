@@ -35,7 +35,7 @@ export default {
           const { object, description } = data.data;
 
           this.reportName = description;
-          this.previewURL = `http://192.1.80.36:30701/reportJsp/showReport.jsp?rpx=${description}.rpx&id=${object.id}`;
+          this.previewURL = `http://192.1.40.19:39060/report/reportJsp/showReport.jsp?rpx=${description}.rpx&id=${object.id}`;
 
           document.querySelector('#iframe').onload = () => {
             this.loading = false;

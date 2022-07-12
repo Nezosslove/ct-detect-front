@@ -8,6 +8,7 @@
         ref="proxyTree"
         :setting="setting"
         :dataSource="dataSource"
+        :beforeClick="beforeClick"
         @click="onNodeClick"
         @register="onRegister"
       ></ProxyTree>

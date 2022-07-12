@@ -12,44 +12,44 @@
       >
         <el-row :gutter="24">
           <el-col :span="12">
-            <el-form-item label="工程名称：" prop="tableName">
-              <el-input v-model="formData.tableName" maxlength="100" :disabled="disabled"></el-input>
+            <el-form-item label="工程名称：" prop="projectName">
+              <el-input v-model="formData.projectName" maxlength="100" :disabled="disabled"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="委托单位：" prop="tableName">
-              <el-input v-model="formData.tableName" maxlength="100" :disabled="disabled"></el-input>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="24">
-          <el-col :span="12">
-            <el-form-item label="检测内容：" prop="sortOrder">
-              <el-input v-model="formData.sortOrder" maxlength="100" :disabled="disabled"></el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="报告名称及编号：" prop="template">
-              <el-input v-model="formData.template" maxlength="100" :disabled="disabled"></el-input>
+            <el-form-item label="委托单位：" prop="trustDept">
+              <el-input v-model="formData.trustDept" maxlength="100" :disabled="disabled"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="24">
           <el-col :span="12">
-            <el-form-item label="检测时间：" prop="sortOrder">
-              <el-input v-model="formData.sortOrder" maxlength="100" :disabled="disabled"></el-input>
+            <el-form-item label="检测内容：" prop="detectContent">
+              <el-input v-model="formData.detectContent" maxlength="100" :disabled="disabled"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="记录页数：" prop="template">
-              <el-input v-model="formData.template" maxlength="100" :disabled="disabled"></el-input>
+            <el-form-item label="报告名称及编号：" prop="reportName">
+              <el-input v-model="formData.reportName" maxlength="100" :disabled="disabled"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="24">
           <el-col :span="12">
-            <el-form-item label="电子记录：" prop="sortOrder">
-              <el-input v-model="formData.sortOrder" maxlength="100" :disabled="disabled"></el-input>
+            <el-form-item label="检测时间：" prop="detectDate">
+              <el-input v-model="formData.detectDate" maxlength="100" :disabled="disabled"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="记录页数：" prop="pages">
+              <el-input v-model="formData.pages" maxlength="100" :disabled="disabled"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="24">
+          <el-col :span="12">
+            <el-form-item label="电子记录：" prop="electronicRecord">
+              <el-input v-model="formData.electronicRecord" maxlength="100" :disabled="disabled"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12"></el-col>
