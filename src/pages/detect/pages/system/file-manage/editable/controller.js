@@ -19,7 +19,7 @@ export default {
     rules () {
       return {
         modular: [
-          validateRequired()
+          validateRequired('change')
         ],
         fileName: [
           validateRequired()

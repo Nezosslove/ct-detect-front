@@ -25,7 +25,7 @@ export default {
           validateRequired()
         ],
         recordChartConfigIds: [
-          validateRequired()
+          validateRequired('change')
         ],
         sessionId: [
           validateRequired()
