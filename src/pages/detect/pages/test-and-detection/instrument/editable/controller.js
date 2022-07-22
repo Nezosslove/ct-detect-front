@@ -98,16 +98,18 @@ export default {
       } catch (e) {}
     },
     async doSave () {
-      try {
-        const { data } = await api.save(this.formData);
+      this.$refs.elForm.validate(async (valid) => {
+        if (valid) {
+          const { data } = await api.save(this.formData);
 
-        if (data.code === 200) {
-          this.$message.success('保存成功!');
-          this.$emit('after-save');
-        } else {
-          this.$message.error(data.msg);
+          if (data.code === 200) {
+            this.$message.success('保存成功!');
+            this.$emit('after-save');
+          } else {
+            this.$message.error(data.msg);
+          }
         }
-      } catch (e) {}
+      });
     },
     onChange (nodes) {
       this.selectedNodes = Object.freeze(nodes);
@@ -120,7 +122,7 @@ export default {
           if (data.data) {
             callback();
           } else {
-            callback(rule.message);
+            callback(new Error(rule.message));
           }
         }
       } catch (e) {}
