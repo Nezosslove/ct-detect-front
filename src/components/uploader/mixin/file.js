@@ -246,7 +246,7 @@ export default {
      */
     async uploadChunk (chunk) {
       const that = this;
-      const confirmFlag = this.needToConfirm ? '0' : '1';
+      const confirmFlag = this.needToConfirm ? '1' : '0';
       this.startTime = new Date().getTime();
       return new Promise(function (resolve, reject) { // 以formdata形式传输
         const obj = new FormData();
