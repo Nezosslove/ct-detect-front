@@ -25,7 +25,7 @@
       </el-form>
     </div>
     <div class="t-layout--basis t-dialog-footer" v-if="!disabled">
-      <ProxyButton type="primary" @click="doSave">保 存</ProxyButton>
+      <ProxyButton type="primary" :disabled="isLoading" @click="doSave">保 存</ProxyButton>
     </div>
   </div>
 </template>

@@ -11,7 +11,8 @@ export default {
   data () {
     return {
       disabled: true,
-      formData: {}
+      formData: {},
+      isLoading: false
     };
   },
   computed: {
@@ -100,6 +101,8 @@ export default {
     async doSave () {
       this.$refs.elForm.validate(async (valid) => {
         if (valid) {
+          this.isLoading = true;
+
           const { data } = await api.save(this.formData);
 
           if (data.code === 200) {
@@ -107,7 +110,10 @@ export default {
             this.$emit('after-save');
           } else {
             this.$message.error(data.msg);
+            this.isLoading = false;
           }
+        } else {
+          this.isLoading = false;
         }
       });
     },
