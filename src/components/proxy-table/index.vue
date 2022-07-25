@@ -1,6 +1,6 @@
 <template>
   <section class="t-table-container" v-loading="loading">
-    <div class="t-table-header t-mb-16" v-if="showHeader">
+    <div class="t-table-header" v-if="showHeader">
       <slot name="header" />
     </div>
     <div class="t-table-body">
@@ -22,7 +22,7 @@
         <slot />
       </el-table>
     </div>
-    <footer class="t-table-footer t-mt-16" v-if="showFooter">
+    <footer class="t-table-footer" v-if="showFooter">
       <slot name="footer">
         <el-input
           v-if="searchable"

@@ -1,9 +1,7 @@
 import { isPlainObject } from '@/common/js/shared';
 
-const FunctionalComponent = 'proxy-table-column';
-
 export default {
-  name: FunctionalComponent,
+  name: 'proxy-table-column',
   functional: true,
   render (h, { data, props, parent }) {
     const { align = 'center' } = props;
@@ -11,13 +9,13 @@ export default {
 
     if (Array.isArray(props.columns)) {
       children = props.columns.map(column =>
-        h(FunctionalComponent, {
+        h('proxy-table-column', {
           props: { align, ...column }
         })
       );
     }
 
-    if (props.useSlot === true) {
+    if (props.useSlot && props.prop) {
       if (!isPlainObject(data.scopedSlots)) {
         data.scopedSlots = {};
       }

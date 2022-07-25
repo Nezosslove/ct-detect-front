@@ -188,6 +188,7 @@
 
   .t-table-header {
     display: flex;
+    margin-bottom: 16px;
   }
 
   .t-table-body {
@@ -202,6 +203,7 @@
   .t-table-footer {
     display: flex;
     justify-content: space-between;
+    margin-top: 16px;
   }
 
   .t-table-search {
