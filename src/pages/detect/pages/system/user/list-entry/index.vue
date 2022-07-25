@@ -23,7 +23,7 @@
             <el-input
               v-model="searchForm.search"
               size="small"
-              @input="fetchData"
+              @input="doQuery"
             />
           </div>
           <el-popover
