@@ -16,7 +16,7 @@
             <div class="t-layout--auto"></div>
             <div class="t-layout--basis t-layout-inline">
               <div>
-                <el-input v-model="searchForm.search" size="small" @input="fetchData" />
+                <el-input v-model="searchForm.search" size="small" @input="doQuery" />
               </div>
             </div>
           </div>
