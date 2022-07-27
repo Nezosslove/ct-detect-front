@@ -49,12 +49,12 @@
       </el-form>
     </div>
     <div class="app-code">
-      <div class="app-code-title">扫码下载</div>
+      <div class="app-code-title">下载APP</div>
       <div class="app-code-picture"></div>
     </div>
     <div class="copyright">
       <p>注：推荐使用 谷歌(Chrome)浏览器</p>
-      <p>版权所有: 广东诚泰交通科技发展有限公司</p>
+      <p>版权所有: 广州诚安路桥检测有限公司</p>
     </div>
   </div>
 </template>
