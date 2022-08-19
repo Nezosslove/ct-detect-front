@@ -13,7 +13,8 @@ export default {
       disabled: false,
       formData: {},
       tableCodeList: [],
-      dataSource: []
+      dataSource: [],
+      isOfflineList: []
     };
   },
   computed: {
@@ -33,6 +34,9 @@ export default {
         ],
         sortOrder: [
           validateRequired()
+        ],
+        isOffline: [
+          validateRequired('change')
         ]
       };
     }
@@ -58,9 +62,10 @@ export default {
       }
     },
     fmtResult (result) {
-      const { entity } = result;
+      const { isOfflineList, entity } = result;
       const { tableCodeList } = entity;
 
+      this.isOfflineList = Object.freeze(isOfflineList || []);
       this.tableCodeList = (tableCodeList || []).map(item => {
         return {
           code: item

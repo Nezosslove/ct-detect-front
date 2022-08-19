@@ -23,6 +23,7 @@
                 :data-source="dataSource"
                 :disabled="disabled"
                 :filter="filterTreeNode"
+                multiple
               />
             </el-form-item>
           </el-col>
