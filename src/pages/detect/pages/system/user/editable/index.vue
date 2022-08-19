@@ -73,6 +73,7 @@
                   :disabled="disabled"
                   :checkStrictly="true"
                   :filter="filterTreeNode"
+                  multiple
                 />
               </el-form-item>
             </el-col>
