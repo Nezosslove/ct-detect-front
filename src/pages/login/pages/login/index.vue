@@ -1,56 +1,61 @@
 <template>
   <div class="login-page">
+    <div class="logo">
+      <img src="./logo.png">
+    </div>
     <div class="login-panel">
-      <div class="login-header">
-        <h2>试验检测平台</h2>
-        <h4>Test and detection platform</h4>
-      </div>
-      <el-form
-        ref="loginForm"
-        :model="loginForm"
-        :rules="loginRules"
-        class="login-form"
-        autocomplete="on"
-        label-position="left"
-      >
-        <el-form-item prop="username">
-          <el-input
-            ref="username"
-            v-model="loginForm.username"
-            placeholder="输入手机号或账号"
-            name="username"
-            type="text"
-            tabindex="1"
-            autocomplete="on"
-          />
-        </el-form-item>
-        <el-tooltip v-model="capsTooltip" content="Caps lock is On" placement="right" manual>
-          <el-form-item prop="password">
+      <div class="login-panel-content">
+        <div class="login-header">
+          <h2>试验检测平台</h2>
+          <h4>Test and detection platform</h4>
+        </div>
+        <el-form
+          ref="loginForm"
+          :model="loginForm"
+          :rules="loginRules"
+          class="login-form"
+          autocomplete="on"
+          label-position="left"
+        >
+          <el-form-item prop="username">
             <el-input
-              :key="passwordType"
-              ref="password"
-              v-model="loginForm.password"
-              :type="passwordType"
-              placeholder="输入密码"
-              name="password"
-              tabindex="2"
+              ref="username"
+              v-model="loginForm.username"
+              placeholder="输入手机号或账号"
+              name="username"
+              type="text"
+              tabindex="1"
               autocomplete="on"
-              @keyup.native="checkCapslock"
-              @blur="capsTooltip = false"
-              @keyup.enter.native="handleLogin"
             />
-            <span class="show-pwd" @click="showPwd">
+          </el-form-item>
+          <el-tooltip v-model="capsTooltip" content="Caps lock is On" placement="right" manual>
+            <el-form-item prop="password">
+              <el-input
+                :key="passwordType"
+                ref="password"
+                v-model="loginForm.password"
+                :type="passwordType"
+                placeholder="输入密码"
+                name="password"
+                tabindex="2"
+                autocomplete="on"
+                @keyup.native="checkCapslock"
+                @blur="capsTooltip = false"
+                @keyup.enter.native="handleLogin"
+              />
+              <span class="show-pwd" @click="showPwd">
             <svg-icon :icon-class="passwordType === 'password' ? 'eye' : 'eye-close'" fill="rgba(255, 255, 255, .5)" />
           </span>
-          </el-form-item>
-        </el-tooltip>
-        <el-checkbox v-model="remember">记住账号与密码</el-checkbox>
-        <el-button :loading="loading" type="primary" @click="handleLogin">登 录</el-button>
-      </el-form>
-    </div>
-    <div class="app-code">
-      <div class="app-code-title">下载APP</div>
-      <div class="app-code-picture"></div>
+            </el-form-item>
+          </el-tooltip>
+          <el-checkbox v-model="remember">记住账号与密码</el-checkbox>
+          <el-button :loading="loading" type="primary" @click="handleLogin">登 录</el-button>
+        </el-form>
+      </div>
+      <div class="app-code">
+        <div class="app-code-title">下载A P P</div>
+        <div class="app-code-picture"></div>
+      </div>
     </div>
     <div class="copyright">
       <p>注：推荐使用 谷歌(Chrome)浏览器</p>
@@ -255,6 +260,18 @@ export default {
 </script>
 
 <style lang="scss">
+.logo {
+  position: fixed;
+  top: 0;
+  left: 200px;
+  width: 150px;
+  z-index: 999;
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+}
   .login-panel {
     .el-input__inner {
       height: 54px;
@@ -310,12 +327,17 @@ export default {
     position: absolute;
     bottom: 180px;
     right: 200px;
+  }
+
+  .login-panel-content {
+    position: relative;
     width: 415px;
     height: 500px;
     padding: 48px 45px;
     background-color: #ffffff;
     border-radius: 8px;
     box-sizing: border-box;
+    z-index: 20;
   }
 
   .login-header {
@@ -354,22 +376,29 @@ export default {
 
   .app-code {
     position: absolute;
-    bottom: 25px;
-    left: 0;
+    bottom: 8px;
+    right: -180px;
     display: flex;
+
+    &:hover .app-code-picture {
+      transform: translateX(0);
+    }
 
     .app-code-title {
       flex-grow: 0;
       width: 40px;
       height: 160px;
-      padding: 30px 10px;
+      padding: 32px 13px;
       line-height: 1.4;
-      font-size: 18px;
+      font-size: 14px;
       text-align: center;
-      color: #ffffff;
-      background-color: #004D8C;
+      color: #242424;
+      background-color: #e5e6e7;
       border-radius: 0 16px 16px 0;
       box-sizing: border-box;
+      user-select: none;
+      position: relative;
+      z-index: 10;
     }
 
     .app-code-picture {
@@ -378,6 +407,8 @@ export default {
       background-color: #ffffff;
       border-radius: 0 16px 16px 0;
       margin-top: 10px;
+      transform: translateX(-100%);
+      transition: all .3s;
     }
   }
 

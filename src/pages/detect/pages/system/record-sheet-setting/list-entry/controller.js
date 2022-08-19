@@ -25,6 +25,10 @@ export default {
           label: '所属分类'
         },
         {
+          prop: 'isOffline',
+          label: '是否离线表'
+        },
+        {
           prop: 'sortOrder',
           label: '排序号',
           sortable: true

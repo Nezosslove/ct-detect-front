@@ -432,6 +432,8 @@
     white-space: nowrap;
     overflow: hidden;
     cursor: pointer;
+    transition: all .3s;
+    margin-bottom: 6px;
 
     &.is-active {
       color: #ffffff;

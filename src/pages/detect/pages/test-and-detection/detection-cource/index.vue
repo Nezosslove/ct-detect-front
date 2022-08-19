@@ -64,10 +64,10 @@ export default {
           this.$refs.listEntry.init(record.id);
           break;
         case $ActionTypes.SHOW:
-          this.openEditableDialog(this.params);
+          this.openEditableDialog(this.params, '查看');
           break;
         case $ActionTypes.EDIT:
-          this.openEditableDialog(this.params);
+          this.openEditableDialog(this.params, '编辑');
           break;
       }
     },
@@ -78,14 +78,15 @@ export default {
 
       switch (action) {
         case $ActionTypes.ADD:
-          this.openEditableDialog({ action, record });
+          this.openEditableDialog({ action, record }, '新增');
           break;
         case $ActionTypes.REMOVE:
           this.$refs.listEntry.doRemove();
           break;
       }
     },
-    openEditableDialog (params) {
+    openEditableDialog (params, title) {
+      this.dialogTitle = title;
       this.showDialog = true;
       this.$nextTick(() => {
         this.$refs.editable.init(params);

@@ -1,6 +1,9 @@
 import api from '@/api/back/file-manage';
 
 export default {
+  props: {
+    modular: String
+  },
   data () {
     return {
       columns: Object.freeze([
@@ -12,17 +15,8 @@ export default {
           type: 'index'
         },
         {
-          prop: 'modular',
-          label: '模块名称'
-        },
-        {
           prop: 'fileName',
           label: '文件名'
-        },
-        {
-          prop: 'sortOrder',
-          label: '排序号',
-          sortable: true
         },
         {
           prop: 'createBy',
@@ -34,15 +28,6 @@ export default {
           sortable: true
         },
         {
-          prop: 'updateBy',
-          label: '更新人'
-        },
-        {
-          prop: 'updateDate',
-          label: '更新时间',
-          sortable: true
-        },
-        {
           prop: 'actions',
           label: '操作',
           useSlot: true
@@ -50,7 +35,7 @@ export default {
       ]),
       dataSource: [],
       pageNum: 1,
-      pageSize: 20,
+      pageSize: 10000,
       total: 0,
       loading: false,
       actionButtons: [],
@@ -61,7 +46,8 @@ export default {
         search: ''
       },
       selection: [],
-      modularList: []
+      modularList: [],
+      sessionId: ''
     };
   },
   computed: {
@@ -69,12 +55,13 @@ export default {
       return selection.length === 0;
     }
   },
-  created () {
-    this.init();
-  },
   methods: {
-    init () {
+    init (params) {
       this.pageNum = 1;
+
+      if (params) {
+        this.searchForm = Object.assign(this.searchForm, params);
+      }
       this.fetchData();
     },
     handleActions (action, record) {
@@ -82,22 +69,13 @@ export default {
 
       switch (action) {
         case $ActionTypes.ADD:
-          this.$emit('dispatch', { action, record });
+          this.doUpload();
           break;
         case $ActionTypes.SHOW:
           this.$emit('dispatch', { action, record });
           break;
-        case $ActionTypes.EDIT:
-          this.$emit('dispatch', { action, record });
-          break;
         case $ActionTypes.REMOVE:
           this.doRemove(this.selection);
-          break;
-        case $ActionTypes.SEARCH:
-          this.doSearch();
-          break;
-        case $ActionTypes.RESET:
-          this.doReset();
           break;
       }
     },
@@ -110,7 +88,6 @@ export default {
 
       this.sortColumn = sortColumn;
       this.sortOrder = sortOrder;
-
       this.loading = true;
 
       try {
@@ -138,15 +115,38 @@ export default {
     onSelectionChange (val) {
       this.selection = val.map(item => item.id);
     },
-    doQuery () {
-      this.init();
+    doUpload () {
+      if (!this.modular) {
+        return this.$message.warning('请选择模块');
+      }
+
+      if (this.modular !== '帮助手册' && this.total > 0) {
+        return this.$message.warning('只能上传一个文件');
+      }
+
+      const uploader = this.$refs.uploader;
+
+      this.sessionId = uploader.generateUUID();
+      uploader.clickUpload();
     },
-    doSearch () {
-      this.doQuery();
-    },
-    doReset () {
-      this.$refs.search.resetFields();
-      this.doQuery();
+    async onUploadSuccess (file) {
+      try {
+        const { modular, sessionId } = this;
+        const { data } = await api.save({
+          modular,
+          fileName: file.fileName,
+          sortOrder: '',
+          sessionId,
+          attachmentId: file.id
+        });
+
+        if (data.code === 200) {
+          this.$message.success('上传成功!');
+          this.init();
+        } else {
+          this.$message.error(data.msg);
+        }
+      } catch (e) {}
     },
     doRemove (selection) {
       this.$confirm('此操作将永久删除被选中的数据, 是否继续?', '提示', {

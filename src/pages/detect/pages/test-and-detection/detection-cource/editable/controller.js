@@ -29,9 +29,6 @@ export default {
         ],
         sessionId: [
           validateRequired()
-        ],
-        coverSessionId: [
-          validateRequired()
         ]
       };
     }

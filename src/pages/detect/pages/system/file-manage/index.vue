@@ -1,20 +1,32 @@
 <template>
-  <section class="t-layout">
-    <ListEntry
-      ref="listEntry"
-      @dispatch="onDispatch"
-    />
+  <section class="t-layout-inline t-h-100">
+    <div class="t-layout--basis t-w-20 t-pr-16">
+      <ul class="t-list">
+        <li
+          v-for="item of modularDictList"
+          :key="item.displayValue"
+          :class="{ 'is-active': item.displayValue === activeValue }"
+          @click="showModular(item.displayValue)"
+        >
+          {{ item.displayName }}
+        </li>
+      </ul>
+    </div>
+    <div class="t-layout--auto">
+      <ListEntry
+        ref="listEntry"
+        :modular="activeValue"
+        @dispatch="onDispatch"
+      />
+    </div>
     <ct-dialog
       :title="dialogTitle"
       :visible.sync="showDialog"
       :close-on-click-modal="false"
-      width="60%"
-      height="60%"
+      width="80%"
+      height="80%"
     >
-      <Editable
-        :params="params"
-        @after-save="afterSave"
-      />
+      <Editable :params="params" />
     </ct-dialog>
   </section>
 </template>
@@ -22,6 +34,7 @@
 <script>
 import ListEntry from './list-entry';
 import Editable from './editable';
+import dictAPI from '@/api/back/dict';
 
 export default {
   name: 'index',
@@ -33,8 +46,13 @@ export default {
     return {
       params: {},
       dialogTitle: '',
-      showDialog: false
+      showDialog: false,
+      modularDictList: [],
+      activeValue: ''
     };
+  },
+  created () {
+    this.getModularDict();
   },
   methods: {
     onDispatch ({ action, record }) {
@@ -57,9 +75,33 @@ export default {
           break;
       }
     },
-    afterSave () {
-      this.showDialog = false;
-      this.$refs.listEntry.init();
+    async getModularDict () {
+      try {
+        const { data } = await dictAPI.list({
+          pageNum: 1,
+          pageSize: 20,
+          value: 'modular'
+        });
+
+        if (data.code === 200) {
+          const { tableList } = data.data;
+
+          this.modularDictList = Object.freeze(tableList);
+
+          if (tableList[0]) {
+            this.activeValue = tableList[0].displayValue;
+
+            this.$nextTick(() => {
+              this.$refs.listEntry.init({ modular: this.activeValue });
+            });
+          }
+        }
+      } catch (e) {}
+    },
+    showModular (value) {
+      if (this.activeValue === value) return;
+      this.activeValue = value;
+      this.$refs.listEntry.init({ modular: value });
     }
   }
 };

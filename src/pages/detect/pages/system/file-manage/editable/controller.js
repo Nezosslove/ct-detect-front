@@ -1,5 +1,4 @@
-import api from '@/api/back/file-manage';
-import { validateRequired, validateNumeric } from '@/common/js/shared';
+import uploadApi from '@/api/upload';
 
 export default {
   props: {
@@ -10,105 +9,47 @@ export default {
   },
   data () {
     return {
-      disabled: true,
-      formData: {},
-      modularList: []
+      showPreview: true,
+      previewPDFURL: '',
+      previewImageURL: '',
+      downloadURL: ''
     };
   },
-  computed: {
-    rules () {
-      return {
-        modular: [
-          validateRequired('change')
-        ],
-        fileName: [
-          validateRequired()
-        ],
-        sortOrder: [
-          validateRequired(),
-          validateNumeric()
-        ],
-        sessionId: [
-          validateRequired()
-        ]
-      };
-    },
-    enableSaveButton ({ currentStep, disabled }) {
-      return currentStep === 3 && !disabled;
-    }
-  },
   created () {
+    this.previewPDFURL = '';
+    this.previewImageURL = '';
+    this.downloadURL = '';
     this.init(this.params);
   },
   methods: {
-    init ({ action, record } = {}) {
-      const { $ActionTypes } = this;
-
-      switch (action) {
-        case $ActionTypes.SHOW:
-          this.doShow(record);
-          break;
-        case $ActionTypes.ADD:
-          this.doAdd(record);
-          break;
-        case $ActionTypes.EDIT:
-          this.doEdit(record);
-          break;
-      }
+    init ({ record } = {}) {
+      this.getPreviewURL(record.sessionId);
     },
-    fmtResult (result) {
-      const { modular, entity } = result;
-
-      this.modularList = modular;
-      this.formData = entity;
-    },
-    async doShow ({ id }) {
+    async getPreviewURL (sessionId) {
       try {
-        const { data } = await api.show({ id });
+        const { data: d } = await uploadApi.findBySessionId({ sessionId });
 
-        if (data.code === 200) {
-          this.fmtResult(data.data);
-        }
-      } catch (e) {}
-    },
-    async doAdd () {
-      try {
-        const { data } = await api.add();
+        if (d.code === 200) {
+          const [file] = d.data;
+          const attachmentId = file.id;
 
-        if (data.code === 200) {
-          this.fmtResult(data.data);
-          this.disabled = false;
-        }
-      } catch (e) {}
-    },
-    async doEdit ({ id }) {
-      try {
-        const { data } = await api.edit({ id });
+          const { data } = await uploadApi.getPreviewUrl({ attachmentId });
 
-        if (data.code === 200) {
-          this.fmtResult(data.data);
-          this.disabled = false;
-        }
-      } catch (e) {}
-    },
-    doSave () {
-      this.$refs.elForm.validate(async valid => {
-        if (valid) {
-          try {
-            const { data } = await api.save(this.formData);
+          if (data.code === 200) {
+            const { url } = data.data;
 
-            if (data.code === 200) {
-              this.$message.success('保存成功!');
-              this.$emit('after-save');
-            } else {
-              this.$message.error(data.msg);
+            if (['pdf'].includes(file.fileType.toLowerCase())) {
+              this.previewPDFURL = '/static/plugin/pdfjs/web/viewer.html' + '?file=' + url;
+            } else if (['png', 'jpeg', 'jpg', 'tiff', 'bmp', 'svg'].includes(file.fileType.toLowerCase())) {
+              this.previewImageURL = url;
             }
-          } catch (e) {}
+            this.downloadURL = url;
+          }
         }
-      });
+      } catch (e) {}
     },
-    onChange (nodes) {
-      this.selectedNodes = Object.freeze(nodes);
+    doDownload () {
+      window.open(this.downloadURL);
     }
   }
 };
