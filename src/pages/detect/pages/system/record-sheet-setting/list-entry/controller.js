@@ -34,6 +34,10 @@ export default {
           sortable: true
         },
         {
+          prop: 'template',
+          label: '表模板'
+        },
+        {
           prop: 'createBy',
           label: '创建人'
         },
