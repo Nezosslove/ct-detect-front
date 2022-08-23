@@ -1,4 +1,4 @@
-import api from '@/api/back/file-manage';
+import uploadAPI from '@/api/upload';
 
 export default {
   props: {
@@ -34,19 +34,11 @@ export default {
         }
       ]),
       dataSource: [],
-      pageNum: 1,
-      pageSize: 10000,
       total: 0,
       loading: false,
       actionButtons: [],
       record: {},
-      searchForm: {
-        modular: '',
-        fileName: '',
-        search: ''
-      },
       selection: [],
-      modularList: [],
       sessionId: ''
     };
   },
@@ -57,11 +49,7 @@ export default {
   },
   methods: {
     init (params) {
-      this.pageNum = 1;
-
-      if (params) {
-        this.searchForm = Object.assign(this.searchForm, params);
-      }
+      this.sessionId = params.sessionId;
       this.fetchData();
     },
     handleActions (action, record) {
@@ -79,34 +67,17 @@ export default {
           break;
       }
     },
-    async fetchData (query) {
-      const {
-        sortColumn = 'createDate',
-        sortOrder = 'desc'
-      } = query || {};
-      const { pageNum, pageSize, searchForm } = this;
-
-      this.sortColumn = sortColumn;
-      this.sortOrder = sortOrder;
+    async fetchData () {
       this.loading = true;
 
       try {
-        const { data } = await api.listJson({
-          pageSize,
-          pageNum,
-          sort: sortColumn,
-          direction: sortOrder,
-          listGridColumnInfo: 'modular,fileName',
-          ...searchForm
+        const { data } = await uploadAPI.findBySessionId({
+          sessionId: this.sessionId
         });
 
         if (data.code === 200) {
-          const { modularList, operateBtn, tableList } = data.data;
-
-          this.actionButtons = Object.freeze(operateBtn || []);
-          this.modularList = modularList;
-          this.dataSource = Object.freeze(tableList);
-          this.total = data.total;
+          this.dataSource = Object.freeze(data.data);
+          this.total = this.dataSource.length;
         }
       } catch (e) {}
 
@@ -126,27 +97,10 @@ export default {
 
       const uploader = this.$refs.uploader;
 
-      this.sessionId = uploader.generateUUID();
       uploader.clickUpload();
     },
-    async onUploadSuccess (file) {
-      try {
-        const { modular, sessionId } = this;
-        const { data } = await api.save({
-          modular,
-          fileName: file.fileName,
-          sortOrder: '',
-          sessionId,
-          attachmentId: file.id
-        });
-
-        if (data.code === 200) {
-          this.$message.success('上传成功!');
-          this.init();
-        } else {
-          this.$message.error(data.msg);
-        }
-      } catch (e) {}
+    onUploadSuccess () {
+      this.fetchData();
     },
     doRemove (selection) {
       this.$confirm('此操作将永久删除被选中的数据, 是否继续?', '提示', {
@@ -154,12 +108,12 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(async () => {
-        const { data } = await api.remove(selection);
+        const { data } = await uploadAPI.deleteByIds(selection);
 
         if (data.code === 200) {
           this.$message.success('删除成功!');
           this.selection = [];
-          this.init();
+          this.fetchData();
         } else {
           this.$message.error(data.msg);
         }
