@@ -1,6 +1,6 @@
 <template>
   <section class="t-layout-inline t-h-100">
-    <div class="t-layout--basis t-w-20 t-pr-16">
+    <div class="t-layout--basis t-w-20 t-pr-16 t-bd-r">
       <ul class="t-list">
         <li
           v-for="item of modularDictList"
@@ -12,7 +12,7 @@
         </li>
       </ul>
     </div>
-    <div class="t-layout--auto">
+    <div class="t-layout--auto t-pl-16">
       <ListEntry
         ref="listEntry"
         :modular="activeValue"
@@ -35,6 +35,7 @@
 import ListEntry from './list-entry';
 import Editable from './editable';
 import dictAPI from '@/api/back/dict';
+import fileManageAPI from '@/api/back/file-manage';
 
 export default {
   name: 'index',
@@ -89,19 +90,29 @@ export default {
           this.modularDictList = Object.freeze(tableList);
 
           if (tableList[0]) {
-            this.activeValue = tableList[0].displayValue;
-
             this.$nextTick(() => {
-              this.$refs.listEntry.init({ modular: this.activeValue });
+              this.showModular(tableList[0].displayValue);
             });
           }
         }
       } catch (e) {}
     },
-    showModular (value) {
+    async showModular (value) {
       if (this.activeValue === value) return;
+
       this.activeValue = value;
-      this.$refs.listEntry.init({ modular: value });
+
+      try {
+        const { data } = await fileManageAPI.listJsonByModular({
+          modular: value
+        });
+
+        if (data.code === 200) {
+          const { entity } = data.data;
+
+          this.$refs.listEntry.init({ sessionId: entity.sessionId });
+        }
+      } catch (e) {}
     }
   }
 };

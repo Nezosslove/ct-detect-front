@@ -1,4 +1,4 @@
-import uploadApi from '@/api/upload';
+import uploadAPI from '@/api/upload';
 
 export default {
   props: {
@@ -23,28 +23,22 @@ export default {
   },
   methods: {
     init ({ record } = {}) {
-      this.getPreviewURL(record.sessionId);
+      this.getPreviewURL(record);
     },
-    async getPreviewURL (sessionId) {
+    async getPreviewURL (record) {
       try {
-        const { data: d } = await uploadApi.findBySessionId({ sessionId });
+        const { data } = await uploadAPI.getPreviewUrl({ attachmentId: record.id });
+        const fileType = record.fileType.toLowerCase();
 
-        if (d.code === 200) {
-          const [file] = d.data;
-          const attachmentId = file.id;
+        if (data.code === 200) {
+          const { url } = data.data;
 
-          const { data } = await uploadApi.getPreviewUrl({ attachmentId });
-
-          if (data.code === 200) {
-            const { url } = data.data;
-
-            if (['pdf'].includes(file.fileType.toLowerCase())) {
-              this.previewPDFURL = '/static/plugin/pdfjs/web/viewer.html' + '?file=' + url;
-            } else if (['png', 'jpeg', 'jpg', 'tiff', 'bmp', 'svg'].includes(file.fileType.toLowerCase())) {
-              this.previewImageURL = url;
-            }
-            this.downloadURL = url;
+          if (['pdf'].includes(fileType)) {
+            this.previewPDFURL = '/static/plugin/pdfjs/web/viewer.html' + '?file=' + url;
+          } else if (['png', 'jpeg', 'jpg', 'tiff', 'bmp', 'svg'].includes(fileType)) {
+            this.previewImageURL = url;
           }
+          this.downloadURL = url;
         }
       } catch (e) {}
     },
