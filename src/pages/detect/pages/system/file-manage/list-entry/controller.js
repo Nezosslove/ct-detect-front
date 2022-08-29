@@ -45,6 +45,9 @@ export default {
   computed: {
     hasSelection ({ selection }) {
       return selection.length === 0;
+    },
+    multiple () {
+      return this.modular === '帮助手册';
     }
   },
   methods: {

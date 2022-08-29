@@ -1,7 +1,7 @@
 <template>
   <div class="login-page">
     <div class="logo">
-      <img src="./logo.png">
+      <img :src="logoURL">
     </div>
     <div class="login-panel">
       <div class="login-panel-content">
@@ -54,7 +54,9 @@
       </div>
       <div class="app-code">
         <div class="app-code-title">下载A P P</div>
-        <div class="app-code-picture"></div>
+        <div class="app-code-picture">
+          <img :src="codeURL">
+        </div>
       </div>
     </div>
     <div class="copyright">
@@ -68,6 +70,9 @@
 import userApi from '@/api/back/user';
 import JSEncrypt from 'jsencrypt/bin/jsencrypt';
 import { setTokenInCookie, setRefreshToken } from '@/common/js/auth';
+import fileManageAPI from '@/api/back/file-manage';
+import uploadAPI from '@/api/upload';
+import { isDef } from '@/common/js/shared';
 
 function setStorage (key, value) {
   localStorage.setItem(`detect_dev_v0.0.1_${key}`, value);
@@ -124,7 +129,9 @@ export default {
       loading: false,
       redirect: undefined,
       otherQuery: {},
-      remember: false
+      remember: false,
+      logoURL: '',
+      codeURL: ''
     };
   },
   watch: {
@@ -138,6 +145,14 @@ export default {
       },
       immediate: true
     }
+  },
+  created () {
+    this.getFileURL('PC登录页logo', (url) => {
+      this.logoURL = url;
+    });
+    this.getFileURL('APP下载二维码', (url) => {
+      this.codeURL = url;
+    });
   },
   mounted () {
     const remember = getStorage('remember');
@@ -162,6 +177,39 @@ export default {
     }
   },
   methods: {
+    async getFileURL (modular, callback) {
+      let result;
+
+      try {
+        const { data } = await fileManageAPI.listJsonByModular({ modular });
+
+        if (data.code === 200 && isDef(result = data.data) && isDef(result = result.entity)) {
+          result = result.sessionId;
+        }
+
+        if (!result) {
+          return;
+        }
+
+        const { data: d } = await uploadAPI.findBySessionId({ sessionId: result });
+
+        if (d.code === 200 && isDef(result = d.data) && isDef(result = result[0])) {
+          result = result.id;
+        }
+
+        if (!result) {
+          return;
+        }
+
+        const { data: d2 } = await uploadAPI.getPreviewUrl({ attachmentId: result });
+
+        if (d2.code === 200) {
+          callback && callback(result = d2.data.url);
+        }
+      } catch (e) {}
+
+      return result;
+    },
     /**
      *加密
      *@author chenguang
@@ -402,6 +450,9 @@ export default {
     }
 
     .app-code-picture {
+      display: flex;
+      justify-content: center;
+      align-content: center;
       width: 140px;
       height: 140px;
       background-color: #ffffff;
@@ -409,6 +460,12 @@ export default {
       margin-top: 10px;
       transform: translateX(-100%);
       transition: all .3s;
+      overflow: hidden;
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
     }
   }
 

@@ -10,7 +10,11 @@ export default {
         },
         {
           prop: 'projectName',
-          label: '工程名称'
+          label: '项目'
+        },
+        {
+          prop: 'taskRegisterName',
+          label: '任务'
         },
         {
           prop: 'recordCode',
