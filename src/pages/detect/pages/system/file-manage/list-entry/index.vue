@@ -26,7 +26,7 @@
       <ct-uploader
         ref="uploader"
         v-model="sessionId"
-        :multiple="false"
+        :multiple="multiple"
         @item-upload-success="onUploadSuccess"
       />
     </div>
