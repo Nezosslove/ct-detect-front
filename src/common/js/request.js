@@ -139,6 +139,7 @@ service.interceptors.response.use(
   response => {
     const url = response.config.url;
     window.isRefreshing = false;
+    console.log(response);
     if (url.indexOf('oauth/token') !== -1 || url.endsWith('/attachment/download')) { // 登录链接
       return response;
     } else { // 只要不是因为权限原因被拦截，都跳转

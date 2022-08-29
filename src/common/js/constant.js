@@ -1,7 +1,7 @@
 const constants = {
   whiteRequestList: [ // 请求白名单
     'authority/oauth/token',
-    'testdetect/document/listJsonByModular',
+    'back/testdetect/document/listJsonByModular',
     'upload/file/findBySessionId',
     'upload/file/getPreviewUrl'
   ],
