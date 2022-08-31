@@ -1,9 +1,18 @@
 <template>
-  <section class="t-layout">
-    <ListEntry
-      ref="listEntry"
-      @dispatch="onDispatch"
-    />
+  <section class="t-layout t-layout-inline">
+    <div class="t-layout--auto t-pr-16 t-bd-r">
+      <ListEntry
+        ref="listEntry"
+        @row-click="onRowClick"
+      />
+    </div>
+    <div class="t-layout--basis t-w-45 t-pl-16">
+      <ListEntry2
+        ref="listEntry2"
+        :projectId="projectId"
+        @dispatch="onDispatch"
+      />
+    </div>
     <ct-dialog
       :title="dialogTitle"
       :visible.sync="showDialog"
@@ -21,19 +30,22 @@
 
 <script>
 import ListEntry from './list-entry';
+import ListEntry2 from './list-entry2';
 import Editable from './editable';
 
 export default {
   name: 'index',
   components: {
     ListEntry,
+    ListEntry2,
     Editable
   },
   data () {
     return {
       params: {},
       dialogTitle: '',
-      showDialog: false
+      showDialog: false,
+      projectId: ''
     };
   },
   methods: {
@@ -43,27 +55,17 @@ export default {
       this.params = { action, record };
 
       switch (action) {
-        case $ActionTypes.ADD:
-          this.dialogTitle = '新增';
-          this.showDialog = true;
-          break;
-        case $ActionTypes.SHOW:
-          this.dialogTitle = '查看';
-          this.showDialog = true;
-          break;
         case $ActionTypes.EDIT:
-          this.dialogTitle = '编辑';
-          this.showDialog = true;
-          break;
-        case $ActionTypes.RESET_PASSWORD:
-          this.dialogTitle = '重置密码';
+          this.dialogTitle = record.taskRegisterName;
           this.showDialog = true;
           break;
       }
     },
     afterSave () {
       this.showDialog = false;
-      this.$refs.listEntry.init();
+    },
+    onRowClick (row) {
+      this.projectId = row.id;
     }
   }
 };
