@@ -33,7 +33,8 @@ export default {
       showDialog: false,
       previewURL: '',
       docList: [],
-      activeIndex: null
+      activeIndex: null,
+      dialogTitle: ''
     };
   },
   watch: {
@@ -87,7 +88,8 @@ export default {
 
       this.loading = false;
     },
-    async doExport ({ id }) {
+    async doExport ({ id, taskRegisterName }) {
+      this.dialogTitle = taskRegisterName;
       this.showDialog = true;
       this.exportID = id;
 

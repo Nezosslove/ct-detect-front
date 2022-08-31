@@ -35,7 +35,7 @@
       </ProxyTable>
     </div>
     <ct-dialog
-      title="导出"
+      :title="dialogTitle"
       :visible.sync="showDialog"
       :close-on-click-modal="false"
       width="80%"
