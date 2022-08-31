@@ -3,7 +3,8 @@ const isDev = process.env.NODE_ENV === 'development';
 const IPS = {
   侯晓辉: 'http://192.1.40.173:39060',
   林健辉: 'http://192.1.40.44:39060',
-  钱星辉: 'http://192.1.40.19:39060'
+  钱星辉: 'http://192.1.40.19:39060',
+  叶冠宏: 'http://192.1.40.28:39060'
 };
 
 function getURL (user) {
