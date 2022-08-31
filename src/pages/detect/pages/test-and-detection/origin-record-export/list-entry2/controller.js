@@ -92,6 +92,8 @@ export default {
       this.dialogTitle = taskRegisterName;
       this.showDialog = true;
       this.exportID = id;
+      this.activeIndex = null;
+      this.docList = [];
 
       try {
         const { data } = await api.export({ taskRegisterId: id });
@@ -100,7 +102,7 @@ export default {
           this.docList = Object.freeze(data.data);
 
           if (this.docList[0]) {
-            this.onViewDoc(this.docList[0]);
+            this.onViewDoc(this.docList[0], 0);
           }
         }
       } catch (e) {}
@@ -108,12 +110,12 @@ export default {
     doQuery () {
       this.init();
     },
-    onViewDoc (item, index = 0) {
+    onViewDoc (item, index) {
       if (this.activeIndex === index) {
         return;
       }
       this.activeIndex = index;
-      this.previewURL = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${item.description}.rpx&id=${this.exportID}`;
+      this.previewURL = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${item.description}.rpx&id=${item.object.id}`;
       this.reportLoading = true;
       document.querySelector('#iframe').onload = () => {
         this.reportLoading = false;
