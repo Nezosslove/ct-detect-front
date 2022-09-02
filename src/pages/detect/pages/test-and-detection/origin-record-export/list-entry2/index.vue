@@ -3,11 +3,9 @@
     <div class="t-layout--auto">
       <ProxyTable
         ref="proxyTable"
-        :loading="loading"
         :columns="columns"
-        :dataSource="dataSource"
         :pagination="false"
-        @fetch="fetchData"
+        :dataSource="fetchData"
       >
         <template v-slot:header>
           <div class="t-layout-inline">

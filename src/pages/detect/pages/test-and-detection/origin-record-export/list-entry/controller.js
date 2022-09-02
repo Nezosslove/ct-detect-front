@@ -10,45 +10,40 @@ export default {
         },
         {
           prop: 'projectName',
-          label: '项目'
+          label: '项目',
+          minWidth: 160
         },
         {
           prop: 'trustDept',
-          label: '委托单位'
+          label: '委托单位',
+          minWidth: 160
         },
         {
           prop: 'trustDate',
           label: '委托日期',
+          minWidth: 160,
           sortable: true
         }
       ]),
-      dataSource: [],
-      pageNum: 1,
-      pageSize: 20,
-      total: 0,
-      sort: '',
-      loading: false,
       searchForm: {
         search: ''
       }
     };
   },
-  created () {
+  mounted () {
     this.init();
   },
   methods: {
     init () {
-      this.pageNum = 1;
-      this.fetchData();
+      this.$refs.proxyTable.fetch();
     },
-    async fetchData (query) {
+    async fetchData (query = {}, resolve) {
       const {
+        currentPage: pageNum,
+        pageSize,
         sortColumn = 'trustDate',
         sortOrder = 'desc'
-      } = query || {};
-
-      const { pageNum, pageSize, searchForm } = this;
-      this.loading = true;
+      } = query;
 
       try {
         const { data } = await api.listProjectRegister({
@@ -57,25 +52,22 @@ export default {
           sort: sortColumn,
           direction: sortOrder,
           listGridColumnInfo: 'projectName,trustDept',
-          ...searchForm
+          ...this.searchForm
         }, true);
 
         if (data.code === 200) {
           const { tableList } = data.data;
 
-          this.dataSource = Object.freeze(tableList);
-          this.total = data.total;
+          resolve({ data: Object.freeze(tableList), total: data.total });
 
-          if (this.dataSource[0]) {
+          if (tableList[0]) {
             this.$nextTick(() => {
-              this.$refs.proxyTable.getTableRef().setCurrentRow(this.dataSource[0]);
-              this.onRowClick(this.dataSource[0]);
+              this.$refs.proxyTable.getTableRef().setCurrentRow(tableList[0]);
+              this.onRowClick(tableList[0]);
             });
           }
         }
       } catch (e) {}
-
-      this.loading = false;
     },
     doQuery () {
       this.init();

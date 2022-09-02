@@ -5,7 +5,8 @@ export default {
     return {
       columns: Object.freeze([
         {
-          type: 'selection'
+          type: 'selection',
+          fixed: 'left'
         },
         {
           label: '序号',
@@ -13,62 +14,67 @@ export default {
         },
         {
           prop: 'tableName',
-          label: '表名称'
+          label: '表名称',
+          minWidth: 160
         },
         {
           prop: 'tableCodeNames',
           label: '表编号',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'classifyNames',
-          label: '所属分类'
+          label: '所属分类',
+          minWidth: 160
         },
         {
           prop: 'isOffline',
-          label: '是否离线表'
+          label: '是否离线表',
+          minWidth: 160
         },
         {
           prop: 'sortOrder',
           label: '排序号',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'template',
-          label: '表模板'
+          label: '表模板',
+          minWidth: 160
         },
         {
           prop: 'createBy',
-          label: '创建人'
+          label: '创建人',
+          minWidth: 160
         },
         {
           prop: 'createDate',
           label: '创建时间',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'updateBy',
-          label: '更新人'
+          label: '更新人',
+          minWidth: 160
         },
         {
           prop: 'updateDate',
           label: '更新时间',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'actions',
           label: '操作',
-          width: 160,
+          align: 'right',
+          fixed: 'right',
+          width: 100,
           useSlot: true
         }
       ]),
-      dataSource: [],
-      pageNum: 1,
-      pageSize: 20,
-      total: 0,
-      search: '',
-      sort: '',
-      loading: false,
       actionButtons: [],
       classifyList: [],
       record: {},
@@ -86,14 +92,13 @@ export default {
       return selection.length === 0;
     }
   },
-  created () {
+  mounted () {
     this.getTree();
     this.init();
   },
   methods: {
     init () {
-      this.pageNum = 1;
-      this.fetchData();
+      this.$refs.proxyTable.fetch();
     },
     handleActions (action, record) {
       const { $ActionTypes } = this;
@@ -119,15 +124,13 @@ export default {
           break;
       }
     },
-    async fetchData (query) {
+    async fetchData (query = {}, resolve) {
       const {
+        currentPage: pageNum,
+        pageSize,
         sortColumn = 'createDate',
         sortOrder = 'desc'
-      } = query || {};
-
-      const { pageNum, pageSize, searchForm } = this;
-
-      this.loading = true;
+      } = query;
 
       try {
         const { data } = await api.listJson({
@@ -136,19 +139,16 @@ export default {
           sort: sortColumn,
           direction: sortOrder,
           listGridColumnInfo: 'tableName,tableCode',
-          ...searchForm
+          ...this.searchForm
         }, true);
 
         if (data.code === 200) {
           const { operateBtn, tableList } = data.data;
 
           this.actionButtons = Object.freeze(operateBtn || []);
-          this.dataSource = Object.freeze(tableList);
-          this.total = data.total;
+          resolve({ data: Object.freeze(tableList), total: data.total });
         }
       } catch (e) {}
-
-      this.loading = false;
     },
     async getTree () {
       try {
@@ -187,9 +187,7 @@ export default {
         } else {
           this.$message.error(data.msg);
         }
-      }).catch((e) => {
-        console.log(e);
-      });
+      }).catch((e) => {});
     }
   }
 };
