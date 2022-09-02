@@ -1,14 +1,8 @@
 <template>
   <ProxyTable
     ref="proxyTable"
-    :loading="loading"
     :columns="columns"
-    :dataSource="dataSource"
-    :keywords.sync="search"
-    :current-page.sync="pageNum"
-    :page-size.sync="pageSize"
-    :total="total"
-    @fetch="fetchData"
+    :dataSource="fetchData"
   >
     <template v-slot:header>
       <div class="t-layout-inline">

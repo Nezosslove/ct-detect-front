@@ -5,7 +5,8 @@ export default {
     return {
       columns: Object.freeze([
         {
-          type: 'selection'
+          type: 'selection',
+          fixed: 'left'
         },
         {
           label: '序号',
@@ -14,39 +15,40 @@ export default {
         {
           prop: 'name',
           label: '角色名称',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'createBy',
-          label: '创建人'
+          label: '创建人',
+          minWidth: 160
         },
         {
           prop: 'createDate',
           label: '创建时间',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'updateBy',
-          label: '更新人'
+          label: '更新人',
+          minWidth: 160
         },
         {
           prop: 'updateDate',
           label: '更新时间',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'actions',
           label: '操作',
+          align: 'right',
+          fixed: 'right',
+          width: 100,
           useSlot: true
         }
       ]),
-      dataSource: [],
-      pageNum: 1,
-      pageSize: 20,
-      total: 0,
-      search: '',
-      sort: '',
-      loading: false,
       actionButtons: [],
       record: {},
       searchForm: {
@@ -62,13 +64,12 @@ export default {
       return selection.length === 0;
     }
   },
-  created () {
+  mounted () {
     this.init();
   },
   methods: {
     init () {
-      this.pageNum = 1;
-      this.fetchData();
+      this.$refs.proxyTable.fetch();
     },
     handleActions (action, record) {
       const { $ActionTypes } = this;
@@ -94,14 +95,13 @@ export default {
           break;
       }
     },
-    async fetchData (query) {
+    async fetchData (query = {}, resolve) {
       const {
+        currentPage: pageNum,
+        pageSize,
         sortColumn = 'createDate',
         sortOrder = 'desc'
       } = query || {};
-      const { pageNum, pageSize, searchForm } = this;
-
-      this.loading = true;
 
       try {
         const { data } = await api.listJson({
@@ -110,19 +110,16 @@ export default {
           sort: sortColumn,
           direction: sortOrder,
           listGridColumnInfo: 'createBy,name',
-          ...searchForm
+          ...this.searchForm
         });
 
         if (data.code === 200) {
           const { operateBtn, tableList } = data.data;
 
           this.actionButtons = Object.freeze(operateBtn || []);
-          this.dataSource = Object.freeze(tableList);
-          this.total = data.total;
+          resolve({ data: Object.freeze(tableList), total: data.total });
         }
       } catch (e) {}
-
-      this.loading = false;
     },
     onSelectionChange (val) {
       this.selection = val.map(item => item.id);
@@ -152,9 +149,7 @@ export default {
         } else {
           this.$message.error(data.msg);
         }
-      }).catch((e) => {
-        console.log(e);
-      });
+      }).catch((e) => {});
     }
   }
 };

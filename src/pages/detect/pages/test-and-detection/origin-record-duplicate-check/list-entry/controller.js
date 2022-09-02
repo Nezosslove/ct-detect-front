@@ -6,58 +6,63 @@ export default {
       columns: Object.freeze([
         {
           label: '序号',
-          type: 'index'
+          type: 'index',
+          fixed: 'left'
         },
         {
           prop: 'projectName',
-          label: '项目'
+          label: '项目',
+          minWidth: 160
         },
         {
           prop: 'taskRegisterName',
-          label: '任务'
+          label: '任务',
+          minWidth: 160
         },
         {
           prop: 'recordCode',
-          label: '记录编号'
+          label: '记录编号',
+          minWidth: 160
         },
         {
           prop: 'tableName',
-          label: '表名称'
+          label: '表名称',
+          minWidth: 160
         },
         {
           prop: 'recordDate',
-          label: '记录日期'
+          label: '记录日期',
+          minWidth: 160
         },
         {
           prop: 'instrumentCode',
-          label: '主要仪器'
+          label: '主要仪器',
+          minWidth: 160
         },
         {
           prop: 'userNames',
-          label: '检测人'
+          label: '检测人',
+          minWidth: 160
         },
         {
           prop: 'record',
-          label: '记录人'
+          label: '记录人',
+          minWidth: 160
         },
         {
           prop: 'review',
-          label: '复核人'
+          label: '复核人',
+          minWidth: 160
         },
         {
           prop: 'actions',
           label: '操作',
-          width: 160,
+          align: 'right',
+          fixed: 'right',
+          width: 60,
           useSlot: true
         }
       ]),
-      dataSource: [],
-      pageNum: 1,
-      pageSize: 20,
-      total: 0,
-      search: '',
-      sort: '',
-      loading: false,
       actionButtons: [],
       classifyList: [],
       record: {},
@@ -71,13 +76,12 @@ export default {
       selection: []
     };
   },
-  created () {
+  mounted () {
     this.init();
   },
   methods: {
     init () {
-      this.pageNum = 1;
-      this.fetchData();
+      this.$refs.proxyTable.fetch();
     },
     handleActions (action, record) {
       const { $ActionTypes } = this;
@@ -94,16 +98,15 @@ export default {
           break;
       }
     },
-    async fetchData (query) {
+    async fetchData (query = {}, resolve) {
       const {
+        currentPage: pageNum,
+        pageSize,
         sortColumn = 'recordCode',
         sortOrder = 'asc'
-      } = query || {};
-
-      const { pageNum, pageSize, searchForm } = this;
+      } = query;
+      const { searchForm } = this;
       const { recordDate, ...others } = searchForm;
-
-      this.loading = true;
 
       try {
         const { data } = await api.listJsonTable({
@@ -120,12 +123,9 @@ export default {
           const { operateBtn, tableList } = data.data;
 
           this.actionButtons = Object.freeze(operateBtn || []);
-          this.dataSource = Object.freeze(tableList);
-          this.total = data.total;
+          resolve({ data: Object.freeze(tableList), total: data.total });
         }
       } catch (e) {}
-
-      this.loading = false;
     },
     doQuery () {
       this.init();

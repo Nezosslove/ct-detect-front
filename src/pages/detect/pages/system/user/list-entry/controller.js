@@ -5,7 +5,8 @@ export default {
     return {
       columns: Object.freeze([
         {
-          type: 'selection'
+          type: 'selection',
+          fixed: 'left'
         },
         {
           label: '序号',
@@ -14,66 +15,86 @@ export default {
         {
           prop: 'username',
           label: '姓名',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'employeeNumber',
           label: '员工号',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'loginname',
           label: '账号',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'phone',
-          label: '手机号'
+          label: '手机号',
+          minWidth: 160
         },
         {
           prop: 'status',
-          label: '账号状态'
+          label: '账号状态',
+          minWidth: 160,
+          render (h, { row }) {
+            const status = row.status;
+            let klass = 'default';
+
+            if (status === '启用') {
+              klass = 'on';
+            } else if (status === '停用') {
+              klass = 'off';
+            }
+
+            return h('span', {
+              class: `account-status--${klass}`
+            }, status);
+          }
         },
         {
           prop: 'deptNames',
-          label: '所属机构'
+          label: '所属机构',
+          minWidth: 160
         },
         {
           prop: 'roleNames',
-          label: '所属角色'
+          label: '所属角色',
+          minWidth: 160
         },
         {
           prop: 'createBy',
-          label: '创建人'
+          label: '创建人',
+          minWidth: 160
         },
         {
           prop: 'createDate',
           label: '创建时间',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'updateBy',
-          label: '更新人'
+          label: '更新人',
+          minWidth: 160
         },
         {
           prop: 'updateDate',
           label: '更新时间',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'actions',
           label: '操作',
-          width: 160,
+          fixed: 'right',
+          width: 100,
+          align: 'right',
           useSlot: true
         }
       ]),
-      dataSource: [],
-      pageNum: 1,
-      pageSize: 20,
-      total: 0,
-      search: '',
-      sort: '',
-      loading: false,
       actionButtons: [],
       accountStatusList: [],
       record: {},
@@ -106,13 +127,12 @@ export default {
       return selection.length === 0;
     }
   },
-  created () {
+  mounted () {
     this.init();
   },
   methods: {
     init () {
-      this.pageNum = 1;
-      this.fetchData();
+      this.$refs.proxyTable.fetch();
     },
     handleActions (action, record) {
       const { $ActionTypes } = this;
@@ -141,15 +161,14 @@ export default {
           break;
       }
     },
-    async fetchData (query) {
+    async fetchData (query = {}, resolve) {
       const {
+        currentPage: pageNum,
+        pageSize,
         sortColumn = 'createDate',
         sortOrder = 'desc'
-      } = query || {};
-
-      const { pageNum, pageSize, searchForm, listGridColumnInfo } = this;
-
-      this.loading = true;
+      } = query;
+      const { searchForm, listGridColumnInfo } = this;
 
       try {
         const { data } = await api.listJson({
@@ -166,12 +185,9 @@ export default {
 
           this.actionButtons = Object.freeze(operateBtn || []);
           this.accountStatusList = Object.freeze(accountStatusList || []);
-          this.dataSource = Object.freeze(tableList);
-          this.total = data.total;
+          resolve({ data: Object.freeze(tableList), total: data.total });
         }
       } catch (e) {}
-
-      this.loading = false;
     },
     onSelectionChange (val) {
       this.selection = val.map(item => item.id);
@@ -201,9 +217,7 @@ export default {
         } else {
           this.$message.error(data.msg);
         }
-      }).catch((e) => {
-        console.log(e);
-      });
+      }).catch((e) => {});
     }
   }
 };

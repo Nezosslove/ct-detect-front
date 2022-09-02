@@ -169,55 +169,6 @@
   }
 }
 
-.t-table-container {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-
-  .el-table .descending .sort-caret.descending {
-    border-top-color: $color-primary;
-  }
-
-  .el-table .ascending .sort-caret.ascending {
-    border-bottom-color: $color-primary;
-  }
-
-  .el-table__header th {
-    background-color: #F8F8F8;
-  }
-
-  .t-table-header {
-    display: flex;
-    margin-bottom: 16px;
-  }
-
-  .t-table-body {
-    flex-grow: 1;
-    min-height: 1%;
-  }
-
-  .t-table {
-    width: 100%;
-  }
-
-  .t-table-footer {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 16px;
-  }
-
-  .t-table-search {
-    width: auto;
-  }
-
-  .t-table-pagination {
-    flex-grow: 1;
-    min-width: 1%;
-    display: flex;
-    justify-content: flex-end;
-  }
-}
-
 .t-iframe {
     width: 100%;
     height: calc(100% - 10px);

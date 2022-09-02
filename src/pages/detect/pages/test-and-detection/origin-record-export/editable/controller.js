@@ -31,17 +31,17 @@ export default {
           break;
       }
     },
-    fmtResult (result) {
+    fmtResult (result, { taskRegisterId }) {
       const { entity } = result;
 
-      this.formData = entity;
+      this.formData = Object.assign({ taskRegisterId }, entity);
     },
     async doEdit ({ id }) {
       try {
-        const { data } = await api.edit({ id });
+        const { data } = await api.edit({ taskRegisterId: id });
 
         if (data.code === 200) {
-          this.fmtResult(data.data);
+          this.fmtResult(data.data, { taskRegisterId: id });
           this.disabled = false;
         }
       } catch (e) {}

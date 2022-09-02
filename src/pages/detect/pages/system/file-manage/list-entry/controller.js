@@ -16,26 +16,28 @@ export default {
         },
         {
           prop: 'fileName',
-          label: '文件名'
+          label: '文件名',
+          minWidth: 160
         },
         {
           prop: 'createBy',
-          label: '创建人'
+          label: '创建人',
+          minWidth: 160
         },
         {
           prop: 'createDate',
           label: '创建时间',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'actions',
           label: '操作',
+          align: 'right',
+          width: 100,
           useSlot: true
         }
       ]),
-      dataSource: [],
-      total: 0,
-      loading: false,
       actionButtons: [],
       record: {},
       selection: [],
@@ -53,7 +55,7 @@ export default {
   methods: {
     init (params) {
       this.sessionId = params.sessionId;
-      this.fetchData();
+      this.$refs.proxyTable.fetch();
     },
     handleActions (action, record) {
       const { $ActionTypes } = this;
@@ -70,21 +72,17 @@ export default {
           break;
       }
     },
-    async fetchData () {
-      this.loading = true;
-
+    async fetchData (query = {}, resolve) {
       try {
         const { data } = await uploadAPI.findBySessionId({
           sessionId: this.sessionId
         });
 
         if (data.code === 200) {
-          this.dataSource = Object.freeze(data.data);
-          this.total = this.dataSource.length;
+          this.total = data.data.length;
+          resolve({ data: Object.freeze(data.data) });
         }
       } catch (e) {}
-
-      this.loading = false;
     },
     onSelectionChange (val) {
       this.selection = val.map(item => item.id);
@@ -103,7 +101,7 @@ export default {
       uploader.clickUpload();
     },
     onUploadSuccess () {
-      this.fetchData();
+      this.init({ sessionId: this.sessionId });
     },
     doRemove (selection) {
       this.$confirm('此操作将永久删除被选中的数据, 是否继续?', '提示', {
@@ -116,13 +114,11 @@ export default {
         if (data.code === 200) {
           this.$message.success('删除成功!');
           this.selection = [];
-          this.fetchData();
+          this.init({ sessionId: this.sessionId });
         } else {
           this.$message.error(data.msg);
         }
-      }).catch((e) => {
-        console.log(e);
-      });
+      }).catch((e) => {});
     }
   }
 };
