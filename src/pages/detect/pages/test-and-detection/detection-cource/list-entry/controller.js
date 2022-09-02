@@ -5,7 +5,8 @@ export default {
     return {
       columns: Object.freeze([
         {
-          type: 'selection'
+          type: 'selection',
+          fixed: 'left'
         },
         {
           label: '序号',
@@ -13,39 +14,40 @@ export default {
         },
         {
           prop: 'name',
-          label: '名称'
+          label: '名称',
+          minWidth: 160
         },
         {
           prop: 'createBy',
-          label: '创建人'
+          label: '创建人',
+          minWidth: 160
         },
         {
           prop: 'createDate',
           label: '创建时间',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'updateBy',
-          label: '更新人'
+          label: '更新人',
+          minWidth: 160
         },
         {
           prop: 'updateDate',
           label: '更新时间',
+          minWidth: 160,
           sortable: true
         },
         {
           prop: 'actions',
           label: '操作',
+          align: 'right',
+          fixed: 'right',
+          width: 100,
           useSlot: true
         }
       ]),
-      dataSource: [],
-      pageNum: 1,
-      pageSize: 20,
-      total: 0,
-      search: '',
-      sort: '',
-      loading: false,
       actionButtons: [],
       record: {},
       searchForm: {
@@ -60,14 +62,13 @@ export default {
       return selection.length === 0;
     }
   },
-  created () {
+  mounted () {
     this.init();
   },
   methods: {
     init (recordChartConfigId = '') {
-      this.pageNum = 1;
       this.recordChartConfigId = recordChartConfigId;
-      this.fetchData();
+      this.$refs.proxyTable.fetch();
     },
     handleActions (action, record) {
       const { $ActionTypes } = this;
@@ -84,14 +85,14 @@ export default {
           break;
       }
     },
-    async fetchData (query) {
+    async fetchData (query = {}, resolve) {
       const {
+        currentPage: pageNum = 1,
+        pageSize = 10000,
         sortColumn = 'createDate',
         sortOrder = 'desc'
-      } = query || {};
-      const { pageNum, pageSize, recordChartConfigId, searchForm } = this;
-
-      this.loading = true;
+      } = query;
+      const { recordChartConfigId, searchForm } = this;
 
       try {
         const { data } = await api.listJson({
@@ -108,12 +109,9 @@ export default {
           const { operateBtn, tableList } = data.data;
 
           this.actionButtons = Object.freeze(operateBtn || []);
-          this.dataSource = Object.freeze(tableList);
-          this.total = data.total;
+          resolve({ data: Object.freeze(tableList), total: data.total });
         }
       } catch (e) {}
-
-      this.loading = false;
     },
     async downloadTemplate () {
       try {
@@ -130,7 +128,7 @@ export default {
       this.selection = val.map(item => item.id);
     },
     doQuery () {
-      this.init();
+      this.init(this.recordChartConfigId);
     },
     doSearch () {
       this.doQuery();
@@ -152,13 +150,11 @@ export default {
         if (data.code === 200) {
           this.$message.success('删除成功!');
           this.selection = [];
-          this.init();
+          this.init(this.recordChartConfigId);
         } else {
           this.$message.error(data.msg);
         }
-      }).catch((e) => {
-        console.log(e);
-      });
+      }).catch((e) => {});
     }
   }
 };

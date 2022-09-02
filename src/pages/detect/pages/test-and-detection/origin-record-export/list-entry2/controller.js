@@ -14,17 +14,18 @@ export default {
         },
         {
           prop: 'taskRegisterName',
-          label: '任务'
+          label: '任务',
+          minWidth: 160
         },
         {
           prop: 'actions',
           label: '操作',
-          width: 160,
+          align: 'right',
+          fixed: 'right',
+          width: 140,
           useSlot: true
         }
       ]),
-      dataSource: [],
-      loading: false,
       actionButtons: [],
       searchForm: {
         taskRegisterName: ''
@@ -44,7 +45,7 @@ export default {
   },
   methods: {
     init () {
-      this.fetchData();
+      this.$refs.proxyTable.fetch();
     },
     handleActions (action, record) {
       const { $ActionTypes } = this;
@@ -58,15 +59,14 @@ export default {
           break;
       }
     },
-    async fetchData (query) {
+    async fetchData (query = {}, resolve) {
       const {
+        currentPage: pageNum = 1,
+        pageSize = 10000,
         sortColumn = 'createDate',
         sortOrder = 'desc'
-      } = query || {};
-
-      const { pageNum, pageSize, projectId, searchForm } = this;
-
-      this.loading = true;
+      } = query;
+      const { projectId, searchForm } = this;
 
       try {
         const { data } = await api.listTaskRegister({
@@ -82,11 +82,9 @@ export default {
           const { operateBtn, tableList } = data.data;
 
           this.actionButtons = Object.freeze(operateBtn || []);
-          this.dataSource = Object.freeze(tableList);
+          resolve({ data: Object.freeze(tableList) });
         }
       } catch (e) {}
-
-      this.loading = false;
     },
     async doExport ({ id, taskRegisterName }) {
       this.dialogTitle = taskRegisterName;

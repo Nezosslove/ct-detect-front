@@ -1,15 +1,9 @@
 <template>
   <ProxyTable
     ref="proxyTable"
-    :loading="loading"
     :columns="columns"
-    :dataSource="dataSource"
-    :keywords.sync="search"
-    :current-page.sync="pageNum"
-    :page-size.sync="pageSize"
-    :total="total"
+    :dataSource="fetchData"
     @selection-change="onSelectionChange"
-    @fetch="fetchData"
   >
     <template v-slot:header>
       <div class="t-layout-inline">
