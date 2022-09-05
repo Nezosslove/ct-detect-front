@@ -77,8 +77,8 @@
       :title="dialogTitle"
       :visible.sync="showDialog"
       :close-on-click-modal="false"
-      width="60%"
-      height="60%"
+      width="70%"
+      height="70%"
       @close="onDialogClose"
     >
       <div class="t-layout">

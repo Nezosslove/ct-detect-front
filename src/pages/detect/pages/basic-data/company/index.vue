@@ -5,8 +5,8 @@
       title="编辑"
       :visible.sync="showDialog"
       :close-on-click-modal="false"
-      width="80%"
-      height="80%"
+      width="70%"
+      height="70%"
     >
       <Editable @after-save="afterSave" />
     </ct-dialog>

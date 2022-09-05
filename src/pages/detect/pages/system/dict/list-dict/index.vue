@@ -3,13 +3,8 @@
     <div class="t-layout--auto">
       <ProxyTable
         ref="proxyTable"
-        :loading="loading"
         :columns="columns"
-        :dataSource="dataSource"
-        :current-page.sync="pageNum"
-        :page-size.sync="pageSize"
-        :total="total"
-        @fetch="fetchData"
+        :dataSource="fetchData"
       >
         <template v-slot:header>
           <div class="t-layout-inline">
@@ -38,8 +33,8 @@
       :title="dialogTitle"
       :visible.sync="showDialog"
       :close-on-click-modal="false"
-      width="80%"
-      height="80%"
+      width="70%"
+      height="70%"
     >
       <Editable
         ref="editable"

@@ -28,8 +28,8 @@
       title="修改密码"
       :visible.sync="showPasswordDialog"
       :close-on-click-modal="false"
-      width="600px"
-      height="400px"
+      width="70%"
+      height="70%"
     >
       <div class="t-layout">
         <div class="t-layout--auto">
@@ -62,8 +62,8 @@
       title="帮助文档"
       :visible.sync="showDocDialog"
       :close-on-click-modal="false"
-      width="80%"
-      height="80%"
+      width="70%"
+      height="70%"
     >
       <div class="t-layout-inline t-h-100">
         <div class="t-layout--basis t-w-25">

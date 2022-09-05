@@ -10,6 +10,7 @@
         :dataSource="staticDataSource"
         :checkable="true"
         :disabled="true"
+        multiple
         @register="onRegister"
       ></ProxyTree>
     </div>
@@ -17,8 +18,8 @@
       title="设置权限"
       :visible.sync="showAuthDialog"
       :close-on-click-modal="false"
-      width="500px"
-      height="600px"
+      width="70%"
+      height="70%"
     >
       <div class="t-layout">
         <div class="t-layout--auto">
@@ -26,6 +27,7 @@
             :dataSource="dataSource"
             :checkable="true"
             :checkStrictly="true"
+            multiple
             @change="onChange"
           ></ProxyTree>
         </div>
