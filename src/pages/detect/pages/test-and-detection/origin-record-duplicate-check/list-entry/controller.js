@@ -102,8 +102,8 @@ export default {
       const {
         currentPage: pageNum,
         pageSize,
-        sortColumn = 'recordCode',
-        sortOrder = 'asc'
+        sortColumn = '',
+        sortOrder = ''
       } = query;
       const { searchForm } = this;
       const { recordDate, ...others } = searchForm;

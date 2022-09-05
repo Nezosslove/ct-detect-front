@@ -1,8 +1,12 @@
-import { noop } from '@/common/js/shared';
+export function noop () {}
+
+export function isEmptyArray (val) {
+  return !Array.isArray(val) || val.length === 0;
+}
 
 function fmtEvents (events, callbacks = {}) {
   const self = this;
-  const obj = {};
+  const obj = Object.create(null);
 
   for (const [key, value] of Object.entries(events)) {
     const [emitEvent, selfEvent] = value.trim().split(/\s+/);
@@ -85,22 +89,12 @@ function removeActions (actions, treeId, treeNode) {
 }
 
 const events = {
-  onAsyncError: 'async-error',
-  onAsyncSuccess: 'async-success',
-  onCheck: 'check __onCheck',
-  onClick: 'click',
-  onCollapse: 'collapse',
-  onDblClick: 'dblClick',
+  onCheck: 'check __onNodeCheck',
+  onClick: 'click __onNodeClick',
   onDrag: 'drag',
   onDragMove: 'drag-move',
   onDrop: 'drop',
-  onExpand: 'expand',
-  onMouseDown: 'mousedown',
-  onMouseUp: 'mouseup',
-  onNodeCreated: 'node-created',
-  onRemove: 'remove',
-  onRename: 'rename',
-  onRightClick: 'right-click'
+  onExpand: 'expand'
 };
 
 export default function initProps (context) {
@@ -109,29 +103,15 @@ export default function initProps (context) {
     setting,
     labelPropName,
     checkable,
-    draggable,
     editable,
+    draggable,
     multiple,
     showIcon,
     checkStrictly,
-    actions,
-    beforeAsync,
-    beforeCheck,
-    beforeClick,
-    beforeCollapse,
-    beforeDblClick,
-    beforeDrag = () => draggable,
-    beforeDragOpen,
-    beforeDrop,
-    beforeEditName,
-    beforeExpand,
-    beforeMouseDown,
-    beforeMouseUp,
-    beforeRemove,
-    beforeRename,
-    beforeRightClick
+    showLine,
+    actions
   } = context.$props;
-  const { callback, ...restOpts } = setting;
+  const { callback = Object.create(null), ...restOpts } = setting;
 
   const domActions = {
     addHoverDom: null,
@@ -147,7 +127,19 @@ export default function initProps (context) {
     };
   }
 
-  // checkStrictly
+  const _callback = Object.assign(
+    Object.create(null),
+    callback,
+    fmtEvents.apply(context, [events, callback]),
+    {
+      beforeClick: (treeId, treeNode, clickFlag) => {
+        if (treeNode.nocheck || treeNode.chkDisabled || treeNode.disabled) {
+          return false;
+        }
+        return callback.beforeClick ? callback.beforeClick(treeId, treeNode, clickFlag) : true;
+      }
+    }
+  );
 
   // eslint-disable-next-line no-undef
   return $.extend(true, {
@@ -162,7 +154,7 @@ export default function initProps (context) {
       }
     },
     check: {
-      enable: checkable,
+      enable: multiple || checkable,
       chkStyle: multiple ? 'checkbox' : 'radio',
       radioType: 'all',
       chkboxType: checkStrictly ? { Y: '', N: '' } : { Y: 'ps', N: 'ps' }
@@ -170,6 +162,7 @@ export default function initProps (context) {
     view: {
       selectedMulti: false,
       showIcon,
+      showLine,
       ...domActions
     },
     edit: {
@@ -180,23 +173,6 @@ export default function initProps (context) {
       showRemoveBtn: false,
       showRenameBtn: false
     },
-    callback: {
-      beforeAsync,
-      beforeCheck,
-      beforeClick,
-      beforeCollapse,
-      beforeDblClick,
-      beforeDrag,
-      beforeDragOpen,
-      beforeDrop,
-      beforeEditName,
-      beforeExpand,
-      beforeMouseDown,
-      beforeMouseUp,
-      beforeRemove,
-      beforeRename,
-      beforeRightClick,
-      ...fmtEvents.call(context, events, callback)
-    }
+    callback: _callback
   }, restOpts);
 }

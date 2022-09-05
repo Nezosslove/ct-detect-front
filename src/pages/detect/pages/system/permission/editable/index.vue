@@ -19,6 +19,7 @@
         :setting="setting"
         :dataSource="dataSource"
         :checkable="true"
+        multiple
         @change="onPermissionChange"
       />
     </div>

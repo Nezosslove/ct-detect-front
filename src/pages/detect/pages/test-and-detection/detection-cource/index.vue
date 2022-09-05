@@ -21,7 +21,7 @@
         :title="dialogTitle"
         :visible.sync="showDialog"
         :close-on-click-modal="false"
-        width="80%"
+        width="70%"
         height="70%"
       >
         <Editable

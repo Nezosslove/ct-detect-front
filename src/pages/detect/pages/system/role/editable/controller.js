@@ -138,6 +138,11 @@ export default {
         }
       } catch (e) {}
     },
+    onRegister () {
+      if (this.disabled) {
+        this.$refs.proxyTree.setDisableCheckbox();
+      }
+    },
     onClose () {
       this.$emit('close');
     },
