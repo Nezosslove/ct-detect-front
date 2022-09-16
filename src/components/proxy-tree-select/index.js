@@ -107,6 +107,13 @@ export default create({
 
         if (treeRef) {
           treeRef.search(val);
+
+          setTimeout(() => {
+            const { value, multiple } = this.$props;
+            if (!multiple && value) {
+              treeRef.setCheckNode(value, true);
+            }
+          }, 200);
         }
       }, 100);
     }

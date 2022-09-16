@@ -134,7 +134,7 @@ export default create({
     },
     showLine: {
       type: Boolean,
-      default: false
+      default: true
     },
     draggable: {
       type: Boolean,

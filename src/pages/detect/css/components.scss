@@ -400,3 +400,15 @@
     }
   }
 }
+
+.simple-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  td {
+    padding: 8px;
+    font-size: 14px;
+    color: #646464;
+    border: 1px solid #646464;
+  }
+}
