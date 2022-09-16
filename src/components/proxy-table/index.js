@@ -263,13 +263,13 @@ export default create({
         }
 
         return columns.map((column) => {
-          const { columns: subColumns, scopedSlots, ...rest } = column;
+          const { actions, columns: subColumns, scopedSlots, ...rest } = column;
           const type = column.type;
           const newColumn = extend(createObj(null), {
             uuid: _genKey(column.prop || type),
             width: types.includes(type) ? typeWidthDef : null,
             align: type === 'selection' ? 'center' : null,
-            showTooltipWhenOverflow: types.includes(type) === false
+            showTooltipWhenOverflow: types.includes(type) === false && !actions
           });
 
           if (isPlainObject(scopedSlots)) {
