@@ -1,7 +1,7 @@
 import { get, postAsRequestBody, postAsFormData } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 
-const prefix = `${constant.systemCode.back}/testdetect/componentmanager`;
+const prefix = `${constant.systemCode.back}/testdetect/diseasetype`;
 
 export default {
   /** 获取构件管理树 */
