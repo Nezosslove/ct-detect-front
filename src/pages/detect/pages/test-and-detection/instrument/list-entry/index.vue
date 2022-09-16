@@ -82,8 +82,9 @@
       @close="onDialogClose"
     >
       <div class="t-layout">
-        <div class="t-layout--auto" v-if="importResult">
-          <div style="margin: 24px 0;">成功： {{ importResult.successNum }}, 失败：{{ importResult.failNum }}</div>
+        <div class="t-layout--auto" v-if="importResult" style="font-size: 14px;">
+          <div style="margin: 16px 0;">成功：{{ importResult.successNum }}条, 失败：{{ importResult.failNum }}条</div>
+          <div style="line-height: 2;">导入失败的数据：</div>
           <table>
             <tr>
               <td>序号</td>
@@ -99,7 +100,7 @@
         </div>
         <template v-else>
           <div class="t-layout--auto">
-            <span style="display: inline-block; color: #004D8C; margin: 30px 0; cursor: pointer;" @click="downloadTemplate">下载模板</span>
+            <span style="display: inline-block; color: #004D8C; margin: 30px 0; cursor: pointer;" @click="downloadTemplate">下载导入模块</span>
             <div>
               <span style="color: red;">*</span>待导入的数据：
               <label style="color: #004D8C; cursor: pointer;">
