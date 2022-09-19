@@ -202,6 +202,7 @@ export default {
 
             if (data.code === 200) {
               this.$message.success('保存成功!');
+              this.showDialog = false;
               this.init();
             } else {
               this.$message.error(data.msg);

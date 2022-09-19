@@ -202,6 +202,7 @@ export default {
 
             if (data.code === 200) {
               this.$message.success('保存成功!');
+              this.showDialog = false;
               this.init();
             } else {
               this.$message.error(data.msg);
@@ -220,7 +221,7 @@ export default {
     async downloadTemplate () {
       try {
         const { data } = await api.getPublicURL({
-          id: '75421fbfe62748239e573c10a286272b'
+          id: 'd6223c2f0cba4ef4a3e665483d3b74ea'
         });
 
         if (data.code === 200) {

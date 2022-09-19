@@ -48,16 +48,9 @@ export function useSummary (sourceColumns, sourceData) {
   };
 }
 
-function genColumnKey () {
-  const obj = createObj(null);
-
+function genKey (start = 0) {
   return function (prop) {
-    if (obj[prop]) {
-      return `${prop}_${++obj[prop]}`;
-    }
-    obj[prop] = 1;
-
-    return prop;
+    return `${prop}_${++start}`;
   };
 }
 
@@ -253,7 +246,7 @@ export default create({
       const self = this;
       const { sPagination } = self.$data;
       const h = self.$createElement;
-      const _genKey = genColumnKey();
+      const _genKey = genKey();
       const types = ['index', 'selection'];
       const typeWidthDef = 60;
       let isFixed = false;
