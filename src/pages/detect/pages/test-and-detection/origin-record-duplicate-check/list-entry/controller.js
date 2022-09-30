@@ -59,7 +59,7 @@ export default {
           label: '操作',
           align: 'right',
           fixed: 'right',
-          width: 60,
+          width: 80,
           useSlot: true
         }
       ]),

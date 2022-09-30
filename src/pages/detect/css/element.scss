@@ -1,13 +1,13 @@
 @import "variables";
 
 .el-radio__input.is-checked .el-radio__inner,
-.el-checkbox__input.is-checked .el-checkbox__inner, .el-checkbox__input.is-indeterminate .el-checkbox__inner {
+.el-checkbox__input.is-checked .el-checkbox__inner {
   background-color: $color-primary;
   border-color: $color-primary;
 }
 
-.el-radio__input.is-checked+.el-radio__label,
-.el-checkbox__input.is-checked+.el-checkbox__label {
+.el-radio__input.is-checked + .el-radio__label,
+.el-checkbox__input.is-checked + .el-checkbox__label {
   color: $color-primary;
 }
 
@@ -26,11 +26,20 @@
   }
 }
 
-.el-checkbox__input.is-indeterminate .el-checkbox__inner::before {
-  transform: scale(1);
-  left: 1px;
-  right: 1px;
-  top: 6px;
+.el-checkbox__input.is-indeterminate .el-checkbox__inner {
+  background-color: #fff;
+  border-color: #DCDFE6;
+
+  &::before {
+    background-color: $color-primary;
+    width: 8px;
+    height: 8px;
+    transform: none;
+    left: 3px;
+    right: 3px;
+    top: 3px;
+    border-radius: 2px;
+  }
 }
 
 .el-tree {

@@ -1,5 +1,7 @@
 import api from '@/api/back/user';
 
+let uid = 0;
+
 export default {
   data () {
     return {
@@ -72,7 +74,7 @@ export default {
         {
           prop: 'createDate',
           label: '创建时间',
-          minWidth: 160,
+          minWidth: 180,
           sortable: true
         },
         {
@@ -83,14 +85,14 @@ export default {
         {
           prop: 'updateDate',
           label: '更新时间',
-          minWidth: 160,
+          minWidth: 180,
           sortable: true
         },
         {
           prop: 'actions',
           label: '操作',
           fixed: 'right',
-          width: 100,
+          width: 110,
           align: 'right',
           useSlot: true
         }
@@ -108,7 +110,8 @@ export default {
         deptName: '',
         roleName: ''
       },
-      selection: []
+      selection: [],
+      tableData: []
     };
   },
   computed: {
@@ -129,6 +132,24 @@ export default {
   },
   mounted () {
     this.init();
+    this.tableData = Array.from({ length: 2 }, (_, i) => {
+      return {
+        id: ++uid,
+        username: 'Level-1' + i,
+        childs: Array.from({ length: 3 }, (_, i) => {
+          return {
+            id: ++uid,
+            username: 'Level-2' + i,
+            childs: Array.from({ length: 2 }, (_, i) => {
+              return {
+                id: ++uid,
+                username: 'Level-3' + i
+              };
+            })
+          };
+        })
+      };
+    });
   },
   methods: {
     init () {

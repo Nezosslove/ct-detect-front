@@ -22,19 +22,19 @@ export default {
         {
           prop: 'createBy',
           label: '创建人',
-          minWidth: 160
+          width: 160
         },
         {
           prop: 'createDate',
           label: '创建时间',
-          minWidth: 160,
+          width: 180,
           sortable: true
         },
         {
           prop: 'actions',
           label: '操作',
           align: 'right',
-          width: 100,
+          width: 110,
           useSlot: true
         }
       ]),
