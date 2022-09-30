@@ -1,8 +1,62 @@
+:root {
+  --color-primary: #004D8C;
+}
+
 .proxy-table__wrap {
   display: flex;
   flex-direction: column;
   height: 100%;
   background-color: white;
+
+  .el-radio__input.is-checked .el-radio__inner,
+  .el-checkbox__input.is-checked .el-checkbox__inner {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  .el-radio__input.is-checked + .el-radio__label,
+  .el-checkbox__input.is-checked + .el-checkbox__label {
+    color: var(--color-primary);
+  }
+
+  .el-checkbox__inner {
+    width: 16px;
+    height: 16px;
+
+    &:hover {
+      border-color: var(--color-primary);
+    }
+
+    &::after {
+      height: 8px;
+      width: 4px;
+      border-width: 2px;
+    }
+  }
+
+  .el-checkbox__input.is-indeterminate .el-checkbox__inner {
+    background-color: #fff;
+    border-color: #DCDFE6;
+
+    &::before {
+      background-color: var(--color-primary);
+      width: 8px;
+      height: 8px;
+      transform: none;
+      left: 3px;
+      right: 3px;
+      top: 3px;
+      border-radius: 2px;
+    }
+  }
+
+  .el-table .cell {
+    padding-right: 16px;
+  }
+
+  .el-table .cell, .el-table--border td:first-child .cell, .el-table--border th:first-child .cell {
+    padding-left: 16px;
+  }
 
   .el-table th {
     background-color: #F5F7FA;

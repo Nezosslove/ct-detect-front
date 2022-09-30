@@ -26,7 +26,7 @@ export default {
         {
           prop: 'createDate',
           label: '创建时间',
-          minWidth: 160,
+          minWidth: 180,
           sortable: true
         },
         {
@@ -37,7 +37,7 @@ export default {
         {
           prop: 'updateDate',
           label: '更新时间',
-          minWidth: 160,
+          minWidth: 180,
           sortable: true
         },
         {
@@ -45,7 +45,7 @@ export default {
           label: '操作',
           align: 'right',
           fixed: 'right',
-          width: 100,
+          width: 110,
           useSlot: true
         }
       ]),
