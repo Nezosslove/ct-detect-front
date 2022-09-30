@@ -22,6 +22,8 @@ function genKey (start = Date.now()) {
 }
 
 function buildDataMap (data, key, childKey, map = new Map()) {
+  let index = 0;
+
   function walker (data, parent = null) {
     if (!isArray(data)) {
       return;
@@ -35,6 +37,8 @@ function buildDataMap (data, key, childKey, map = new Map()) {
       if (isUnDef(v.indeterminate)) {
         v.indeterminate = false;
       }
+
+      v.$index = index++;
 
       map.set(v[key], parent);
       walker(v[childKey], v);
@@ -189,7 +193,7 @@ export default create({
     }
 
     /** checkable 状态下节点选择完全受控（父子节点选中状态不再关联） */
-    const checkStrictly = isDef($attrs.checkStrictly) ? !!$attrs.checkStrictly : false;
+    const checkStrictly = isDef($attrs.checkStrictly) ? !!$attrs.checkStrictly : true;
     const sRowKey = ($attrs['row-key'] || $attrs.rowKey);
     const sChildKey = ($attrs['tree-props'] || $attrs.treeProps || {}).children;
 

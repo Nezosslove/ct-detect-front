@@ -2,9 +2,8 @@
   <ProxyTable
     ref="proxyTable"
     :columns="columns"
-    :dataSource="tableData"
+    :dataSource="fetchData"
     row-key="id"
-    :tree-props="{ children: 'childs' }"
     @selection-change="onSelectionChange"
   >
     <template v-slot:header>
