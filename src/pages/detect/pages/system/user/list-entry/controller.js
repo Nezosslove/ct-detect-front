@@ -1,7 +1,5 @@
 import api from '@/api/back/user';
 
-let uid = 0;
-
 export default {
   data () {
     return {
@@ -110,8 +108,7 @@ export default {
         deptName: '',
         roleName: ''
       },
-      selection: [],
-      tableData: []
+      selection: []
     };
   },
   computed: {
@@ -132,24 +129,6 @@ export default {
   },
   mounted () {
     this.init();
-    this.tableData = Array.from({ length: 2 }, (_, i) => {
-      return {
-        id: ++uid,
-        username: 'Level-1' + i,
-        childs: Array.from({ length: 3 }, (_, i) => {
-          return {
-            id: ++uid,
-            username: 'Level-2' + i,
-            childs: Array.from({ length: 2 }, (_, i) => {
-              return {
-                id: ++uid,
-                username: 'Level-3' + i
-              };
-            })
-          };
-        })
-      };
-    });
   },
   methods: {
     init () {
