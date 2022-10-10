@@ -2,9 +2,9 @@
   <div class="layout-app">
     <LayoutHeader />
     <main class="layout-main">
-      <Sidebar />
+      <LayoutSidebar />
       <div class="layout-content-wrapper">
-        <Tabs />
+        <LayoutTabs />
         <div class="layout-content">
           <router-view />
         </div>
@@ -15,15 +15,15 @@
 
 <script>
 import LayoutHeader from './header';
-import Sidebar from './sidebar';
-import Tabs from './tabs';
+import LayoutSidebar from './sidebar';
+import LayoutTabs from './tabs';
 
 export default {
   name: 'BasicLayout',
   components: {
     LayoutHeader,
-    Sidebar,
-    Tabs
+    LayoutSidebar,
+    LayoutTabs
   }
 };
 </script>

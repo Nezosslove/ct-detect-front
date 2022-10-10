@@ -21,7 +21,21 @@ function genKey (start = Date.now()) {
   };
 }
 
-function buildDataMap (data, key, childKey, map = new Map()) {
+function assignValue (target, source, context) {
+  const keys = Object.keys(source);
+
+  keys.forEach((key) => {
+    if (target[key] === undefined) {
+      context && context.$set(target, key, source[key]);
+    } else {
+      if (target[key] !== source[key]) {
+        target[key] = source[key];
+      }
+    }
+  });
+}
+
+function buildDataKeyMap (data, key, childKey, map = new Map()) {
   let index = 0;
 
   function walker (data, parent = null) {
@@ -50,7 +64,7 @@ function buildDataMap (data, key, childKey, map = new Map()) {
   return map;
 }
 
-export const EMIT_EVENTS = {
+export const EMIT_EVENTS = Object.freeze({
   SIZE_CHANGE: 'size-change',
   PAGE_SIZE_CHANGE: 'page-size-change',
   CURRENT_CHANGE: 'current-change',
@@ -59,7 +73,7 @@ export const EMIT_EVENTS = {
   SORT_CHANGE: 'sort-change',
   SELECT_ALL: 'select-all',
   FETCH: 'fetch'
-};
+});
 
 const sortOrders = {
   ascending: 'asc',
@@ -67,10 +81,10 @@ const sortOrders = {
 };
 
 function useRowChecked (context) {
-  const { sChildKey, sRowKey, dataTableMap } = context;
+  const { sChildKey, sRowKey, dataTableKeyMap } = context;
 
-  const checkedChildren = ({ row, $index }, checked, elTable, selectable) => {
-    if (!selectable(row, $index)) {
+  const checkedChildren = ({ row }, checked, elTable, selectable) => {
+    if (!selectable(row)) {
       return;
     }
 
@@ -88,16 +102,16 @@ function useRowChecked (context) {
     let children;
 
     if (isArray(children = row[sChildKey])) {
-      children.forEach((row, $index) => {
-        checkedChildren({ row, $index }, checked, elTable, selectable);
+      children.forEach((row) => {
+        checkedChildren({ row }, checked, elTable, selectable);
       });
     }
   };
 
-  const checkedParent = ({ row, $index }, elTable, selectable) => {
-    const parent = dataTableMap.get(row[sRowKey]);
+  const checkedParent = ({ row }, elTable, selectable) => {
+    const parent = dataTableKeyMap.get(row[sRowKey]);
 
-    if (!parent || !selectable(row, $index)) {
+    if (!parent || !selectable(row)) {
       return;
     }
 
@@ -130,26 +144,32 @@ function useRowChecked (context) {
       elTable && elTable.toggleRowSelection(parent, parent.checked);
     }
 
-    checkedParent({ row: parent, $index: null }, elTable, selectable);
+    checkedParent({ row: parent }, elTable, selectable);
   };
 
-  const checkedAll = (rows, checked, elTable) => {
+  const checkedAll = (rows, checked, elTable, selectable, isCheckStrictlyTable) => {
     if (!isArray(rows)) {
       return;
     }
 
     rows.forEach((row) => {
-      if (row.checked !== checked) {
-        row.checked = checked;
-      }
+      if (selectable(row)) {
+        if (row.checked !== checked) {
+          row.checked = checked;
+        }
 
-      if (row.indeterminate) {
-        row.indeterminate = false;
+        if (row.indeterminate) {
+          row.indeterminate = false;
+        }
+      } else {
+        if (!isCheckStrictlyTable) {
+          return;
+        }
       }
 
       elTable && elTable.toggleRowSelection(row, checked);
 
-      checkedAll(row[sChildKey], checked, elTable);
+      checkedAll(row[sChildKey], checked, elTable, selectable, isCheckStrictlyTable);
     });
   };
 
@@ -197,10 +217,11 @@ export default create({
     const sRowKey = ($attrs['row-key'] || $attrs.rowKey);
     const sChildKey = ($attrs['tree-props'] || $attrs.treeProps || {}).children;
 
-    this.dataTableMap = new Map();
+    this.dataTableKeyMap = new Map();
 
     return {
-      isTreeTable: !!sChildKey,
+      /** false => 父子节点选中状态关联 true => 父子节点选中状态不再关联 */
+      isCheckStrictlyTable: !!sChildKey === true ? checkStrictly : true,
       sChildKey,
       sRowKey,
       checkStrictly,
@@ -209,7 +230,8 @@ export default create({
       sLoading: false,
       sColumns: [],
       sDataSource: [],
-      selection: []
+      selection: [],
+      selectable: () => true
     };
   },
   watch: {
@@ -223,12 +245,7 @@ export default create({
     dataSource: {
       handler (val) {
         if (isArray(val)) {
-          const { isTreeTable, sRowKey, sChildKey, selection } = this.$data;
-
-          if (isTreeTable) {
-            this.dataTableMap.clear();
-            buildDataMap(val, sRowKey, sChildKey, this.dataTableMap);
-          }
+          const { selection } = this.$data;
 
           this.sDataSource = val;
 
@@ -239,21 +256,24 @@ export default create({
       },
       immediate: true
     },
+    sDataSource (val) {
+      const { isCheckStrictlyTable, sRowKey, sChildKey } = this.$data;
+
+      if (!isCheckStrictlyTable) {
+        const map = this.dataTableKeyMap || (this.dataTableKeyMap = new Map());
+
+        map.clear();
+        buildDataKeyMap(val, sRowKey, sChildKey, map);
+      }
+
+      if (this.hasFixed) {
+        this.$nextTick(this.doLayout);
+      }
+    },
     pagination: {
       handler (val) {
         if (isObject(val)) {
-          const { currentPage, pageSize, total } = val;
-          const { sPagination } = this.$data;
-
-          if (currentPage !== sPagination.currentPage) {
-            sPagination.currentPage = currentPage;
-          }
-          if (pageSize !== sPagination.pageSize) {
-            sPagination.pageSize = pageSize;
-          }
-          if (total !== sPagination.total) {
-            sPagination.total = total;
-          }
+          assignValue(this.$data.sPagination, val, this);
         } else {
           if (val === false) {
             this.sPagination = false;
@@ -261,11 +281,6 @@ export default create({
         }
       },
       deep: true
-    },
-    sDataSource () {
-      if (this.hasFixed) {
-        this.$nextTick(this.doLayout);
-      }
     }
   },
   created () {
@@ -294,36 +309,48 @@ export default create({
     this.doLayout();
   },
   methods: {
-    /** (private) pageSize 改变时会触发 */
-    __pageSizeChange (val) {
+    /**
+     * 当每页显示条目个数改变时会触发
+     * @param {number} pageSize - 每页显示条目个数
+     * @private
+     */
+    __pageSizeChange (pageSize) {
       const { sPagination } = this.$data;
 
-      sPagination.pageSize = val;
+      sPagination.pageSize = pageSize;
 
       if (sPagination.currentPage !== 1) {
         sPagination.currentPage = 1;
       }
 
-      this.$emit(EMIT_EVENTS.PAGE_SIZE_CHANGE, val);
+      this.$emit(EMIT_EVENTS.PAGE_SIZE_CHANGE, pageSize);
       this.fetch(this.__getFetchParams({
         currentPage: 1,
-        pageSize: val
+        pageSize: pageSize
       }));
     },
 
-    /** (private) currentPage 改变时会触发 */
-    __currentPageChange (val) {
+    /**
+     * 当前页数改变时会触发
+     * @param {number} currentPage - 当前页数
+     * @private
+     */
+    __currentPageChange (currentPage) {
       const { sPagination } = this.$data;
 
-      sPagination.currentPage = val;
-      this.$emit(EMIT_EVENTS.CURRENT_PAGE_CHANGE, val);
+      sPagination.currentPage = currentPage;
+      this.$emit(EMIT_EVENTS.CURRENT_PAGE_CHANGE, currentPage);
       this.fetch(this.__getFetchParams({
-        currentPage: val,
+        currentPage: currentPage,
         pageSize: sPagination.pageSize
       }));
     },
 
-    /** (private) 当表格的排序条件发生变化的时候会触发该事件 */
+    /**
+     * 当表格的排序条件发生变化的时候会触发该事件
+     * @param {object} param - 参数
+     * @private
+     */
     __sortChange ({ column, prop, order }) {
       const sortOrder = sortOrders[order] || '';
       const sortColumn = prop || '';
@@ -332,14 +359,18 @@ export default create({
       this.fetch(this.__getFetchParams({ sortOrder, sortColumn }));
     },
 
-    /** (private) 当选择项发生变化时会触发该事件 */
+    /**
+     * 当选择项发生变化时会触发该事件
+     * @param {array} selection - 选中的行
+     * @private
+     */
     __selectionChange (selection) {
       const func = () => {
         this.selection = Object.freeze(selection);
         this.$emit(EMIT_EVENTS.SELECTION_CHANGE, selection);
       };
 
-      if (this.isTreeTable) {
+      if (!this.isCheckStrictlyTable) {
         if (this.selectionTimer) {
           clearTimeout(this.selectionTimer);
         }
@@ -353,7 +384,11 @@ export default create({
       }
     },
 
-    /** (private) 行的 className 的回调方法 */
+    /**
+     * 行的 className 的回调方法
+     * @param {object} param - 参数
+     * @private
+     */
     __customRowClassName ({ row, rowIndex }) {
       const { selection } = this.$data;
       const klass = this._rowClassName({ row, rowIndex });
@@ -361,7 +396,11 @@ export default create({
       return selection.indexOf(row) > -1 ? `is-selected ${klass}` : klass;
     },
 
-    /** (private) 获取请求参数 */
+    /**
+     * 获取请求参数
+     * @param {object} defaultParams - 默认参数
+     * @private
+     */
     __getFetchParams (defaultParams) {
       const obj = this._fetchParams || createObj(null);
 
@@ -372,33 +411,39 @@ export default create({
       return (this._fetchParams = obj);
     },
 
-    /** (private) 当用户手动勾选全选 Checkbox 时触发的事件 */
+    /**
+     * 当用户手动勾选全选 Checkbox 时触发的事件
+     * @param {array} selection - 选中的行
+     * @private
+     */
     __selectAll (selection) {
-      if (this.isTreeTable) {
-        const { sRowKey, sDataSource } = this.$data;
+      if (this.sChildKey) {
+        const { sRowKey, sDataSource, selectable, isCheckStrictlyTable } = this.$data;
         const selectionKeys = selection.map((row) => row[sRowKey]);
         const keys = sDataSource.map((row) => row[sRowKey]);
         const checked = keys.some((k) => selectionKeys.includes(k));
 
-        this.useRowChecked.checkedAll(sDataSource, checked, this.getTableRef());
+        this.useRowChecked.checkedAll(sDataSource, checked, this.getTableRef(), selectable, isCheckStrictlyTable);
       }
       this.$emit(EMIT_EVENTS.SELECT_ALL, selection);
     },
 
-    /** (public) 设置columns基础数据 */
+    /**
+     * 设置columns基础数据
+     * @param {array} columns - 列数据
+     * @public
+     */
     setColumns (columns) {
       const self = this;
-      const { sPagination, isTreeTable, checkStrictly } = self.$data;
+      const { sPagination, isCheckStrictlyTable } = self.$data;
       const h = self.$createElement;
       const _genKey = genKey();
       const types = ['index', 'selection'];
       let isFixed = false;
 
       const filterVisibleColumns = (column) => column.hidden !== true;
-      const customCheckboxRenderer = (column) => {
-        const selectable = column.selectable || (() => true);
-
-        return ({ row, $index }) => {
+      const customCheckboxRenderer = (column, selectable) => {
+        return ({ row }) => {
           return h('el-checkbox', {
             props: {
               value: row.checked,
@@ -408,8 +453,8 @@ export default create({
               input: (value) => {
                 const elTable = self.getTableRef();
 
-                self.useRowChecked.checkedChildren({ row, $index }, value, elTable, selectable);
-                self.useRowChecked.checkedParent({ row, $index }, elTable, selectable);
+                self.useRowChecked.checkedChildren({ row }, value, elTable, selectable);
+                self.useRowChecked.checkedParent({ row }, elTable, selectable);
               }
             }
           });
@@ -422,20 +467,24 @@ export default create({
         }
 
         return columns.filter(filterVisibleColumns).map((column) => {
-          const { actions, columns: subColumns, scopedSlots, ...rest } = column;
+          const { columns: subColumns, scopedSlots, ...rest } = column;
           const type = column.type;
           const isSelection = type === 'selection';
           const newColumn = extend(createObj(null), {
             uuid: _genKey(column.prop || type),
             width: isSelection ? 60 : type === 'index' ? 80 : null,
             align: isSelection ? 'center' : null,
-            showTooltipWhenOverflow: types.includes(type) === false && !actions
+            showTooltipWhenOverflow: types.includes(type) === false
           });
 
           /** 树形表格自定义勾选框 */
-          if (isTreeTable && isSelection && !checkStrictly) {
+          if (isSelection && !isCheckStrictlyTable) {
+            if (isFunction(column.selectable)) {
+              self.selectable = column.selectable;
+            }
+
             newColumn.scopedSlots = {
-              default: customCheckboxRenderer(column)
+              default: customCheckboxRenderer(column, self.selectable)
             };
           }
 
@@ -492,7 +541,10 @@ export default create({
       return (self.sColumns = Object.freeze(serialize(columns)));
     },
 
-    /** (public) 更新表格布局 */
+    /**
+     * 对 Table 进行重新布局。当 Table 或其祖先元素由隐藏切换为显示时，可能需要调用此方法
+     * @public
+     */
     doLayout () {
       const elTable = this.getTableRef();
 
@@ -501,7 +553,11 @@ export default create({
       }
     },
 
-    /** (public) 请求数据 */
+    /**
+     * 触发请求数据操作
+     * @param {array} params - 请求参数
+     * @public
+     */
     fetch (params) {
       const self = this;
       const { dataSource: request } = self.$props;
@@ -555,9 +611,12 @@ export default create({
       }
     },
 
-    /** (public) 获取 el-table 组件实例 */
+    /**
+     * 获取 el-table 组件实例
+     * @public
+     */
     getTableRef () {
-      return this.$refs.elTable;
+      return this.$refs.elTable || null;
     }
   },
   render (h) {
@@ -597,7 +656,6 @@ export default create({
     const tableProps = {
       class: componentName,
       props: {
-        rowKey: 'id',
         height: typeof $attrs.height === 'undefined' ? '100%' : null,
         data: sDataSource,
         ...$attrs,
