@@ -5,7 +5,7 @@ const getters = {
   menu: state => state.menu.menu,
   isCollapse: state => state.app.isCollapse,
   tabItems: state => state.app.tabItems,
-  workplace: state => state.app.workplace,
+  workbench: state => state.app.workbench,
   activeTab: state => state.app.activeTab
 };
 export default getters;

@@ -13,6 +13,9 @@ export default {
   /** 编辑 */
   edit: obj => get(`${prefix}/edit`, obj, true),
 
+  /** 获取一级导航 */
+  getOneMenu: obj => postAsRequestBody(`${prefix}/getOneMenu`, obj, true),
+
   /** 校验菜单编码唯一性 */
   validateCode: obj => get(`${prefix}/validate/code`, obj, true),
 
