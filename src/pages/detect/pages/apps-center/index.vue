@@ -18,6 +18,7 @@
 
 <script>
 import api from '@/api/back/menu';
+import storage from '@/common/js/storage';
 
 export default {
   name: 'index',
@@ -44,6 +45,10 @@ export default {
           });
 
           this.appList = Object.freeze(appList);
+
+          const codes = appList.map(v => v.code).filter(v => v);
+
+          storage.set('sys_codes', codes.join('|'));
         }
       } catch (e) {}
     },
