@@ -50,7 +50,7 @@ export default {
     goto (route) {
       const url = route.redirect ? route.redirect : route.router;
 
-      window.open(`${url}?code=${route.code}`);
+      window.open(`/detect${url}?code=${route.code}`);
     }
   }
 };
