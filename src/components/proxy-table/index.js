@@ -10,7 +10,8 @@ import createProxyComponent, {
   extend,
   createObj,
   useDebounce,
-  addResizeListener
+  addResizeListener,
+  getAttrValue
 } from '@/common/js/createProxyComponent';
 import ProxyTableColumn from './proxy-table-column';
 import './style.scss';
@@ -212,10 +213,16 @@ export default create({
       pager = extend(createObj(null), paginationDef, isObject(pagination) ? pagination : {});
     }
 
-    /** checkable 状态下节点选择完全受控（父子节点选中状态不再关联） */
-    const checkStrictly = isDef($attrs.checkStrictly) ? !!$attrs.checkStrictly : true;
-    const sRowKey = ($attrs['row-key'] || $attrs.rowKey);
-    const sChildKey = ($attrs['tree-props'] || $attrs.treeProps || {}).children;
+    /** 在显示复选框的情况下，是否严格的遵循父子不互相关联的做法，默认为 true */
+    let checkStrictly = getAttrValue($attrs, 'check-strictly');
+
+    checkStrictly = isDef(checkStrictly) ? !!checkStrictly : true;
+
+    let sChildKey = getAttrValue($attrs, 'tree-props');
+
+    sChildKey = isDef(sChildKey) && isPlainObject(sChildKey) ? sChildKey.children : null;
+
+    const sRowKey = getAttrValue($attrs, 'row-key');
 
     this.dataTableKeyMap = new Map();
 
@@ -291,7 +298,7 @@ export default create({
     this.setColumns($props.columns);
 
     /** 处理行 classname 自定义冲突 */
-    const _rowClassName = $attrs.rowClassName || $attrs['row-class-name'];
+    const _rowClassName = getAttrValue($attrs, 'row-class-name');
     if (isFunction(_rowClassName)) {
       this._rowClassName = _rowClassName;
     } else {

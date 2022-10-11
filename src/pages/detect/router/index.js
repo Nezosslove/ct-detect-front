@@ -65,8 +65,8 @@ router.beforeEach((to, from, next) => {
         menuApi.listMenu({ code }).then(({ data }) => {
           const { list = [] } = data.data || {};
 
-          store.commit('SET_MENUS', list); // 设置左侧菜单数据
-          store.commit('SET_ROUTERS', [renderRoute(setChildrenRoute(list))]);
+          store.commit('SET_MENUS', JSON.parse(JSON.stringify(list))); // 设置左侧菜单数据
+          store.commit('SET_ROUTERS', [renderRoute(setChildrenRoute(JSON.parse(JSON.stringify(list))))]);
         });
       } else {
         if (to && to.path && !to.path.includes('/detect/apps_center')) {

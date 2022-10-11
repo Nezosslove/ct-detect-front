@@ -80,3 +80,23 @@ export function addResizeListener (resize, vm) {
     window.removeEventListener('resize', resize, false);
   });
 }
+
+export function cached (fn) {
+  const cache = Object.create(null);
+  return function cachedFn (str) {
+    const hit = cache[str];
+    return hit || (cache[str] = fn(str));
+  };
+}
+
+const camelizeRE = /-(\w)/g;
+export const camelize = cached((str) => {
+  return str.replace(camelizeRE, (_, c) => c ? c.toUpperCase() : '');
+});
+
+export function getAttrValue (obj, attr) {
+  if (!obj) {
+    return null;
+  }
+  return obj[attr] || obj[camelize(attr)];
+}
