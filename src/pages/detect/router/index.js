@@ -7,6 +7,7 @@ import { getToken, getRefreshToken } from '@/common/js/auth';
 import SimpleLayout from '../layout/SimpleLayout';
 import AppsCenter from '../pages/apps-center';
 import { camelize } from '@/common/js/shared';
+import storage from '@/common/js/storage';
 
 Vue.use(VueRouter);
 
@@ -39,11 +40,12 @@ router.beforeEach((to, from, next) => {
 
       if (to && to.query && to.query.code) {
         code = to.query.code;
-        sessionStorage.setItem('detect_v0.0.1_system_code', code);
+        storage.set('cur_sys_code', code, false);
       } else {
-        code = sessionStorage.getItem('detect_v0.0.1_system_code');
+        const codes = storage.get('sys_codes');
+        code = storage.get('cur_sys_code');
 
-        if (!code) {
+        if (!code && codes) {
           if (to && to.path) {
             const segments = to.path.split('/');
 
@@ -54,6 +56,12 @@ router.beforeEach((to, from, next) => {
               }
             });
           }
+
+          const res = codes.split('|').find(v => v === code);
+
+          if (!res) {
+            code = null;
+          }
         }
       }
 
@@ -63,6 +71,10 @@ router.beforeEach((to, from, next) => {
 
       if (code) {
         menuApi.listMenu({ code }).then(({ data }) => {
+          if (data.code !== 200) {
+            next('/detect/apps_center');
+          }
+
           const { list = [] } = data.data || {};
 
           store.commit('SET_MENUS', JSON.parse(JSON.stringify(list))); // 设置左侧菜单数据
@@ -77,6 +89,8 @@ router.beforeEach((to, from, next) => {
       next();
     }
   } else { // 令牌过期
+    storage.clear('cur_sys_code');
+    storage.clear('sys_codes');
     window.open('/login/', '_self');
   }
   next();
