@@ -265,7 +265,7 @@ export default {
                 });
 
                 this.loading = false;
-                window.open('/detect/', '_self');
+                window.open('/detect/detect', '_self');
               } else {
                 const h = this.$createElement;
 
