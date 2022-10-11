@@ -48,7 +48,9 @@ export default {
       } catch (e) {}
     },
     goto (route) {
-      window.open(`${route.router}?code=${route.code}`);
+      const url = route.redirect ? route.redirect : route.router;
+
+      window.open(`${url}?code=${route.code}`);
     }
   }
 };
