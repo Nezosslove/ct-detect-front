@@ -13,7 +13,7 @@ Vue.use(VueRouter);
 const routes = [
   {
     path: '/detect',
-    name: 'appsCenter',
+    name: 'AppsCenter',
     redirect: '/detect/apps_center',
     component: SimpleLayout,
     children: [
@@ -28,7 +28,7 @@ const routes = [
 
 const router = new VueRouter({
   mode: 'history',
-  base: process.env.BASE_URL,
+  base: '/detect/',
   routes
 });
 
