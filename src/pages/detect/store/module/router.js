@@ -10,6 +10,7 @@ export default {
   },
   mutations: {
     SET_ROUTERS: (state, routers) => {
+      console.log('routers', routers);
       // 动态添加可访问路由表，先添加到vuex，再添加路由，防止router.beforeEach中的二次请求
       state.addRouters = routers;
       router.options.routes = routers;
