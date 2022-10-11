@@ -14,11 +14,11 @@ const routes = [
   {
     path: '/detect',
     name: 'appsCenter',
-    redirect: 'apps_center',
+    redirect: '/detect/apps_center',
     component: SimpleLayout,
     children: [
       {
-        path: 'apps_center',
+        path: '/detect/apps_center',
         name: 'Apps',
         component: AppsCenter
       }
