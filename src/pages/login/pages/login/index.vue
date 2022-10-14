@@ -62,6 +62,7 @@
     <div class="copyright">
       <p>注：推荐使用 谷歌(Chrome)浏览器</p>
       <p>版权所有: 广州诚安路桥检测有限公司</p>
+      <p>技术支持: 广东诚泰交通科技发展有限公司</p>
     </div>
   </div>
 </template>

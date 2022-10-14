@@ -50,30 +50,38 @@
     }
   }
 
-  .el-table .cell {
-    padding-right: 16px;
+  .el-table {
+    .cell {
+      padding-right: 16px;
+    }
+
+    th {
+      background-color: #F5F7FA;
+    }
+
+    thead {
+      font-size: 16px;
+      color: #262626;
+      font-weight: bold;
+    }
+
+    .el-table__expand-icon {
+      font-size: 16px;
+    }
   }
 
-  .el-table .cell, .el-table--border td:first-child .cell, .el-table--border th:first-child .cell {
+  .el-table .cell,
+  .el-table--border td:first-child .cell,
+  .el-table--border th:first-child .cell {
     padding-left: 16px;
   }
 
-  .el-table th {
+  .el-table__body tr.is-selected {
     background-color: #F5F7FA;
-  }
 
-  .el-table tr.is-selected {
-    background-color: #F5F7FA;
-  }
-
-  .el-table thead {
-    font-size: 16px;
-    color: #262626;
-    font-weight: bold;
-  }
-
-  .el-table .el-table__expand-icon {
-    font-size: 16px;
+    &.hover-row > td {
+      background-color: darken(#F5F7FA, 3) !important;
+    }
   }
 
   .proxy-table__header {
