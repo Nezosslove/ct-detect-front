@@ -324,7 +324,7 @@ export default {
       width: 100%;
       height: 50px;
       line-height: 50px;
-      background-color: #004D8C;
+      background-color: #122a88;
       border: 0;
       padding: 0;
       border-radius: 30px;
@@ -385,7 +385,7 @@ export default {
     h2 {
       line-height: 60px;
       font-size: 42px;
-      color: #004D8C;
+      color: #122a88;
       font-weight: normal;
       margin-top: 0;
       margin-bottom: 8px;

@@ -5,7 +5,7 @@
         :default-active="activeMenu"
         :unique-opened="true"
         :collapse-transition="false"
-        background-color="#004D8C"
+        background-color="#122a88"
         text-color="#BFE4EF"
         active-text-color="#3d6da9"
         mode="vertical"
@@ -55,7 +55,7 @@ export default {
   transition: width .28s;
   height: 100%;
   position: relative;
-  background-color: #004D8C;
+  background-color: #122a88;
   box-shadow: $boxShadow-bottom-right;
   ::v-deep .el-menu {
     border: none;
