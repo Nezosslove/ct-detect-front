@@ -21,7 +21,6 @@ const routes = [
         component: () => import('@/pages/login/pages/login/index.vue')
       }
     ]
-
   }
 ];
 

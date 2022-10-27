@@ -8,7 +8,7 @@ export default {
     systemTitle: '样板系统', // 系统标题
     personalMsg: {}, // 个人信息
     isCollapse: false, // 是否折叠菜单
-    workplace: '/detect/index',
+    workbench: '/detect/index',
     tabItems: [],
     activeTab: null
   },
@@ -18,11 +18,14 @@ export default {
     },
     SET_USER_MSG: (state, value) => {
       state.personalMsg = value;
+    },
+    SET_WORKBENCH_PATH: (state, value) => {
+      state.workbench = value;
     }
   },
   actions: {
     addTab ({ state, dispatch, commit }, tab) {
-      if (tab.path === state.workplace) {
+      if (tab.path === state.workbench) {
         return;
       }
 
@@ -47,6 +50,9 @@ export default {
     },
     setActiveTab ({ state }, path) {
       state.activeTab = path;
+    },
+    setWorkplacePath ({ state }, path) {
+      state.workplace = path;
     }
   },
   getters: {}

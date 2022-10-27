@@ -15,21 +15,21 @@
         </div>
       </div>
       <div class="item">
-        <svg-icon fill="#004D8C" :size="24" icon-class="icon_doc" @click="openDocDialog"></svg-icon>
+        <svg-icon fill="#122a88" :size="24" icon-class="icon_doc" @click="openDocDialog"></svg-icon>
       </div>
       <div class="item" @click="openPasswordDialog">
-        <svg-icon fill="#004D8C" :size="24" icon-class="icon_password"></svg-icon>
+        <svg-icon fill="#122a88" :size="24" icon-class="icon_password"></svg-icon>
       </div>
       <div class="item" @click="logoutFn">
-        <svg-icon fill="#004D8C" :size="24" icon-class="icon_logout"></svg-icon>
+        <svg-icon fill="#122a88" :size="24" icon-class="icon_logout"></svg-icon>
       </div>
     </div>
     <ct-dialog
       title="修改密码"
       :visible.sync="showPasswordDialog"
       :close-on-click-modal="false"
-      width="600px"
-      height="400px"
+      width="70%"
+      height="70%"
     >
       <div class="t-layout">
         <div class="t-layout--auto">
@@ -62,8 +62,8 @@
       title="帮助文档"
       :visible.sync="showDocDialog"
       :close-on-click-modal="false"
-      width="80%"
-      height="80%"
+      width="70%"
+      height="70%"
     >
       <div class="t-layout-inline t-h-100">
         <div class="t-layout--basis t-w-25">
@@ -266,7 +266,7 @@ export default {
   height: 80px;
   position: relative;
   z-index: 10;
-  box-shadow: 0 1px 4px rgba(#004D8C, .14);
+  box-shadow: 0 1px 4px rgba(#122a88, .14);
 }
 
 .header-logo {
@@ -302,7 +302,7 @@ export default {
       margin-left: 8px;
 
       span:last-child {
-        color: #004D8C;
+        color: #122a88;
         margin-top: 4px;
       }
     }

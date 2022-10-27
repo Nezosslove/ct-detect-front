@@ -31,7 +31,21 @@ export default {
         {
           prop: 'isOffline',
           label: '是否离线表',
-          minWidth: 160
+          minWidth: 160,
+          render: (h, { row }) => {
+            const isOffline = row.isOffline === '是';
+            return h('span', {
+              style: {
+                display: 'inline-block',
+                lineHeight: 1.4,
+                padding: '0 4px',
+                fontSize: '12px',
+                color: isOffline ? '#f5222d' : '#52c41a',
+                border: '1px solid ' + (isOffline ? '#f5222d' : '#52c41a'),
+                borderRadius: '3px'
+              }
+            }, isOffline ? '离线' : '在线');
+          }
         },
         {
           prop: 'sortOrder',
@@ -52,7 +66,7 @@ export default {
         {
           prop: 'createDate',
           label: '创建时间',
-          minWidth: 160,
+          minWidth: 180,
           sortable: true
         },
         {
@@ -63,7 +77,7 @@ export default {
         {
           prop: 'updateDate',
           label: '更新时间',
-          minWidth: 160,
+          minWidth: 180,
           sortable: true
         },
         {
@@ -71,7 +85,7 @@ export default {
           label: '操作',
           align: 'right',
           fixed: 'right',
-          width: 100,
+          width: 110,
           useSlot: true
         }
       ]),

@@ -59,7 +59,7 @@ export default {
           label: '操作',
           align: 'right',
           fixed: 'right',
-          width: 60,
+          width: 80,
           useSlot: true
         }
       ]),
@@ -102,8 +102,8 @@ export default {
       const {
         currentPage: pageNum,
         pageSize,
-        sortColumn = 'recordCode',
-        sortOrder = 'asc'
+        sortColumn = '',
+        sortOrder = ''
       } = query;
       const { searchForm } = this;
       const { recordDate, ...others } = searchForm;

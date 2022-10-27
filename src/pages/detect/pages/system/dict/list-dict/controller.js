@@ -33,16 +33,13 @@ export default {
         {
           prop: 'actions',
           label: '操作',
+          align: 'right',
+          fixed: 'right',
+          width: 110,
           useSlot: true
         }
       ]),
-      dataSource: [],
-      pageNum: 1,
-      pageSize: 20,
-      total: 0,
       search: '',
-      sort: '',
-      loading: false,
       actionButtons: [],
       record: {},
       dialogTitle: '',
@@ -51,8 +48,7 @@ export default {
   },
   methods: {
     init () {
-      this.pageNum = 1;
-      this.fetchData();
+      this.$refs.proxyTable.fetch();
     },
     handleActions (action, record) {
       const { $ActionTypes } = this;
@@ -69,11 +65,13 @@ export default {
           break;
       }
     },
-    async fetchData () {
-      const { pageNum, pageSize, search } = this;
-      const value = this.params.record.code;
-
-      this.loading = true;
+    async fetchData (query = {}, resolve) {
+      const {
+        currentPage: pageNum = 1,
+        pageSize = 10000
+      } = query;
+      const { search, params } = this;
+      const value = params.record.code;
 
       try {
         const { data } = await api.list({
@@ -85,15 +83,12 @@ export default {
         });
 
         if (data.code === 200) {
-          const { operateBtn, tableList, total } = data.data;
+          const { operateBtn, tableList } = data.data;
 
           this.actionButtons = Object.freeze(operateBtn || []);
-          this.dataSource = Object.freeze(tableList);
-          this.total = total;
+          resolve({ data: Object.freeze(tableList), total: data.total });
         }
       } catch (e) {}
-
-      this.loading = false;
     },
     doAdd (params) {
       this.dialogTitle = '新增';
@@ -127,9 +122,7 @@ export default {
         } else {
           this.$message.error(data.msg);
         }
-      }).catch((e) => {
-        console.log(e);
-      });
+      }).catch((e) => {});
     },
     afterSave () {
       this.showDialog = false;

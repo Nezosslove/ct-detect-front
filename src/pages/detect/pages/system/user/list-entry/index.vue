@@ -3,6 +3,7 @@
     ref="proxyTable"
     :columns="columns"
     :dataSource="fetchData"
+    row-key="id"
     @selection-change="onSelectionChange"
   >
     <template v-slot:header>

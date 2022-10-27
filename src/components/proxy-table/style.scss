@@ -1,25 +1,87 @@
+:root {
+  --color-primary: #122a88;
+}
+
 .proxy-table__wrap {
   display: flex;
   flex-direction: column;
   height: 100%;
   background-color: white;
 
-  .el-table th {
+  .el-radio__input.is-checked .el-radio__inner,
+  .el-checkbox__input.is-checked .el-checkbox__inner {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  .el-radio__input.is-checked + .el-radio__label,
+  .el-checkbox__input.is-checked + .el-checkbox__label {
+    color: var(--color-primary);
+  }
+
+  .el-checkbox__inner {
+    width: 16px;
+    height: 16px;
+
+    &:hover {
+      border-color: var(--color-primary);
+    }
+
+    &::after {
+      height: 8px;
+      width: 4px;
+      border-width: 2px;
+    }
+  }
+
+  .el-checkbox__input.is-indeterminate .el-checkbox__inner {
+    background-color: #fff;
+    border-color: #DCDFE6;
+
+    &::before {
+      background-color: var(--color-primary);
+      width: 8px;
+      height: 8px;
+      transform: none;
+      left: 3px;
+      right: 3px;
+      top: 3px;
+      border-radius: 2px;
+    }
+  }
+
+  .el-table {
+    .cell {
+      padding-right: 16px;
+    }
+
+    th {
+      background-color: #F5F7FA;
+    }
+
+    thead {
+      font-size: 16px;
+      color: #262626;
+      font-weight: bold;
+    }
+
+    .el-table__expand-icon {
+      font-size: 16px;
+    }
+  }
+
+  .el-table .cell,
+  .el-table--border td:first-child .cell,
+  .el-table--border th:first-child .cell {
+    padding-left: 16px;
+  }
+
+  .el-table__body tr.is-selected {
     background-color: #F5F7FA;
-  }
 
-  .el-table tr.is-selected {
-    background-color: #F5F7FA;
-  }
-
-  .el-table thead {
-    font-size: 16px;
-    color: #262626;
-    font-weight: bold;
-  }
-
-  .el-table .el-table__expand-icon {
-    font-size: 16px;
+    &.hover-row > td {
+      background-color: darken(#F5F7FA, 3) !important;
+    }
   }
 
   .proxy-table__header {

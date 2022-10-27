@@ -28,9 +28,9 @@ export default {
           break;
       }
     },
-    async doShow ({ id }) {
+    async doShow ({ objId }) {
       try {
-        const { data } = await api.showTable({ id });
+        const { data } = await api.showTable({ id: objId });
 
         if (data.code === 200) {
           const { object, description } = data.data;

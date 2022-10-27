@@ -6,8 +6,8 @@
       @tab-click="clickTab"
       @tab-remove="removeTab"
     >
-      <el-tab-pane name="/detect/index" :closable="false">
-        <span slot="label">个人工作台</span>
+      <el-tab-pane :name="workbench" :closable="false">
+        <span slot="label">工作台</span>
       </el-tab-pane>
       <el-tab-pane
         v-for="tab in tabItems"
@@ -44,7 +44,7 @@ export default {
     ...mapGetters([
       'activeTab',
       'tabItems',
-      'workplace'
+      'workbench'
     ]),
     activeTabComputed: {
       get () {
@@ -76,7 +76,7 @@ export default {
     },
     /* 选中标签 */
     clickTab (tab) {
-      const path = tab ? tab.name : '/detect/index';
+      const path = tab ? tab.name : this.workbench;
 
       if (!tab || tab.name !== this.activeTab) {
         this.$store.dispatch('setActiveTab', path);
@@ -164,7 +164,7 @@ export default {
     }
 
     &.is-active {
-      color: #004D8C;
+      color: #122a88;
       background-color: #ffffff;
       border-bottom-color: transparent;
     }

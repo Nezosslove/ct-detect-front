@@ -32,7 +32,9 @@
               :dataSource="dataSource"
               :checkable="true"
               :disabled="disabled"
+              multiple
               @change="onChange"
+              @register="onRegister"
             />
           </el-col>
         </el-row>
@@ -55,8 +57,8 @@
       title="添加关联用户"
       :visible.sync="showAssociatedUsersDialog"
       :close-on-click-modal="false"
-      width="500px"
-      height="600px"
+      width="70%"
+      height="70%"
     >
       <div class="t-layout associated-users-selector">
         <header class="t-layout--basis">

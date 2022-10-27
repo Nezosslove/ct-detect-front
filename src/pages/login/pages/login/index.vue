@@ -62,6 +62,7 @@
     <div class="copyright">
       <p>注：推荐使用 谷歌(Chrome)浏览器</p>
       <p>版权所有: 广州诚安路桥检测有限公司</p>
+      <p>技术支持: 广东诚泰交通科技发展有限公司</p>
     </div>
   </div>
 </template>
@@ -73,18 +74,7 @@ import { setTokenInCookie, setRefreshToken } from '@/common/js/auth';
 import fileManageAPI from '@/api/back/file-manage';
 import uploadAPI from '@/api/upload';
 import { isDef } from '@/common/js/shared';
-
-function setStorage (key, value) {
-  localStorage.setItem(`detect_dev_v0.0.1_${key}`, value);
-}
-
-function getStorage (key) {
-  return localStorage.getItem(`detect_dev_v0.0.1_${key}`);
-}
-
-function removeStorage (key) {
-  return localStorage.removeItem(`detect_dev_v0.0.1_${key}`);
-}
+import storage from '@/common/js/storage';
 
 const p250 = '30819f300d06092a864886f70d010101050003818d0030818902818100b317ef1b198d98234d340dae2461d03ba7b5d22f30f7de87daee8ce2c0c40b2941f80e818bc62fa4daae5a7b5d05b7c9a7cb40a2c5598bcf3f5f0cf7c39aed795714715f9461be1308e9f1724cde862000f5ea7e796d50cad8a6f6d540cf986f266cfa2b622657af11e858b108c21d3554f32dcf377604b2b022ef68aa66cb9f0203010001';
 const s250 = '30820278020100300d06092a864886f70d0101010500048202623082025e02010002818100b317ef1b198d98234d340dae2461d03ba7b5d22f30f7de87daee8ce2c0c40b2941f80e818bc62fa4daae5a7b5d05b7c9a7cb40a2c5598bcf3f5f0cf7c39aed795714715f9461be1308e9f1724cde862000f5ea7e796d50cad8a6f6d540cf986f266cfa2b622657af11e858b108c21d3554f32dcf377604b2b022ef68aa66cb9f0203010001028180575f74da8ec3e2964e62f7cd9e984dc3dcd53a9ea5503833a55ebe431df246d3b10878e340b2c6a9b1ba60105158a9ca6adf214087f160e11234a819f447105551af236af426a2c17e42d00ec65df0be27aa8a497fad5c4da0380fa0d80d804794a7b91441dd9159a1eb5a8fc6007fd129c73fb848ab22d7b871b8a568191889024100e96a3d23ea0bf1c7a725762bc61e5125bf64a87d8d324a39ec85e8b659ad749ec5dec57a9be176f186cbe2b0ab91becb9398790bcf547811e2d8287c2c24af43024100c46c228579a015e0219b5f4faaabe07d50c02b76dac4daa62f23e1fcfd2216d5991cdf508cbbe16d68ddcbd533fdf3a3414a7d0a3f575ddca048579ef11a6675024100db11a7e27e36c9ac8dd69e0b457d8cc1b5d93e3ddff8542bfb2e4f145e246af0dd5b50d2db5c87eaf58d83ec368aaa9c9ca11cf2959b7cb9a4c325742d661ccb024100aad84f527f4e91986842c72cf90b14708b4b0ac30f57c7c2622038d11eaf86e2f4915b5fa97945832f823367d7181cd133da0156676fab515a0c7241e9fe077d024100ac5703575bc4ade811329758465e1c7269b8a18cfab02dd32b05fc43cc9a335923e23e86d2ca6e5cac1b9b9af8dc913a0c99d00d30889e4e294cfa8b6676b36e';
@@ -155,11 +145,11 @@ export default {
     });
   },
   mounted () {
-    const remember = getStorage('remember');
+    const remember = storage.get('remember');
 
     if (remember === '1') {
-      let username = getStorage('username');
-      let password = getStorage('password');
+      let username = storage.get('username');
+      let password = storage.get('password');
 
       if (username && password) {
         username = this.decrypt(username, s250);
@@ -259,13 +249,13 @@ export default {
                 setRefreshToken(data.data.refresh_token);
 
                 if (this.remember) {
-                  setStorage('username', this.encrypt(this.loginForm.username, p250));
-                  setStorage('password', this.encrypt(this.loginForm.password, p250));
-                  setStorage('remember', '1');
+                  storage.set('username', this.encrypt(this.loginForm.username, p250));
+                  storage.set('password', this.encrypt(this.loginForm.password, p250));
+                  storage.set('remember', '1');
                 } else {
-                  removeStorage('username');
-                  removeStorage('password');
-                  removeStorage('remember');
+                  storage.clear('username');
+                  storage.clear('password');
+                  storage.clear('remember');
                 }
 
                 this.$notify({
@@ -276,7 +266,7 @@ export default {
                 });
 
                 this.loading = false;
-                window.open('/detect/', '_self');
+                window.open('/detect/detect', '_self');
               } else {
                 const h = this.$createElement;
 
@@ -334,7 +324,7 @@ export default {
       width: 100%;
       height: 50px;
       line-height: 50px;
-      background-color: #004D8C;
+      background-color: #122a88;
       border: 0;
       padding: 0;
       border-radius: 30px;
@@ -395,7 +385,7 @@ export default {
     h2 {
       line-height: 60px;
       font-size: 42px;
-      color: #004D8C;
+      color: #122a88;
       font-weight: normal;
       margin-top: 0;
       margin-bottom: 8px;

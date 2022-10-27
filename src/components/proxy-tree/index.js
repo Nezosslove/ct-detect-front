@@ -1,8 +1,6 @@
-<script>
-import { guid, isEmptyArray, noop } from '@/common/js/shared';
-import initProps from './initProps';
-
-const genTreeID = guid('treeId');
+import createProxyComponent, { genUID } from '@/common/js/createProxyComponent';
+import initProps, { noop, isEmptyArray } from './initProps';
+import './style.scss';
 
 function fuzzySearch (options = {}, callback = noop) {
   const { searchKey = 'text' } = options;
@@ -12,7 +10,7 @@ function fuzzySearch (options = {}, callback = noop) {
   let tree = null;
 
   function filter (node) {
-    return node[searchKey] && node[searchKey].includes(_keywords);
+    return !node._t_isHidden && node[searchKey] && node[searchKey].includes(_keywords);
   }
 
   function showParentNodes (result) {
@@ -61,7 +59,7 @@ function fuzzySearch (options = {}, callback = noop) {
 
       hasResult = showNodes.length > 0;
     } else {
-      _zTreeObj.showNodes(_zTreeObj.getNodesByParam('isHidden', true));
+      _zTreeObj.showNodes(_zTreeObj.getNodesByParam('isHidden', true).filter(v => !v._t_isHidden));
     }
 
     tree.style.display = '';
@@ -70,8 +68,11 @@ function fuzzySearch (options = {}, callback = noop) {
   };
 }
 
-export default {
-  name: 'ProxyTree',
+const { componentName, create } = createProxyComponent('tree');
+const _genUID = genUID('tree');
+
+export default create({
+  inheritAttrs: false,
   props: {
     /** zTree配置 */
     setting: {
@@ -91,11 +92,6 @@ export default {
     },
     /** 禁用勾选框选择 */
     disabled: {
-      type: Boolean,
-      default: false
-    },
-    /** 设置节点可拖拽 */
-    draggable: {
       type: Boolean,
       default: false
     },
@@ -124,7 +120,7 @@ export default {
     /** 是否多选 */
     multiple: {
       type: Boolean,
-      default: true
+      default: false
     },
     /** 是否显示图标 */
     showIcon: {
@@ -136,39 +132,17 @@ export default {
       type: Boolean,
       default: false
     },
-    /** 用于捕获异步加载之前的事件回调函数，zTree 根据返回值确定是否允许进行异步加载 */
-    beforeAsync: Function,
-    /** 用于捕获 勾选 或 取消勾选 之前的事件回调函数，并且根据返回值确定是否允许 勾选 或 取消勾选 */
-    beforeCheck: Function,
-    /** 用于捕获单击节点之前的事件回调函数，并且根据返回值确定是否允许单击操作 */
-    beforeClick: Function,
-    /** 用于捕获父节点折叠之前的事件回调函数，并且根据返回值确定是否允许折叠操作 */
-    beforeCollapse: Function,
-    /** 用于捕获 zTree 上鼠标双击之前的事件回调函数，并且根据返回值确定触发 onDblClick 事件回调函数 */
-    beforeDblClick: Function,
-    /** 用于捕获节点被拖拽之前的事件回调函数，并且根据返回值确定是否允许开启拖拽操作 */
-    beforeDrag: Function,
-    /** 用于捕获拖拽节点移动到折叠状态的父节点后，即将自动展开该父节点之前的事件回调函数，并且根据返回值确定是否允许自动展开操作 */
-    beforeDragOpen: Function,
-    /** 用于捕获节点拖拽操作结束之前的事件回调函数，并且根据返回值确定是否允许此拖拽操作 */
-    beforeDrop: Function,
-    /** 用于捕获节点编辑按钮的 click 事件，并且根据返回值确定是否允许进入名称编辑状态 此事件回调函数最主要是用于捕获编辑按钮的点击事件，然后触发自定义的编辑界面操作 */
-    beforeEditName: Function,
-    /** 用于捕获父节点展开之前的事件回调函数，并且根据返回值确定是否允许展开操作 */
-    beforeExpand: Function,
-    /** 用于捕获 zTree 上鼠标按键按下之前的事件回调函数，并且根据返回值确定触发 onMouseDown 事件回调函数 */
-    beforeMouseDown: Function,
-    /** 用于捕获 zTree 上鼠标按键松开之前的事件回调函数，并且根据返回值确定触发 onMouseUp 事件回调函数 */
-    beforeMouseUp: Function,
-    /** 用于捕获节点被删除之前的事件回调函数，并且根据返回值确定是否允许删除操作 */
-    beforeRemove: Function,
-    /** 用于捕获节点编辑名称结束（Input 失去焦点 或 按下 Enter 键）之后，更新节点名称数据之前的事件回调函数，并且根据返回值确定是否允许更改名称的操作 */
-    beforeRename: Function,
-    /** 用于捕获 zTree 上鼠标右键点击之前的事件回调函数，并且根据返回值确定触发 onRightClick 事件回调函数 */
-    beforeRightClick: Function
+    showLine: {
+      type: Boolean,
+      default: true
+    },
+    draggable: {
+      type: Boolean,
+      default: false
+    }
   },
   data () {
-    const treeId = genTreeID();
+    const treeId = _genUID();
 
     return {
       treeId,
@@ -244,7 +218,13 @@ export default {
 
         let hasRepeat = false;
 
-        for (const { id, tId } of treeNodes) {
+        for (const node of treeNodes) {
+          const { isHidden, id, tId } = node;
+
+          if (isHidden) {
+            node._t_isHidden = true;
+          }
+
           if (_treeStore.has(id)) {
             hasRepeat = true;
             _treeStore.get(id).push(tId);
@@ -272,63 +252,71 @@ export default {
         }
 
         this.$emit('register', zTreeObj);
-        this.$emit('change', checkedNodes);
+
+        if (checkedNodes.length > 0) {
+          this.$emit('change', checkedNodes);
+        }
+      });
+    },
+    __checkNode (zTreeObj, store, id, checked) {
+      const cache = store && store.get(id);
+
+      if (!cache) {
+        return null;
+      }
+
+      cache.forEach(tId => {
+        const node = zTreeObj.getNodeByTId(tId);
+
+        if (node && node.checked !== checked) {
+          node.checked = checked;
+          zTreeObj.updateNode(node);
+        }
       });
     },
     /** 设置节点勾选或取消 */
     setCheckNode (id, checked) {
-      const { zTreeObj, _treeStore } = this;
-      const cache = _treeStore && _treeStore.get(id);
+      const { multiple, valuePropName } = this.$props;
 
-      if (!cache) {
-        return false;
-      }
-
-      for (const tId of cache) {
-        const node = zTreeObj.getNodeByTId(tId);
+      if (multiple) {
+        this.__checkNode(this.zTreeObj, this._treeStore, id, checked);
+      } else {
+        const node = this.zTreeObj.getNodeByParam(valuePropName, id);
 
         if (!node) {
-          continue;
+          return null;
         }
 
-        zTreeObj.checkNode(node, checked, true);
+        if (checked) {
+          this.zTreeObj.selectNode(node);
+          return node;
+        }
+
+        this.zTreeObj.cancelSelectedNode(node);
       }
+
+      return null;
     },
-    __setRepeatNode (value, checked) {
-      const { zTreeObj, _repeatNodes } = this;
-      const cache = _repeatNodes && _repeatNodes.get(value);
-
-      if (!cache) {
-        return false;
-      }
-
-      for (const tId of cache) {
-        const node = zTreeObj.getNodeByTId(tId);
-
-        if (!node || node.checked === checked) {
-          continue;
-        }
-
-        zTreeObj.checkNode(node, checked, true);
-      }
+    __setRepeatNode (zTreeObj, value, checked) {
+      this.__checkNode(zTreeObj, this._repeatNodes, value, checked);
     },
     /** 用于捕获 checkbox / radio 被勾选 或 取消勾选的事件回调函数 */
-    __onCheck (e, treeId, treeNode) {
+    __onNodeCheck (e, treeId, treeNode) {
+      const { multiple } = this.$props;
       const { zTreeObj, hasRepeat, __setRepeatNode } = this;
 
-      if (hasRepeat) {
-        const currentNodes = zTreeObj.transformToArray(treeNode);
-        const checked = treeNode.checked;
+      if (multiple) {
+        if (hasRepeat) {
+          const currentNodes = zTreeObj.transformToArray(treeNode).filter(node => !node.isParent);
+          const checked = treeNode.checked;
 
-        for (const node of currentNodes) {
-          if (node.isParent) {
-            continue;
-          }
-          __setRepeatNode(node.id, checked);
+          currentNodes.forEach(node => {
+            __setRepeatNode(zTreeObj, node.id, checked);
+          });
         }
       }
 
-      this.$emit('change', this.getCheckedNodes());
+      this.$emit('change', this.getCheckedNodes(), true);
     },
     /** 搜索 */
     search (keywords) {
@@ -341,36 +329,63 @@ export default {
       }, 1000 / 25);
     },
     /** 获取所有勾选的节点 */
-    getCheckedNodes () {
-      const { zTreeObj, _treeNodes } = this;
+    getCheckedNodes (voidHiddenNode = true) {
+      const { multiple } = this.$props;
+      const getChecked = voidHiddenNode ? node => (node.checked && !node._t_isHidden) : node => node.checked;
 
-      if (isEmptyArray(_treeNodes)) {
-        return zTreeObj.transformToArray(zTreeObj.getNodes()).filter(node => node.checked);
+      if (multiple) {
+        if (isEmptyArray(this._treeNodes)) {
+          return this.zTreeObj.transformToArray(this.zTreeObj.getNodes()).filter(getChecked);
+        }
+
+        return this._treeNodes.filter(getChecked);
       }
 
-      return _treeNodes.filter(node => node.checked);
+      return this.zTreeObj.getSelectedNodes();
     },
     getTreeInstance () {
       return this.zTreeObj;
+    },
+    __onNodeClick (e, treeId, treeNode) {
+      if ((treeNode.nocheck || treeNode.chkDisabled || treeNode.disabled)) {
+        return;
+      }
+
+      const { multiple } = this.$props;
+      if (multiple) {
+        this.zTreeObj.checkNode(treeNode, !treeNode.checked, true);
+        this.__onNodeCheck(e, treeId, treeNode);
+      } else {
+        this.$emit('change', [treeNode], true);
+      }
+    },
+    setDisableCheckbox () {
+      if (!this.zTreeObj) {
+        return;
+      }
+      const nodes = this.zTreeObj.getNodes();
+
+      nodes.forEach((node) => {
+        this.zTreeObj.setChkDisabled(node, true, true, true);
+      });
     }
   },
   render (h) {
-    const { treeId, isEmpty } = this;
+    const { multiple } = this.$props;
 
     return (
       <ul
         {...{
-          staticClass: 't-tree',
+          staticClass: componentName,
           class: {
-            'is-empty': isEmpty
+            'is-empty': this.isEmpty,
+            'is-multiple': multiple
           },
           attrs: {
-            id: treeId
-          },
-          key: treeId
+            id: this.treeId
+          }
         }}
       />
     );
   }
-};
-</script>
+});

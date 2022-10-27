@@ -107,3 +107,16 @@ export function guid (prefix) {
     return `${prefix}_${++uid}`;
   };
 }
+
+export function cached (fn) {
+  const cache = Object.create(null);
+  return function cachedFn (str) {
+    const hit = cache[str];
+    return hit || (cache[str] = fn(str));
+  };
+}
+
+const camelizeRE = /_(\w)/g;
+export const camelize = cached((str) => {
+  return str.replace(camelizeRE, (_, c) => c ? c.toUpperCase() : '');
+});
