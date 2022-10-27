@@ -5,9 +5,8 @@
         :default-active="activeMenu"
         :unique-opened="true"
         :collapse-transition="false"
-        background-color="#122a88"
-        text-color="#BFE4EF"
-        active-text-color="#3d6da9"
+        text-color="rgba(255, 255, 255, .76)"
+        active-text-color="#fff"
         mode="vertical"
       >
         <sidebar-item v-for="route in menu" :key="route.id" :item="route" :base-path="route.path" />
@@ -60,6 +59,7 @@ export default {
   ::v-deep .el-menu {
     border: none;
     height: 100%;
+    background-color: transparent;
     a {
       text-decoration: none;
     }
@@ -98,6 +98,18 @@ export default {
         display: none;
       }
     }
+  }
+
+  ::v-deep .el-submenu__title:focus,
+  ::v-deep .el-submenu__title:hover,
+  ::v-deep .el-menu-item:focus,
+  ::v-deep .el-menu-item:hover {
+    background-color: rgba(#000, .24);
+  }
+
+  ::v-deep .el-menu-item.is-active {
+    background-color: rgba(#000, .24);
+    border-right: 3px solid #e84118;
   }
 }
 </style>

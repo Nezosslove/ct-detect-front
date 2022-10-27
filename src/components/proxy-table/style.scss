@@ -8,6 +8,10 @@
   height: 100%;
   background-color: white;
 
+  .el-table__body tr.current-row > td {
+    background-color: #F5F7FA;
+  }
+
   .el-radio__input.is-checked .el-radio__inner,
   .el-checkbox__input.is-checked .el-checkbox__inner {
     background-color: var(--color-primary);
