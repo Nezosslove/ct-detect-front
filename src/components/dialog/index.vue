@@ -595,7 +595,7 @@ export default {
         width: 100%;
         height: 60px;
         padding: 0 24px;
-        background: #004D8C;
+        background: #122a88;
         overflow: hidden;
         cursor: move;
         box-sizing: border-box;
