@@ -162,7 +162,7 @@ export default {
     /* 是否可放大缩小 */
     resizable: {
       type: Boolean,
-      default: false
+      default: true
     },
     /* 是否可拖拽 */
     draggable: {
@@ -620,12 +620,23 @@ export default {
           }
         }
         .tool {
+          display: flex;
+          align-items: center;
           margin-left: 40px;
 
           .modal-btn {
             font-size: 24px;
             color: #ffffff;
             cursor: pointer;
+
+            &.el-icon-full-screen,
+            &.el-icon-copy-document {
+              font-size: 20px;
+            }
+
+            & + .modal-btn {
+              margin-left: 12px;
+            }
           }
         }
       }

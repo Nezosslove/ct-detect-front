@@ -400,7 +400,7 @@ export default create({
       const { selection } = this.$data;
       const klass = this._rowClassName({ row, rowIndex });
 
-      return selection.indexOf(row) > -1 ? `is-selected ${klass}` : klass;
+      return selection.indexOf(row) > -1 ? `is-row-selected ${klass}` : klass;
     },
 
     /**
@@ -663,6 +663,7 @@ export default create({
     const tableProps = {
       class: componentName,
       props: {
+        rowKey: 'id',
         height: typeof $attrs.height === 'undefined' ? '100%' : null,
         data: sDataSource,
         ...$attrs,

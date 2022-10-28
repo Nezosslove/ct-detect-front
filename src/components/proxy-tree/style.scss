@@ -129,7 +129,7 @@
 
   &:not(.is-multiple) .curSelectedNode {
     color: #000000;
-    background-color: #d1e4ff;
+    background-color: mix(#122a88, #fff, 15%);
   }
 
   .curSelectedNode_Edit {
