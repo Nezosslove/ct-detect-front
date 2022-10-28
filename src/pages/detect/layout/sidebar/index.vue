@@ -6,7 +6,7 @@
         :unique-opened="true"
         :collapse-transition="false"
         text-color="rgba(255, 255, 255, .76)"
-        active-text-color="#f35b04"
+        active-text-color="#fed330"
         mode="vertical"
       >
         <sidebar-item v-for="route in menu" :key="route.id" :item="route" :base-path="route.path" />
@@ -109,7 +109,7 @@ export default {
 
   ::v-deep .el-menu-item.is-active {
     background-color: rgba(#000, .24);
-    border-right: 3px solid #f35b04;
+    border-right: 3px solid #fed330;
   }
 }
 </style>
