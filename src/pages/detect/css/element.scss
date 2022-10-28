@@ -1,9 +1,15 @@
 @import "variables";
 
-.el-button:focus, .el-button:not(.el-button--primary):not(.el-button--text):hover {
+.el-button:not(.el-button--primary):not(.el-button--text):not(.is-disabled):focus,
+.el-button:not(.el-button--primary):not(.el-button--text):not(.is-disabled):hover {
   color: $color-primary;
   border-color: rgba($color-primary, .5);
   background: rgba($color-primary, .1);
+}
+
+.el-button--text:focus, .el-button--text:hover {
+  border-color: transparent;
+  background-color: transparent;
 }
 
 .el-radio__input.is-checked .el-radio__inner,
