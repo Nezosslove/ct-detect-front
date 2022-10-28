@@ -147,7 +147,11 @@
 
   &.el-button--primary {
     border-color: $color-primary;
-    background-color: $color-primary;
+    background: $color-primary;
+
+    &:hover {
+      color: #fff;
+    }
   }
 
   &.el-button--text {
@@ -382,6 +386,7 @@
 
   > li {
     padding: 12px;
+    font-size: 16px;
     box-sizing: border-box;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -389,6 +394,7 @@
     cursor: pointer;
     transition: all .3s;
     margin-bottom: 6px;
+    border-radius: 4px;
 
     &.is-active {
       color: #ffffff;
