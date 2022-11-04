@@ -64,12 +64,12 @@ export default {
       text-decoration: none;
     }
     .el-submenu__title {
-      height: 40px;
-      line-height: 40px;
+      height: 48px;
+      line-height: 48px;
     }
     .el-menu-item {
-      height: 40px;
-      line-height: 40px;
+      height: 48px;
+      line-height: 48px;
     }
   }
   ::v-deep .el-menu--collapse {
