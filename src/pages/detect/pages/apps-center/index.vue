@@ -74,8 +74,8 @@ export default {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    width: 200px;
-    height: 140px;
+    width: 300px;
+    height: 200px;
     font-size: 14px;
     color: #fff;
     background-color: #122a88;
@@ -84,10 +84,7 @@ export default {
     overflow: hidden;
     user-select: none;
     cursor: pointer;
-
-    & + .apps-list__item {
-      margin-left: 20px;
-    }
+    margin-right: 20px;
   }
 
   .apps-list__item-image {
