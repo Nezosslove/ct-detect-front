@@ -96,8 +96,7 @@ tag-build:
   variables:
     DOCKER_HOST: tcp://192.1.80.102:2375/
   only:
-    variables:
-      - $RUN_FLAG == "tag"
+    - tags
   tags:
     - ct-detect_build
   image: node:12.8
@@ -126,8 +125,7 @@ tag_docker-build:
   variables:
     DOCKER_HOST: tcp://192.1.80.102:2375/
   only:
-    variables:
-      - $RUN_FLAG == "tag"
+    - tags
   tags:
     - ct-detect-102
   stage: tag_package
@@ -145,8 +143,7 @@ tag_k8s-deploy:
   variables:
     DOCKER_HOST: tcp://192.1.80.102:2375/
   only:
-    variables:
-      - $RUN_FLAG == "tag"
+    - tags
   tags:
     - ct-detect-102
   stage: tag_deploy
