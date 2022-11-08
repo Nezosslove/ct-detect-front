@@ -111,6 +111,7 @@ function onRrefreshed (token) {
  *@date 2019/7/16
  */
 service.interceptors.request.use(config => {
+  config.headers.outerIp = window.location.hostname;
   if (constant.whiteRequestList.includes(config.url.split('?')[0])) {
     return config;
   }

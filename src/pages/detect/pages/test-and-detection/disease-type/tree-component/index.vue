@@ -77,7 +77,7 @@
               </table>
             </div>
             <div v-else>
-              <span style="display: inline-block; color: #122a88; margin: 30px 0; cursor: pointer;" @click="downloadTemplate">下载导入模块</span>
+              <span style="display: inline-block; color: #122a88; margin: 30px 0; cursor: pointer;" @click="downloadTemplate">下载导入模板</span>
               <div>
                 <span style="color: red;">*</span>待导入的数据：
                 <label style="color: #122a88; cursor: pointer;">
