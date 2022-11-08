@@ -31,7 +31,7 @@ job-build:
       - $RUN_FLAG == "true"
   tags:
     - ct-detect_build
-  image: node:12.8 #node:12.8-alpine
+  image: node:12.8
   stage: build
   script:
     - npm config set registry=http://192.1.80.37:8081/repository/npm-group/
@@ -93,12 +93,11 @@ test_k8s-deploy:
     - kubectl apply -f ingress
 
 tag-build:
-  before_script:
-    - docker login http://192.1.80.36:5000 -u "admin" -p "chengtai123.com"
   variables:
-    DOCKER_HOST: tcp://192.1.80.36:2375/
+    DOCKER_HOST: tcp://192.1.80.102:2375/
   only:
-    - tags
+    variables:
+      - $RUN_FLAG == "tag"
   tags:
     - ct-detect_build
   image: node:12.8
@@ -122,12 +121,15 @@ tag-build:
     expire_in: 40min
 
 tag_docker-build:
+  before_script:
+    - docker login http://192.1.80.102:5000 -u "admin" -p "chengtai123.com"
   variables:
-    DOCKER_HOST: tcp://192.1.80.36:2375/
+    DOCKER_HOST: tcp://192.1.80.102:2375/
   only:
-    - tags
+    variables:
+      - $RUN_FLAG == "tag"
   tags:
-    - ct-detect
+    - ct-detect-102
   stage: tag_package
   script:
     - echo -e "http://mirrors.aliyun.com/alpine/v3.8/main/" > /etc/apk/repositories
@@ -136,4 +138,22 @@ tag_docker-build:
     - ls -l /bin | grep sh
     - sed -i "s/shName/bash/" deploy.sh
     - chmod -R 777 deploy.sh
-    - sh deploy.sh "dockerBuild" "192.1.80.36" $COMMIT_TAG $systemList
+    - sh deploy.sh "dockerBuild" "192.1.80.102" $COMMIT_TAG $systemList
+
+tag_k8s-deploy:
+  when: manual
+  variables:
+    DOCKER_HOST: tcp://192.1.80.102:2375/
+  only:
+    variables:
+      - $RUN_FLAG == "tag"
+  tags:
+    - ct-detect-102
+  stage: tag_deploy
+  image: bitnami/kubectl:1.14
+  script:
+    - mkdir -p ~.kube
+    - echo ${CI_JOB_KUBE_CONFIG} | base64 -d > ~.kube/config
+    - sed -i "s/shName/bash/" deploy.sh
+    - bash deploy.sh "deploy" "192.1.80.102" $COMMIT_TAG $systemList
+    - kubectl apply -f ingress
