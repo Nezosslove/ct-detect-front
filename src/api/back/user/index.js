@@ -1,11 +1,27 @@
-import { postAsFormData, postAsRequestBody } from '@/common/js/httpMethods';
+import { get, postAsFormData, postAsRequestBody } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
-/**
- *用户模块api
- *@author chenguang
- *@date 2020/10/1 11:23
- */
+
+const prefix = `${constant.systemCode.back}/sys/bs/user`;
+
 export default {
+  /** 获取列表数据 */
+  listJson: obj => get(`${prefix}/listJson`, obj, true),
+
+  /** 重置密码 */
+  resetPwd: obj => postAsRequestBody(`${prefix}/resetPwd`, obj, true),
+
+  /** 修改密码 */
+  changePwd: obj => postAsRequestBody(`${prefix}/changePwd`, obj, true),
+
+  /** 验证员工号唯一性 */
+  validateEmployeeNumber: (obj, permissionFlag = false) => get(`${prefix}/validate/employeeNumber`, obj, permissionFlag),
+
+  /** 验证用户名唯一性 */
+  validateLoginName: (obj, permissionFlag = false) => get(`${prefix}/validate/loginname`, obj, permissionFlag),
+
+  /** 验证手机号码唯一性 */
+  validatePhone: (obj, permissionFlag = false) => get(`${prefix}/validate/phone`, obj, permissionFlag),
+
   /**
    *登录
    *@author chenguang
@@ -29,25 +45,21 @@ export default {
    * @author wangkangzhang
    * @date 2021/6/16
    */
-  add: (obj, permissionFlag = false) => postAsFormData(`${constant.systemCode.back}/sys/bs/user/add`, obj, permissionFlag),
+  add: (obj, permissionFlag = false) => get(`${constant.systemCode.back}/sys/bs/user/add`, obj, permissionFlag),
   /**
    * @Description 编辑
    * @author wangkangzhang
    * @date 2021/6/16
    */
-  edit: (obj, permissionFlag = false) => postAsFormData(`${constant.systemCode.back}/sys/bs/user/edit`, obj, permissionFlag),
+  edit: (obj, permissionFlag = false) => get(`${constant.systemCode.back}/sys/bs/user/edit`, obj, permissionFlag),
   /**
    *获取用户个人信息
    *@author chenguang
    *@date 2021-07-05
    */
   userMsg: (obj, permissionFlag = false) => postAsFormData(`${constant.systemCode.back}/sys/bs/user/userMsg`, obj, permissionFlag),
-  /**
-   * @Description 查看
-   * @author wangkangzhang
-   * @date 2021/6/16
-   */
-  show: (obj, permissionFlag = false) => postAsFormData(`${constant.systemCode.back}/sys/bs/user/show`, obj, permissionFlag),
+  /** 查看 */
+  show: (obj, permissionFlag = false) => get(`${constant.systemCode.back}/sys/bs/user/show`, obj, permissionFlag),
   /**
    *获取部门树
    *@author chenguang

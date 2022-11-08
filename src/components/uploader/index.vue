@@ -202,7 +202,7 @@ export default {
        *@author chenguang
        *@date 2020/9/10 23:18
        */
-    async fileAdd () {
+    async fileAdd (evt) {
       const uploadFileList = this.$refs.uploadBtn.files; // 获取选中的文件
       if (this.validateFile(uploadFileList)) { // 文件校验判断，校验通过才进入上传队列
         if (this.fileList.length === 0) { // 没有已存在文件下新增上传采用push方法推送至上传队列
@@ -220,6 +220,7 @@ export default {
           }
         }
       }
+      evt.target.value = '';
     },
     /**
        *将文件推送至上传队列等待上传(添加至指定位置) step-4-1

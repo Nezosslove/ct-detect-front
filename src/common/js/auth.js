@@ -2,7 +2,7 @@ import Cookies from 'js-cookie';
 
 const accessToken = 'ZLtoken'; // 认证令牌
 const refreshToken = 'refresh_token'; // 刷新令牌
-const refreshTokenExpireTime = 7200 * 1000; // 刷新令牌的过期时间(默认2小时)
+const refreshTokenExpireTime = 24 * 60 * 60 * 1000; // 刷新令牌的过期时间(默认24小时)
 
 /**
  *获取认证token

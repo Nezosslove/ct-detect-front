@@ -1,24 +1,25 @@
 <template>
-  <div class="dialog-container" v-if="visible" >
+  <div class="dialog-container" v-if="sVisible">
     <div class="dialog-title" v-if="miniSize" @mousedown="drag"><!-- 弹窗头部拖拽 -->
       <h4 class="title">
         <span :class="`${icon} ct-dialog-icon`"></span>
-        <span>{{title}}</span>
+        <span>{{ title }}</span>
       </h4>
       <h5 class="tool">
         <span v-if="maximizable" :class="maxSize ? 'el-icon-copy-document' : 'el-icon-full-screen'" class="modal-btn" @click="maximize"></span>
         <span class="el-icon-error modal-btn" @click="handleClose"></span>
       </h5>
     </div>
-    <div class="dialog-wrapper animate__animated animate__fadeInBottomRight" :style="modalStyle" ref="dialogWrapper" v-show="!miniSize">
+    <div class="dialog-wrapper" :style="modalStyle" ref="dialogWrapper" v-show="!miniSize">
       <div class="title-container" ref="title" @mousedown.self="drag">
-        <h4 class="title" @mousedown="drag" :title="title">
-          <span class="name" :style="{fontSize: fontSize + 'px'}">{{title}}</span>
-        </h4>
-        <h5 class="tool">
-          <span v-if="maximizable" :class="maxSize ? 'el-icon-copy-document' : 'el-icon-full-screen'" class="modal-btn" @click.stop="maximize"></span>
-          <span class="el-icon-error modal-btn" @click="handleClose"></span>
-        </h5>
+        <div class="title" @mousedown="drag" :title="title">
+          <img src="./images/logo_white.png">
+          <span>{{ title }}</span>
+        </div>
+        <div class="tool">
+          <span v-if="resizable && maximizable" :class="maxSize ? 'el-icon-copy-document' : 'el-icon-full-screen'" class="modal-btn" @click.stop="maximize"></span>
+          <span class="el-icon-close modal-btn" @click="handleClose"></span>
+        </div>
       </div>
       <div class="dialog-body" :style="{height: bodyHeight}">
         <div class="content-container" v-show="contentShow"  :style="[ {'overflow-y': isOverFlowHidden ? 'hidden' : 'auto'}, {height: showFooter ? 'calc(100% - 50px)' : '100%'} ]">
@@ -55,6 +56,8 @@ export default {
   },
   data () {
     return {
+      sVisible: false,
+      showFooter: true,
       position: { // 弹窗相对于左上角的位置
         left: 0,
         top: 0
@@ -191,10 +194,6 @@ export default {
       type: Boolean,
       default: true
     },
-    showFooter: {
-      type: Boolean,
-      default: true
-    },
     beforeClose: {
       type: Function
     }
@@ -272,13 +271,17 @@ export default {
     }
   },
   watch: {
-    visible (value) {
-      if (value) {
-        if (this.appendToBody) { // 加载至body元素中
-          document.body.appendChild(this.$el);
+    visible (val) {
+      if (val !== this.sVisible) {
+        this.sVisible = val;
+
+        if (this.sVisible) {
+          if (this.appendToBody) {
+            document.body.appendChild(this.$el);
+          }
+        } else {
+          this.handleClose();
         }
-      } else if (!this.visible) {
-        this.handleClose();
       }
     },
     topContainerWidth () {
@@ -294,6 +297,8 @@ export default {
     this.setInitialSize();
   },
   mounted () {
+    this.showFooter = this.$slots.footer !== undefined;
+
     window.addEventListener('resize', this.handleWindowResize);
     this.handleWindowResize();
   },
@@ -481,11 +486,7 @@ export default {
      */
     handleModalResize (event) {
       const { modal, window } = this;
-      if (modal.width >= window.width && modal.height >= window.height) {
-        this.maxSize = true;
-      } else {
-        this.maxSize = false;
-      }
+      this.maxSize = modal.width >= window.width && modal.height >= window.height;
       this.modal.widthType = 'px';
       this.modal.width = event.size.width;
       this.modal.heightType = 'px';
@@ -515,6 +516,7 @@ export default {
       this.miniSize = false;
       this.contentShow = true;
       this.setInitialSize();
+      this.sVisible = false;
       this.$emit('update:visible', false);
       this.$emit('close');
     }
@@ -530,7 +532,7 @@ export default {
     right: 0;
     bottom: 0;
     background: rgba(0,0,0,0.5);
-    z-index: 1999;
+    z-index: 100;
     .ct-icon-layers-blue:before {
       color: white;
     }
@@ -574,6 +576,7 @@ export default {
         }
       }
     }
+
     .dialog-wrapper {
       position: absolute;
       z-index: 10001;
@@ -584,50 +587,55 @@ export default {
       border-top: 0;
       background: white;
       box-sizing: border-box;
+
       .title-container {
-        /*border-radius: 10px;*/
-        height: 48px;
-        line-height: 48px;
-        /*background: #F9F9F9;*/
-        background: url("./images/navigation_background.png");
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        height: 60px;
+        padding: 0 24px;
+        background: #122a88;
         overflow: hidden;
         cursor: move;
-        color: white;
-        text-align: left;
+        box-sizing: border-box;
+
         .title {
-          color: #666666;
-          width: calc(100% - 90px);
-          padding-left: 5px;
-          display: inline-flex;
+          flex: 1;
+          min-width: 1%;
+          display: flex;
           align-items: center;
-          .ct-icon-layers-blue {
-            padding-right: 5px;
-          }
-          .name {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            top: -20px;
-            position: relative;
-            font-size: 18px !important;
-            color: white;
+          font-size: 18px;
+          font-weight: bold;
+          letter-spacing: .14em;
+          color: #ffffff;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+
+          img {
+            display: inline-block;
+            border: 0;
+            margin-right: 16px;
           }
         }
         .tool {
-          float: right;
-          padding-right: 5px;
-          cursor: pointer;
+          display: flex;
+          align-items: center;
+          margin-left: 40px;
 
           .modal-btn {
-            display: inline-block;
-            font-size: 12px;
+            font-size: 24px;
+            color: #ffffff;
+            cursor: pointer;
 
-            &:before {
-              color: #ffffff;
-              font-size: 24px;
-              position: absolute;
-              top: 14px;
-              right: 35px;
+            &.el-icon-full-screen,
+            &.el-icon-copy-document {
+              font-size: 20px;
+            }
+
+            & + .modal-btn {
+              margin-left: 12px;
             }
           }
         }
@@ -642,20 +650,14 @@ export default {
         overflow: auto;
         .content-container {
           border-top: #E7E7E7 1px solid;
-          padding: 12px 24px 0px;
+          padding: 12px 24px 0;
           overflow: auto;
-          border-bottom: 1px solid #ddd;
           box-sizing: border-box;
         }
       }
       .dialog-body-footer {
-        padding: 12px 24px 0px;
+        padding: 12px 24px 0;
         text-align: center;
-      }
-      /deep/.lzy-form-wrapper .form-container{
-        height: 100% !important;
-        overflow-y: auto;
-        overflow-x: hidden;
       }
     }
   }

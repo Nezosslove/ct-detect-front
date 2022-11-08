@@ -12,7 +12,7 @@ function resolve (dir) {
 }
 const systemList = new Map([
   ['login', '登录页'],
-  ['detect', '实验检测系统']
+  ['detect', '试验检测平台']
 ]);
 /**
  * 静态公共css文件
@@ -27,7 +27,10 @@ const css = [
  *@author chenguang
  *@date 2021/3/28 10:28
  */
-const js = [];
+const js = [
+  `${getStaticRescourcesPrifix()}/static/plugin/ztree/jquery-3.6.0.min.js`,
+  `${getStaticRescourcesPrifix()}/static/plugin/ztree/index.js`
+];
 /**
  *获取静态资源的请求路径(开发环境与运行环境)
  *@author chenguang

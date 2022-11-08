@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { Message } from 'element-ui';
 import constant from '@/common/js/constant';
+import baseURL from './ip';
 import {
   getToken,
   getRefreshToken,
@@ -8,12 +9,12 @@ import {
   setTokenInCookie,
   removeToken
 } from './auth';
+
 /* 无权访问code */
 /* 定义一个全局刷新标志 */
 window.isRefreshing = false;
 axios.defaults.withCredentials = false; // 不携带cookies
-const developMentUrl = 'http://127.0.0.1:39060'; // 开发环境下请求后台接口的url地址，可自行修改
-const axiosBaseUrl = process.env.NODE_ENV === 'development' ? developMentUrl : process.env.VUE_APP_BASE_URL;
+
 /* 定义一个token过期之后发来的请求收集数组 */
 let refreshAPI = [];
 /**
@@ -22,7 +23,7 @@ let refreshAPI = [];
  *@date 2020/12/24 8:50
  */
 const service = axios.create({
-  baseURL: axiosBaseUrl, // api base_url
+  baseURL, // api base_url
   timeout: 40000 // 请求超时时间
 });
 /**
@@ -33,7 +34,7 @@ const service = axios.create({
  */
 function getTokenByRefreshToken () {
   const refreshSevice = axios.create({
-    baseURL: axiosBaseUrl, // api base_url
+    baseURL, // api base_url
     timeout: 40000 // 请求超时时间
   });
   return refreshSevice.post(`/${constant.systemCode.authority}/oauth/token?grant_type=refresh_token&client_id=browser&client_secret=browser&refresh_token=${getRefreshToken()}`);
@@ -110,11 +111,12 @@ function onRrefreshed (token) {
  *@date 2019/7/16
  */
 service.interceptors.request.use(config => {
+  config.headers.outerIp = window.location.hostname;
   if (constant.whiteRequestList.includes(config.url.split('?')[0])) {
     return config;
   }
   if (getToken() !== undefined) { // 携带access_token
-    config.headers.zltoken = `zltoken ${getToken()}`;
+    config.headers.CTtoken = `CTtoken ${getToken()}`;
   } else { // token已过期或者未登录
     if (getRefreshToken() !== undefined) { // 刷新令牌还未过期
       const retry = suspendRequest(config); // 刷新验证令牌期间所有请求都挂起

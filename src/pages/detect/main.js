@@ -4,9 +4,12 @@ import '@/common/js/main';
 import './css/index.scss';
 import router from './router';
 import store from './store';
-import '@/pages/detect/layout/index';
 import '@/common/core/main';
+import { ActionTypes } from '@/constant/ActionTypes';
+
 Vue.config.productionTip = false;
+
+Vue.prototype.$ActionTypes = ActionTypes;
 
 new Vue({
   router,

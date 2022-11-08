@@ -1,6 +1,9 @@
 const constants = {
   whiteRequestList: [ // 请求白名单
-    'authority/oauth/token'
+    'authority/oauth/token',
+    'back/testdetect/document/listJsonByModular',
+    'upload/file/findBySessionId',
+    'upload/file/getPreviewUrl'
   ],
   systemCode: { // 系统编码 也是请求前缀
     back: 'back', // 控制中心

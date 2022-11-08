@@ -2,11 +2,10 @@
   <div class="header-wrapper">
     <div class="title-wrapper">
       <div class="logo-wrapper"></div>
-      <span class="title-box">{{systemTitle}}</span>
+      <span class="title-box">试验检测平台</span>
     </div>
     <div class="header-toolbox">
       <div class="toolbox-container">
-        <div class="date-box">{{timeFn}}</div>
         <div class="user-avator">
           <el-avatar :src="`/static/avatar/${personalMsg.avatar}`"></el-avatar>
         </div>
@@ -35,23 +34,8 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'systemTitle',
       'personalMsg'
-    ]),
-    // 计算今天的日期
-    timeFn () {
-      const time = new Date();
-      const years = time.getFullYear();
-      let month = time.getMonth() + 1;
-      let date = time.getDate();
-      if (month < 10) {
-        month = '0' + month;
-      }
-      if (date < 10) {
-        date = '0' + date;
-      }
-      return years + '-' + month + '-' + date;
-    }
+    ])
   },
   methods: {
     logoutFn () {
@@ -74,14 +58,16 @@ export default {
   grid-template-rows: repeat(5, 1fr);
   grid-column-gap: 16px;
   padding: 0px 16px;
-  background-image: url("./images/navigation_background.png");
 }
+
 .title-wrapper {
   grid-area: 2/1/span 3/ span 6;
 }
+
 .header-toolbox {
   grid-area: 2/9/span 3/ span 4;
 }
+
 .logo-wrapper {
   margin-right: 16px;
   float: left;
@@ -90,33 +76,29 @@ export default {
   background-image: url("./images/logo_icon.png");
   background-size: 100% 100%;
 }
+
 .title-box {
   font-size: 30px;
   font-weight: bold;
-  color: white;
   line-height: 60px;
 }
+
 .toolbox-container {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   grid-template-rows: 60px;
   grid-column-gap: 8px;
 }
-.date-box {
-  color: white;
-  grid-area: 1/3/span 1/ span 3;
-  font-weight: bold;
-  line-height: 60px;
-}
+
 .user-avator {
   grid-area: 1/6/span 1/ span 1;
 }
+
 .user-msg-box {
   grid-area: 1/7/span 1/ span 5;
   margin: 12px 0px;
   .user-msg {
     font-weight: bold;
-    color: white;
   }
   .company {
     overflow: hidden;/*超出部分隐藏*/
@@ -124,6 +106,7 @@ export default {
     text-overflow:ellipsis;/*超出部分文字以...显示*/
   }
 }
+
 .logout-box {
   transition: background-color ease-in-out .3s;
   grid-area: 1/12/span 1/ span 1;
@@ -131,10 +114,12 @@ export default {
   margin: 15px 0;
   border-radius: 25%;
 }
+
 .logout-box:hover {
   cursor: pointer;
   background-color: #317ae2;
 }
+
 ::v-deep .el-avatar {
   margin: 10px 0px;
 }
