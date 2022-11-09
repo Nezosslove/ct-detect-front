@@ -261,7 +261,6 @@ export default {
         this.onFileDelete();
         this.dialogTitle = '导入结果';
         this.importResult = Object.freeze(data.data.entity);
-        this.$message.success('保存成功！');
         this.init();
       } else {
         this.$message.error(data.msg);
