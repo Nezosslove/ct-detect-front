@@ -55,7 +55,11 @@ export default {
     goto (route) {
       const url = route.redirect ? route.redirect : route.router;
 
-      window.open(`/detect${url}?code=${route.code}`);
+      if (url) {
+        window.open(`/detect${url}?code=${route.code}`);
+      } else {
+        this.$message.info('该模块尚未开发');
+      }
     }
   }
 };
