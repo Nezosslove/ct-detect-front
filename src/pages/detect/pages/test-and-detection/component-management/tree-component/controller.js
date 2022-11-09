@@ -56,6 +56,7 @@ export default {
       const { $ActionTypes, selectedNode } = this;
 
       this.currentAction = action;
+      this.importResult = null;
 
       if (action !== $ActionTypes.REMOVE) {
         this.showDialog = true;

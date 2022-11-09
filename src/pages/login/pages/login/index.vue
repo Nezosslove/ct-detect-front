@@ -53,10 +53,10 @@
         </el-form>
       </div>
       <div class="app-code">
-        <div class="app-code-title">下载A P P</div>
         <div class="app-code-picture">
-          <img :src="codeURL">
+          <img :src="codeURL" draggable="false">
         </div>
+        <div class="app-code-title">下载APP</div>
       </div>
     </div>
     <div class="copyright">
@@ -417,26 +417,20 @@ export default {
     bottom: 8px;
     right: -180px;
     display: flex;
-
-    &:hover .app-code-picture {
-      transform: translateX(0);
-    }
+    flex-direction: column;
+    padding: 16px;
+    background-color: #fff;
+    border-radius: 4px;
 
     .app-code-title {
       flex-grow: 0;
-      width: 40px;
-      height: 160px;
-      padding: 32px 13px;
-      line-height: 1.4;
+      line-height: 1.5;
       font-size: 14px;
       text-align: center;
       color: #242424;
-      background-color: #e5e6e7;
-      border-radius: 0 16px 16px 0;
       box-sizing: border-box;
       user-select: none;
-      position: relative;
-      z-index: 10;
+      margin-top: 8px;
     }
 
     .app-code-picture {
@@ -445,16 +439,12 @@ export default {
       align-content: center;
       width: 140px;
       height: 140px;
-      background-color: #ffffff;
-      border-radius: 0 16px 16px 0;
-      margin-top: 10px;
-      transform: translateX(-100%);
-      transition: all .3s;
       overflow: hidden;
 
       img {
         display: block;
         max-width: 100%;
+        user-select: none;
       }
     }
   }
