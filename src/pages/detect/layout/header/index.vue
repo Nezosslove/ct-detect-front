@@ -9,14 +9,14 @@
           <span>{{ personalMsg.loginName }}</span>
         </div>
       </div>
-      <div class="item">
-        <svg-icon fill="#122a88" :size="24" icon-class="icon_doc" @click="openDocDialog"></svg-icon>
+      <div class="item clickable">
+        <svg-icon fill="#122a88" :size="24" icon-class="icon_doc" @click="openDocDialog"/>
       </div>
-      <div class="item" @click="openPasswordDialog">
-        <svg-icon fill="#122a88" :size="24" icon-class="icon_password"></svg-icon>
+      <div class="item clickable" @click="openPasswordDialog">
+        <svg-icon fill="#122a88" :size="24" icon-class="icon_password"/>
       </div>
-      <div class="item" @click="logoutFn">
-        <svg-icon fill="#122a88" :size="24" icon-class="icon_logout"></svg-icon>
+      <div class="item clickable" @click="logoutFn">
+        <svg-icon fill="#122a88" :size="24" icon-class="icon_logout"/>
       </div>
     </div>
     <ct-dialog
@@ -272,6 +272,9 @@ export default {
 
   .item {
     margin: 0 16px;
+    &.clickable {
+      cursor: pointer;
+    }
   }
 
   .avatar {
