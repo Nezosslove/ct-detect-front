@@ -1,11 +1,6 @@
 <template>
   <header class="layout-header">
-    <div class="header-logo">
-      <span>
-        <img src="../../img/logo.png">
-      </span>
-      <span class="title">试验检测平台</span>
-    </div>
+    <div></div>
     <div class="header-item-list">
       <div class="item avatar">
         <img src="../../img/avatar.png">
@@ -263,24 +258,11 @@ export default {
 .layout-header {
   display: flex;
   justify-content: space-between;
-  height: 80px;
+  flex-shrink: 0;
+  height: 56px;
   position: relative;
   z-index: 10;
   box-shadow: 0 1px 4px rgba(#122a88, .14);
-}
-
-.header-logo {
-  display: flex;
-  align-items: center;
-  padding: 0 32px;
-
-  .title {
-    line-height: 1;
-    font-size: 28px;
-    font-weight: bold;
-    color: #40434A;
-    margin-left: 24px;
-  }
 }
 
 .header-item-list {

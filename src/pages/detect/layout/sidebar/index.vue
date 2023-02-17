@@ -1,5 +1,11 @@
 <template>
   <div class="sidebar-container">
+    <div class="header-logo">
+      <span>
+        <img src="../../img/logo.png">
+      </span>
+      <span class="title">试验检测平台</span>
+    </div>
     <el-scrollbar wrap-class="scrollbar-wrapper">
       <el-menu
         :default-active="activeMenu"
@@ -49,7 +55,27 @@ export default {
 
 <style lang="scss" scoped>
 @import "~@/pages/detect/css/variables.scss";
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 56px;
+
+  .title {
+    line-height: 1;
+    font-size: 22px;
+    font-weight: bold;
+    color: #fff;
+    margin-left: 16px;
+  }
+}
+
 .sidebar-container {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
   width: 256px;
   transition: width .28s;
   height: 100%;
