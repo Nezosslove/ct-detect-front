@@ -70,7 +70,7 @@ export default {
     initTab (route) {
       const { name } = route;
 
-      if (name) {
+      if (name && name !== 'detect') {
         this.$store.dispatch('addTab', route);
       }
     },
