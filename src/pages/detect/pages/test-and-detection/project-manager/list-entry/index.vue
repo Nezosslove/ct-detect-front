@@ -23,12 +23,14 @@
                   <el-input
                     v-model="searchForm.projectName"
                     placeholder="项目名称"
+                    clearable
                   />
                 </el-form-item>
                 <el-form-item label="" prop="trustDept">
                   <el-input
                     v-model="searchForm.trustDept"
                     placeholder="委托单位"
+                    clearable
                   />
                 </el-form-item>
                 <el-form-item label="" prop="trustDate">
@@ -69,16 +71,19 @@
         </template>
         <template v-slot:actions="{ row }">
           <ProxyButton
+            v-if="actionButtons.includes('show')"
             :code="$ActionTypes.SHOW"
             type="text"
             @click="(action) => handleActions(action, row)"
           />
           <ProxyButton
+            v-if="actionButtons.includes('edit')"
             :code="$ActionTypes.EDIT"
             type="text"
             @click="(action) => handleActions(action, row)"
           />
           <ProxyButton
+            v-if="actionButtons.includes('export')"
             :code="$ActionTypes.EXPORT"
             type="text"
             text="导出任务"
@@ -92,8 +97,7 @@
 
 <script>
 import api from '@/api/test-and-detection/project-manager';
-import Excel from 'exceljs';
-import saveAs from 'file-saver';
+import { downloadBlob } from '@/common/js/utils';
 
 export default {
   name: 'index',
@@ -229,26 +233,16 @@ export default {
 
         if (data.code === 200) {
           const { operateBtn, tableList, list } = data.data;
-
           this.dataSource = list || [];
           this.actionButtons = Object.freeze(operateBtn || []);
+          this.$emit('button-change', this.actionButtons);
           resolve({ data: Object.freeze(tableList), total: data.total });
-        }
-      } catch (e) {}
-    },
-    async downloadTemplate () {
-      try {
-        const { data } = await api.getPublicURL({
-          id: '8a7482ed813cbc760181b293e6bf0014'
-        });
-
-        if (data.code === 200) {
-          window.open(data.data);
         }
       } catch (e) {}
     },
     onSelectionChange (val) {
       this.selection = val.map((item) => item.id);
+      this.$emit('selection-change', this.selection.length);
     },
     doQuery () {
       this.init();
@@ -285,26 +279,13 @@ export default {
         })
         .catch((e) => {});
     },
-    doExport (record) {
-      const EXCEL_TYPE =
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8';
-      const workbook = new Excel.Workbook();
-      workbook.created = new Date();
-      workbook.modified = new Date();
-      const worksheet = workbook.addWorksheet(); // 添加工作表
-      worksheet.columns = [
-        { header: '任务名称', key: 'projectName', width: 20 },
-        { header: '是否桥梁检测', key: 'projectName', width: 20 },
-        { header: '任务日期', key: 'projectName', width: 20 },
-        { header: '指派的检测人', key: 'projectName', width: 20 },
-        { header: '指派的记录人', key: 'projectName', width: 20 },
-        { header: '指派的复核人', key: 'projectName', width: 20 },
-        { header: '任务完成状态', key: 'projectName', width: 20 }
-      ];
-      workbook.xlsx.writeBuffer().then((buffer) => {
-        const blob = new Blob([buffer], { type: EXCEL_TYPE });
-        saveAs(blob, `${record.projectName}任务列表.xlsx`);
-      });
+    async doExport (record) {
+      try {
+        const { headers, data } = await api.exportTask({ projectId: record.id });
+        downloadBlob(headers.filename, data);
+      } catch (e) {
+        console.log(e);
+      }
     },
     filterTreeNode (treeNode) {
       return treeNode.type;

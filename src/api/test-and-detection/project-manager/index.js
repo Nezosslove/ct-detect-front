@@ -1,4 +1,4 @@
-import { get, postAsRequestBody, postAsFormData } from '@/common/js/httpMethods';
+import { get, postAsRequestBody, postAsFormData, fetchBlob } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 
 const prefix = `${constant.systemCode.back}/projectregister`;
@@ -24,6 +24,9 @@ export default {
 
   /** 删除项目信息 */
   remove: obj => postAsFormData(`${prefix}/remove`, obj, true),
+
+  /** 导出任务 */
+  exportTask: obj => fetchBlob(`${prefix}/exportTask`, obj, true),
 
   /** 保存项目信息 */
   save: obj => postAsRequestBody(`${prefix}/save`, obj, true)
