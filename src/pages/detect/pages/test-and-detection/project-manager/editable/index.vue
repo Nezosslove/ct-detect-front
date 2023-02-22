@@ -17,6 +17,7 @@
                 v-model="formData.projectName"
                 maxlength="50"
                 :disabled="disabled"
+                clearable
               />
             </el-form-item>
           </el-col>
@@ -28,6 +29,7 @@
                 :disabled="disabled"
                 placeholder="委托日期"
                 value-format="yyyy-MM-dd"
+                style="width: 100%"
               />
             </el-form-item>
           </el-col>
@@ -39,6 +41,7 @@
                 v-model="formData.trustDept"
                 maxlength="20"
                 :disabled="disabled"
+                clearable
               />
             </el-form-item>
           </el-col>

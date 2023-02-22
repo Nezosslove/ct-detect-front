@@ -1,11 +1,22 @@
 <template>
   <div class="t-layout">
     <div class="t-layout--basis t-mb-16">
-      <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
-      <ProxyButton :code="$ActionTypes.REMOVE" @click="handleActions" />
+      <ProxyButton v-if="actionButtons.includes('add')" :code="$ActionTypes.ADD" @click="handleActions" />
+      <ProxyButton
+        v-if="actionButtons.includes('remove')"
+        :code="$ActionTypes.REMOVE"
+        :disabled="!hasSelection"
+        @click="handleActions"
+      />
     </div>
     <div class="t-layout--auto">
-      <ListEntry ref="listEntry" :params="params" @dispatch="onDispatch" />
+      <ListEntry
+        ref="listEntry"
+        :params="params"
+        @dispatch="onDispatch"
+        @selection-change="onSelectionChange"
+        @button-change="onButtonChange"
+      />
       <ct-dialog
         :title="dialogTitle"
         :visible.sync="showDialog"
@@ -32,7 +43,9 @@ export default {
     return {
       dialogTitle: '',
       showDialog: false,
-      params: {}
+      params: {},
+      hasSelection: false,
+      actionButtons: []
     };
   },
   methods: {
@@ -47,9 +60,6 @@ export default {
           break;
         case $ActionTypes.SHOW:
           this.openEditableDialog(this.params, '查看');
-          break;
-        case $ActionTypes.EXPORT:
-          // this.openEditableDialog(this.params, '查看');
           break;
       }
     },
@@ -80,6 +90,12 @@ export default {
     },
     onRowClick (row) {
       this.projectId = row.id;
+    },
+    onSelectionChange (selectionsLength) {
+      this.hasSelection = selectionsLength > 0;
+    },
+    onButtonChange (buttons) {
+      this.actionButtons = buttons || [];
     }
   }
 };
