@@ -226,8 +226,8 @@ export default {
           sort: sortColumn,
           direction: sortOrder,
           listGridColumnInfo: 'name',
-          trustDateStart: trustDate[0] || '',
-          trustDateEnd: trustDate[1] || '',
+          trustDateStart: trustDate?.[0] || '',
+          trustDateEnd: trustDate?.[1] || '',
           ...others
         });
 
