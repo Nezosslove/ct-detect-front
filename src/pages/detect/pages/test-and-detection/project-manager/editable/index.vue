@@ -99,7 +99,7 @@ export default {
         projectName: [validateRequired()],
         trustDate: [validateRequired()],
         trustDept: [validateRequired()],
-        deptNames: [validateRequired()]
+        deptIds: [validateRequired()]
       };
     }
   },
