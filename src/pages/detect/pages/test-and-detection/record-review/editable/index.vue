@@ -30,16 +30,16 @@
         </el-row>
         <el-row :gutter="24">
           <el-col :span="12">
-            <el-form-item label="记录表：" prop="tableName">
+            <el-form-item label="记录表：" prop="recordChartConfigId">
               <el-select
-                v-model="formData.tableName"
+                v-model="formData.recordChartConfigId"
                 :disabled="disabled"
                 @change="handleRecordChartChange"
               >
                 <el-option
                  v-for="record in recordChartConfigList"
                  :label="record.tableName + record.tableCodeList.join(' ')"
-                 :value="record.tableName"
+                 :value="record.id"
                  :key="record.id"
                 />
               </el-select>
@@ -108,7 +108,7 @@ export default {
         projectName: [validateRequired()],
         taskRegisterName: [validateRequired()],
         recordCode: [validateRequired()],
-        tableName: [validateRequired()]
+        recordChartConfigId: [validateRequired()]
       };
     }
   },
@@ -189,7 +189,7 @@ export default {
       this.recordCodeList = [];
       this.$set(this.formData, 'recordCode', '');
       this.$nextTick(() => {
-        this.recordCodeList = this.recordChartConfigList.find(record => record.tableName === val)?.tableCodeList || [];
+        this.recordCodeList = this.recordChartConfigList.find(record => record.id === val)?.tableCodeList || [];
       });
     }
   }
