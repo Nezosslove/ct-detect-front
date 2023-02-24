@@ -1,9 +1,5 @@
 <template>
   <div class="t-layout">
-    <div class="t-layout--basis t-mb-16">
-      <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
-      <ProxyButton :code="$ActionTypes.REMOVE" :disabled="!hasSelection" @click="handleActions" />
-    </div>
     <div class="t-layout--auto">
       <ProxySplitter class="t-h-100">
         <template v-slot:aside>
@@ -62,25 +58,14 @@ export default {
       this.params = { action, record };
 
       switch (action) {
+        case $ActionTypes.ADD:
+          this.openEditableDialog(this.params, '新增');
+          break;
         case $ActionTypes.EDIT:
           this.openEditableDialog(this.params, '编辑');
           break;
         case $ActionTypes.SHOW:
           this.openEditableDialog(this.params, '查看');
-          break;
-      }
-    },
-    handleActions (action, record) {
-      const { $ActionTypes } = this;
-
-      this.params = { action, record };
-
-      switch (action) {
-        case $ActionTypes.ADD:
-          this.openEditableDialog({ action, record }, '新增');
-          break;
-        case $ActionTypes.REMOVE:
-          this.$refs.listEntry.doRemove();
           break;
       }
     },

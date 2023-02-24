@@ -8,21 +8,31 @@
         :dataSource="fetchData"
         @selection-change="onSelectionChange"
       >
+        <template v-slot:header>
+          <p>记录表</p>
+          <div class="t-layout-inline">
+            <div class="t-layout--auto">
+              <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
+              <ProxyButton :code="$ActionTypes.REMOVE" :disabled="!hasSelection" @click="handleActions" />
+            </div>
+          </div>
+        </template>
         <template v-slot:actions="{ row }">
           <ProxyButton
             :code="$ActionTypes.EDIT"
             type="text"
             @click="(action) => handleActions(action, row)"
           />
-<!--          <ProxyButton-->
-<!--            :code="$ActionTypes.IMPORT"-->
-<!--            type="text"-->
-<!--            text="导入数据"-->
-<!--            @click="(action) => handleActions(action, row)"-->
-<!--          />-->
-          <label style="color: #122a88; cursor: pointer;">
+          <label style="color: #122a88; cursor: pointer">
             导入数据
-            <input :value="fileValue" ref="file" type="file" hidden @change="val => handleFileChange(val, row)" accept=".xls,.xlsx" />
+            <input
+              :value="fileValue"
+              ref="file"
+              type="file"
+              hidden
+              @change="(val) => handleFileChange(val, row)"
+              accept=".xls,.xlsx"
+            />
           </label>
         </template>
       </ProxyTable>
@@ -117,7 +127,7 @@ export default {
   },
   computed: {
     hasSelection ({ selection }) {
-      return selection.length === 0;
+      return selection.length > 0;
     }
   },
   // mounted () {
@@ -128,12 +138,18 @@ export default {
       this.taskRegisterId = taskRegisterId ?? this.taskRegisterId;
       this.$refs.proxyTable.fetch({ taskRegisterId });
     },
-    handleActions (action, record) {
+    handleActions (action, record = {}) {
       const { $ActionTypes } = this;
 
       switch (action) {
         case $ActionTypes.EDIT:
           this.$emit('dispatch', { action, record });
+          break;
+        case $ActionTypes.ADD:
+          this.$emit('dispatch', { action, record });
+          break;
+        case $ActionTypes.REMOVE:
+          this.doRemove();
           break;
         // case $ActionTypes.IMPORT:
         //   break;
