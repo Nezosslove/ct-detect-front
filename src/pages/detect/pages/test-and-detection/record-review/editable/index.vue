@@ -1,6 +1,35 @@
 <template>
   <div class="t-layout">
     <div class="t-layout--auto">
+      <el-form
+        ref="elForm"
+        class="t-form-editable"
+        :model="formData"
+        :rules="rules"
+        label-position="right"
+        label-width="140px"
+        size="small"
+      >
+        <el-row :gutter="24">
+          <el-col :span="12">
+            <el-form-item label="项目名称：" prop="projectName">
+              <el-input
+                v-model="formData.projectName"
+                disabled
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="任务名称：" prop="taskRegisterName">
+              <el-input
+                v-model="formData.taskRegisterName"
+                disabled
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+      </el-form>
     </div>
     <div class="t-layout--basis t-dialog-footer" v-if="!disabled">
       <ProxyButton
