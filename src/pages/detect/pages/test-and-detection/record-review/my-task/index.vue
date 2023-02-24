@@ -26,7 +26,7 @@
 import api from '@/api/test-and-detection/record-review';
 import constant from '@/common/js/constant';
 export default {
-  name: 'index',
+  name: 'MyTask',
   data () {
     return {
       taskRegisterList: [],

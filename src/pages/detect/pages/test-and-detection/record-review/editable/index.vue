@@ -80,7 +80,7 @@ import { validateRequired } from '@/common/js/shared';
 import api from '@/api/test-and-detection/record-review';
 
 export default {
-  name: 'index',
+  name: 'Editable',
   props: {
     params: {
       type: Object,
@@ -124,7 +124,6 @@ export default {
           this.doAdd(record);
           break;
         case $ActionTypes.EDIT:
-          console.log(record);
           this.doEdit(record);
           break;
       }
@@ -162,7 +161,6 @@ export default {
     },
     async doEdit ({ id }) {
       try {
-        console.log(id);
         const { data } = await api.edit({ id });
 
         if (data.code === 200) {
