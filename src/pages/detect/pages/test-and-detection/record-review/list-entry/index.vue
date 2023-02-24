@@ -9,7 +9,7 @@
         @selection-change="onSelectionChange"
       >
         <template v-slot:header>
-          <p>记录表</p>
+          <h3>记录表</h3>
           <div class="t-layout-inline">
             <div class="t-layout--auto">
               <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
