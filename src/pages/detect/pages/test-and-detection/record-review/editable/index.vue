@@ -45,7 +45,22 @@
               </el-select>
             </el-form-item>
           </el-col>
-
+          <el-col :span="12">
+            <el-form-item label="使用的表编号：" prop="recordCode">
+              <el-select
+                v-model="formData.recordCode"
+                maxlength="20"
+                :disabled="disabled || recordCodeList.length === 0"
+              >
+                <el-option
+                  v-for="code in recordCodeList"
+                  :key="code"
+                  :label="code"
+                  :value="code"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
     </div>
