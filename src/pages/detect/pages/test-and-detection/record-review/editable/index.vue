@@ -192,6 +192,7 @@ export default {
 
       this.$nextTick(() => {
         this.recordCodeList = this.recordChartConfigList.find(record => record.id === val)?.tableCodeList || [];
+        this.formData.tableName = this.recordChartConfigList.find(record => record.id === val)?.tableName || '';
       });
     },
     fullTableName (record) {
