@@ -34,6 +34,7 @@
               <el-select
                 v-model="formData.recordChartConfigId"
                 :disabled="disabled"
+                filterable
                 @change="handleRecordChartChange"
               >
                 <el-option
