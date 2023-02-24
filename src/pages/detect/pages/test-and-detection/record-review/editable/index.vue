@@ -38,7 +38,7 @@
               >
                 <el-option
                  v-for="record in recordChartConfigList"
-                 :label="record.tableName + record.tableCodeList.join(' ')"
+                 :label="fullTableName(record)"
                  :value="record.id"
                  :key="record.id"
                 />
@@ -133,6 +133,7 @@ export default {
 
       this.formData = entity;
       this.recordChartConfigList = recordChartConfigList;
+      if (this.formData.recordChartConfigId) this.handleRecordChartChange(this.formData.recordChartConfigId, false);
     },
     fmtRequest (formData) {
       return {
@@ -183,12 +184,18 @@ export default {
         }
       });
     },
-    handleRecordChartChange (val) {
-      this.recordCodeList = [];
-      this.$set(this.formData, 'recordCode', '');
+    handleRecordChartChange (val, reset = true) {
+      if (reset) {
+        this.recordCodeList = [];
+        this.$set(this.formData, 'recordCode', '');
+      }
+
       this.$nextTick(() => {
         this.recordCodeList = this.recordChartConfigList.find(record => record.id === val)?.tableCodeList || [];
       });
+    },
+    fullTableName (record) {
+      return record.tableName + record.tableCodeList.join(' ');
     }
   }
 };
