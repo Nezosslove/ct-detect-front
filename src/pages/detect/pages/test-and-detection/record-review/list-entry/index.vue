@@ -34,7 +34,7 @@
 import api from '@/api/test-and-detection/record-review';
 
 export default {
-  name: 'index',
+  name: 'list',
   data () {
     return {
       columns: Object.freeze([
