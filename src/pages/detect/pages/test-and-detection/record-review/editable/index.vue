@@ -1,6 +1,15 @@
 <template>
   <div class="t-layout">
-
+    <div class="t-layout--auto">
+    </div>
+    <div class="t-layout--basis t-dialog-footer" v-if="!disabled">
+      <ProxyButton
+        :code="$ActionTypes.SAVE"
+        :show-icon="false"
+        type="primary"
+        @click="doSave"
+      />
+    </div>
   </div>
 </template>
 
