@@ -68,9 +68,6 @@ export default {
         case $ActionTypes.SHOW:
           this.openEditableDialog(this.params, '查看');
           break;
-        case $ActionTypes.EXPORT:
-          // this.openEditableDialog(this.params, '查看');
-          break;
       }
     },
     handleActions (action, record) {
