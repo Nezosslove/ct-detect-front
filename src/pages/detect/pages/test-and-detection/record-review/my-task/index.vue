@@ -1,24 +1,27 @@
 <template>
-  <div>
-    <el-card
-      v-for="task in taskRegisterList"
-      class="card-box"
-      :shadow="!(activeTaskRegisterID === task.id)? 'always' : 'never'"
-      :key="task.id"
-      @click.native="activeTaskRegisterID = task.id"
-    >
-      <p>任务名称：{{ task.taskRegisterName }}</p>
-      <div v-if="activeTaskRegisterID === task.id">
-        <p>项目名称：{{ task.projectName }}</p>
-        <p>
-          任务日期：{{ task.taskDateStart || "-" }} 至
-          {{ task.taskDateEnd || "-" }}
-        </p>
-        <p>指派的检测人：{{ task.userNames }}</p>
-        <p>指派的记录人：{{ task.recordUserName }}</p>
-        <p>指派的复核人：{{ task.reviewUserName }}</p>
-      </div>
-    </el-card>
+  <div class="t-layout">
+    <p>我的任务</p>
+    <div class="t-layout--auto">
+      <el-card
+        v-for="task in taskRegisterList"
+        class="card-box"
+        :shadow="!(activeTaskRegisterID === task.id)? 'always' : 'never'"
+        :key="task.id"
+        @click.native="activeTaskRegisterID = task.id"
+      >
+        <p>任务名称：{{ task.taskRegisterName }}</p>
+        <div v-if="activeTaskRegisterID === task.id">
+          <p>项目名称：{{ task.projectName }}</p>
+          <p>
+            任务日期：{{ task.taskDateStart || "-" }} 至
+            {{ task.taskDateEnd || "-" }}
+          </p>
+          <p>指派的检测人：{{ task.userNames }}</p>
+          <p>指派的记录人：{{ task.recordUserName }}</p>
+          <p>指派的复核人：{{ task.reviewUserName }}</p>
+        </div>
+      </el-card>
+    </div>
   </div>
 </template>
 
