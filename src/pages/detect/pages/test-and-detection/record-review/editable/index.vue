@@ -28,7 +28,25 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row :gutter="24">
+          <el-col :span="12">
+            <el-form-item label="记录表：" prop="recordChartConfigId">
+              <el-select
+                v-model="formData.recordChartConfigId"
+                :disabled="disabled"
+                @change="handleRecordChartChange"
+              >
+                <el-option
+                 v-for="record in recordChartConfigList"
+                 :label="fullTableName(record)"
+                 :value="record.id"
+                 :key="record.id"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
 
+        </el-row>
       </el-form>
     </div>
     <div class="t-layout--basis t-dialog-footer" v-if="!disabled">
