@@ -186,7 +186,6 @@ export default {
 
     onSelectionChange (val) {
       this.selection = val.map((item) => item.id);
-      this.$emit('selection-change', this.selection.length);
     },
     doRemove () {
       const { selection } = this;

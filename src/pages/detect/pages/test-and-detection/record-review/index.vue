@@ -11,7 +11,6 @@
           ref="listEntry"
           :params="params"
           @dispatch="onDispatch"
-          @selection-change="onSelectionChange"
         />
       </ProxySplitter>
       <ct-dialog
@@ -43,8 +42,7 @@ export default {
       dialogTitle: '',
       showDialog: false,
       params: {},
-      taskRegisterId: '',
-      hasSelection: false
+      taskRegisterId: ''
     };
   },
   methods: {
@@ -82,9 +80,6 @@ export default {
     },
     onRowClick (row) {
       this.projectId = row.id;
-    },
-    onSelectionChange (selectionsLength) {
-      this.hasSelection = selectionsLength > 0;
     }
   }
 };
