@@ -1,16 +1,14 @@
 <template>
   <div class="t-layout">
-    <div class="t-layout--auto">
+    <div class="t-layout--auto" v-loading="reportLoading">
       <template  v-for="(doc, index) in docList">
         <iframe
-          v-ct-loading="reportLoading"
           :key="doc.object.id"
           :id="`iframe${index}`"
           style="width: 100%; height: 99%; border: 0"
           :src="previewURLs[index]"
         />
       </template>
-
     </div>
   </div>
 </template>
@@ -60,10 +58,12 @@ export default {
       this.previewURLs[
         index
       ] = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${item.description}.rpx&id=${item.object.id}`;
-      this.reportLoading = true;
-      document.querySelector(`#iframe${index}`).onload = () => {
-        this.reportLoading = false;
-      };
+      this.$nextTick(() => {
+        this.reportLoading = true;
+        document.querySelector(`#iframe${index}`).onload = () => {
+          this.reportLoading = false;
+        };
+      });
     }
   }
 };
