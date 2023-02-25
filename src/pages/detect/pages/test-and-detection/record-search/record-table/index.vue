@@ -1,14 +1,27 @@
 <template>
-  <div class="t-layout">
+  <div class="t-layout-inline t-h-100">
+    <div class="t-layout--basis t-w-25">
+      <ul class="t-list">
+        <li
+          v-for="(item, index) of docList"
+          :key="item.id"
+          :class="{ 'is-active': index === activeIndex }"
+          @click="onViewDoc(item, index)"
+        >
+          {{ item.name }}
+        </li>
+      </ul>
+    </div>
     <div class="t-layout--auto" v-loading="reportLoading">
-      <template  v-for="(doc, index) in docList">
-        <iframe
-          :key="doc.object.id"
-          :id="`iframe${index}`"
-          style="width: 100%; height: 99%; border: 0"
-          :src="previewURLs[index]"
-        />
-      </template>
+      <div class="t-layout">
+        <div class="t-layout--auto">
+          <iframe
+            id="iframe"
+            style="width: 100%; height: 99%; border: 0"
+            :src="previewURL"
+          />
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -28,7 +41,8 @@ export default {
   data () {
     return {
       reportLoading: true,
-      previewURLs: [],
+      activeIndex: null,
+      previewURL: '',
       docList: []
     };
   },
@@ -45,25 +59,28 @@ export default {
     async doShow ({ recordReviewId }) {
       try {
         const { data } = await api.show({ recordReviewId });
-
         if (data.code === 200) {
-          this.docList = data.data || [];
-          this.docList.forEach((doc, index) => {
-            this.onViewDoc(doc, index);
-          });
+          this.docList = Object.freeze(data.data);
+          if (this.docList[0]) {
+            this.onViewDoc(this.docList[0], 0);
+          }
         }
       } catch (e) {}
     },
     onViewDoc (item, index) {
-      this.previewURLs[
-        index
-      ] = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${item.description}.rpx&id=${item.object.id}`;
-      this.$nextTick(() => {
-        this.reportLoading = true;
-        document.querySelector(`#iframe${index}`).onload = () => {
-          this.reportLoading = false;
-        };
-      });
+      if (this.activeIndex === index) {
+        return;
+      }
+      this.activeIndex = index;
+      this.previewURL = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${
+        item.description
+      }.rpx&id=${item.object.id}&pageNum=${item.pageNo || ''}&employeeNumber=${
+        item.employeeNumber
+      }`;
+      this.reportLoading = true;
+      document.querySelector('#iframe').onload = () => {
+        this.reportLoading = false;
+      };
     }
   }
 };
