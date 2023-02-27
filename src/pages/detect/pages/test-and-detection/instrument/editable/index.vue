@@ -12,15 +12,28 @@
       >
         <el-row>
           <el-col :span="12">
-            <el-form-item label="名称：" prop="name">
+            <el-form-item label="设备名称：" prop="name">
               <el-input v-model="formData.name" :disabled="disabled" maxlength="50"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="编号：" prop="code">
+            <el-form-item label="设备编号：" prop="code">
               <el-input v-model="formData.code" :disabled="disabled" maxlength="50"></el-input>
             </el-form-item>
           </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="管理部门：" prop="deptId">
+              <ProxyTreeSelect
+                v-model="formData.deptId"
+                :data-source="deptList"
+                :disabled="disabled"
+                :filter="filterTreeNode"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" />
         </el-row>
       </el-form>
     </div>
