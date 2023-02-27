@@ -77,12 +77,7 @@ export default {
     afterSave () {
       this.showDialog = false;
       this.$refs.listEntry.init();
-    },
-    onRowClick (row) {
-      this.projectId = row.id;
     }
   }
 };
 </script>
-
-<style scoped></style>

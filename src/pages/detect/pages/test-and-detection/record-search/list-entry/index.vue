@@ -165,7 +165,7 @@ export default {
           minWidth: 160
         },
         {
-          prop: 'createBy',
+          prop: 'userNames',
           label: '签名的检测人',
           minWidth: 160
         },
