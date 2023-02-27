@@ -6,6 +6,9 @@ import router from './router';
 import store from './store';
 import '@/common/core/main';
 import { ActionTypes } from '@/constant/ActionTypes';
+import Authorized from '@/components/Authorized';
+
+Vue.component('Authorized', Authorized);
 
 Vue.config.productionTip = false;
 

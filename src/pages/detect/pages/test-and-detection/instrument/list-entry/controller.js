@@ -15,15 +15,19 @@ export default {
         },
         {
           prop: 'name',
-          label: '名称',
+          label: '设备名称',
+          minWidth: 160
+        },
+        {
+          prop: 'code',
+          label: '设备编号',
           minWidth: 160,
           sortable: true
         },
         {
-          prop: 'code',
-          label: '编号',
-          minWidth: 160,
-          sortable: true
+          prop: 'deptName',
+          label: '管理部门',
+          minWidth: 160
         },
         {
           prop: 'createBy',
@@ -61,8 +65,7 @@ export default {
       searchForm: {
         name: '',
         code: '',
-        createBy: '',
-        search: ''
+        deptName: ''
       },
       selection: [],
       showDialog: false,
@@ -82,7 +85,7 @@ export default {
   },
   methods: {
     init () {
-      this.$refs.proxyTable.fetch();
+      this.$refs.proxyTable.fetch({ currentPage: 1 });
     },
     handleActions (action, record) {
       const { $ActionTypes } = this;
@@ -131,7 +134,6 @@ export default {
           pageNum,
           sort: sortColumn,
           direction: sortOrder,
-          listGridColumnInfo: 'createBy,name,code',
           ...this.searchForm
         });
 
@@ -160,26 +162,30 @@ export default {
       if (!/.(xls|xlsx)$/.test(file.name)) {
         return this.$message.warning('请上传.xls或.xlsx格式文件！');
       }
+
       this.file = e.target.files[0];
+
+      this.doSaveFile(file);
+
+      e.target.value = '';
     },
     onFileDelete () {
       this.file = null;
       this.fileValue = '';
     },
-    async doSaveFile () {
-      const { file } = this;
-
+    async doSaveFile (file) {
       if (!file) {
         return this.$message.warning('请上传文件！');
       }
 
       const formData = new FormData();
-      formData.append('files', this.file);
+
+      formData.append('files', file);
 
       const { data } = await api.import(formData);
+
       if (data.code === 200) {
-        this.onFileDelete();
-        this.dialogTitle = '导入结果';
+        this.showDialog = true;
         this.importResult = Object.freeze(data.data.entity);
         this.$message.success('保存成功！');
         this.init();
@@ -191,11 +197,13 @@ export default {
       this.selection = val.map(item => item.id);
     },
     doImport () {
-      this.dialogTitle = '导入';
-      this.file = null;
-      this.fileValue = '';
       this.importResult = null;
-      this.showDialog = true;
+      // this.dialogTitle = '导入';
+      // this.file = null;
+      // this.fileValue = '';
+      // this.importResult = null;
+      // this.showDialog = true;
+      this.$refs.file.click();
     },
     async doExport () {
       const { sortColumn, sortOrder, searchForm } = this;

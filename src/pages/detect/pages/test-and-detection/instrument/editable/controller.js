@@ -12,7 +12,8 @@ export default {
     return {
       disabled: true,
       formData: {},
-      isLoading: false
+      isLoading: false,
+      deptList: []
     };
   },
   computed: {
@@ -32,6 +33,9 @@ export default {
             message: '该编号已存在',
             trigger: 'blur'
           }
+        ],
+        deptId: [
+          validateRequired('change')
         ]
       };
     },
@@ -46,6 +50,7 @@ export default {
     }
   },
   created () {
+    this.getTree();
     this.init(this.params);
   },
   methods: {
@@ -63,6 +68,15 @@ export default {
           this.doEdit(record);
           break;
       }
+    },
+    async getTree () {
+      try {
+        const { data } = await api.getTree();
+
+        if (data.code === 200) {
+          this.deptList = data.data.tableList;
+        }
+      } catch (e) {}
     },
     fmtResult (result) {
       const { entity } = result;
@@ -132,6 +146,9 @@ export default {
           }
         }
       } catch (e) {}
+    },
+    filterTreeNode () {
+      return true;
     }
   }
 };
