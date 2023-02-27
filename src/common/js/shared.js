@@ -38,7 +38,9 @@ export function dispatch (componentName, eventName, params) {
   }
 }
 
-const isArray = Array.isArray;
+export const isArray = Array.isArray;
+
+export const extend = Object.assign;
 
 export function isEmptyValue (value) {
   if (value === undefined || value === null) {
@@ -69,7 +71,17 @@ export function validateRequired (trigger = 'blur') {
   };
 }
 
-export function validateNumeric (allowDot = false, allowMinus = false, message = '请输入数字') {
+export function validateNumeric (options) {
+  let {
+    allowDot,
+    allowMinus,
+    message
+  } = extend({
+    allowDot: false,
+    allowMinus: false,
+    message: '请输入数字'
+  }, options || {});
+
   let re = (allowMinus ? '-?' : '') + '\\d+' + (allowDot ? '(\\.\\d+)?' : '');
   re = new RegExp('^' + re + '$');
 

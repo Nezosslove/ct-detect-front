@@ -1,3 +1,207 @@
+@mixin genSizing ($attr, $abbr, $range) {
+  .#{$abbr}-auto {
+    #{$attr}: auto;
+  }
+
+  .#{$abbr}--auto {
+    #{$attr}: auto !important;
+  }
+
+  @for $i1 from 2 through $range {
+    $value: 100 / $i1;
+    @if $i1 < 7 or $i1 == $range {
+      @for $i2 from 1 through ($i1 - 1) {
+        .#{$abbr}-d#{$i1}-#{$i2} {
+          #{$attr}: $value * $i2 * 1%;
+        }
+      }
+    }
+  }
+
+  .#{$abbr}-full {
+    #{$attr}: 100%;
+  }
+
+  .#{$abbr}-screen {
+    @if $attr == width {
+      #{$attr}: 100vw;
+    } @else {
+      #{$attr}: 100vh;
+    }
+  }
+}
+
+@mixin _genSpacing ($attr, $abbr, $value, $important: 0) {
+  $key: $value;
+  $val: $value * 1px;
+
+  @if $important == 1 {
+    $val: $value * 1px !important;
+    $key: -#{$value};
+  }
+
+  .#{$abbr}-#{$key} {
+    #{$attr}: $val;
+  }
+
+  @each $a, $b, $c in (x, left, right), (y, top, bottom), (t, top), (r, right), (b, bottom), (l, left) {
+    .#{$abbr}#{$a}-#{$key} {
+      #{$attr}-#{$b}: $val;
+
+      @if $c {
+        #{$attr}-#{$c}: $val;
+      }
+    }
+  }
+}
+
+@mixin genSpacing ($attr, $abbr, $range) {
+  @for $i from 0 through $range {
+    $value: $i * 4;
+
+    @include _genSpacing($attr, $abbr, $value);
+
+    @if $i < 6 {
+      @include _genSpacing($attr, $abbr, $value, 1);
+    }
+  }
+}
+
+@include genSizing(width, w, 12);
+
+@include genSizing(height, h, 6);
+
+@include genSpacing(padding, p, 10);
+
+@include genSpacing(margin, m, 10);
+
+.flex {
+  display: flex;
+}
+
+.inline-flex {
+  display: inline-flex;
+}
+
+.flex-row {
+  flex-direction: row;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.grow {
+  flex-grow: 1;
+}
+
+.grow-0 {
+  flex-grow: 0;
+}
+
+.shrink {
+  flex-shrink: 1;
+}
+
+.shrink-0 {
+  flex-shrink: 0;
+}
+
+@each $a, $b in (start, flex-start), (end, flex-end), (center, center), (between, space-between), (around, space-around), (evenly, space-evenly) {
+  .justify-#{$a} {
+    justify-content: $b;
+  }
+}
+
+@each $a, $b in (start, flex-start), (end, flex-end), (center, center), (baseline, baseline), (stretch, stretch) {
+  .items-#{$a} {
+    align-items: $b;
+  }
+}
+
+@each $a in auto, hidden, visible, scroll {
+  .overflow-#{$a} {
+    align-items: $a;
+  }
+}
+
+.overflow-x-auto {
+  overflow-x: auto;
+}
+
+.overflow-y-auto {
+  overflow-y: auto;
+}
+
+.overflow-x-hidden {
+  overflow-x: hidden;
+}
+
+/**
+ * font-size
+ */
+@mixin genFontSize () {
+  $list: (xs, 12, 20), (sm, 14, 22), (md, 16, 24), (lg, 18, 26), (xl, 20, 28), (2xl, 24, 32), (3xl, 30, 38), (4xl, 38, 46), (5xl, 46, 54), (6xl, 56, 64), (7xl, 68, 76);
+
+  @each $a, $b, $c in $list {
+    .text-#{$a} {
+      font-size: $b * 1px;
+      line-height: $c * 1px;
+    }
+  }
+}
+
+@include genFontSize();
+
+/**
+ * line-height
+ */
+@mixin genLineHeight () {
+  @for $i from 1 through 12 {
+    $value: $i * 4px + 8px;
+
+    .leading-#{$i} {
+      line-height: $value;
+    }
+  }
+
+  @each $a, $b in (none, 1), (tight, 1.25), (snug, 1.375), (normal, 1.5), (relaxed, 1.625), (loose, 2) {
+    .leading-#{$a} {
+      line-height: $b;
+    }
+  }
+}
+
+@include genLineHeight();
+
+@each $a, $b in (thin, 100), (extralight, 200), (light, 300), (normal, 400), (medium, 500), (semibold, 600), (bold, 700), (extrabold, 800), (black, 900) {
+  .font-#{$a} {
+    font-weight: $b;
+  }
+}
+
+@each $a in left, center, right, justify, start, end {
+  .text-#{$a} {
+    text-align: $a;
+  }
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@each $a in none, text, all, auto {
+  .select-#{$a} {
+    user-select: $a;
+  }
+}
+
 @mixin make-offset($attr, $abbr) {
   $direction: $attr, top, right, bottom, left;
 

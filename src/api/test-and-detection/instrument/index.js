@@ -7,6 +7,9 @@ export default {
   /** 获取角色信息列表 */
   listJson: obj => get(`${prefix}/listJson`, obj, true),
 
+  /** 管理部门 */
+  getTree: obj => get(`${prefix}/getTree`, obj, true),
+
   /** 查看角色信息 */
   show: obj => get(`${prefix}/show`, obj, true),
 
@@ -30,9 +33,6 @@ export default {
 
   /** 导入 */
   import: obj => postAsRequestBody(`${prefix}/import`, obj, true),
-
-  /** 模糊搜索名称 */
-  searchName: obj => get(`${prefix}/searchName`, obj, true),
 
   getPublicURL: obj => get('/upload/file/getPublicUrl', obj, true)
 };
