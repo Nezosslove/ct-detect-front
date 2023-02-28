@@ -4,7 +4,7 @@
       <ProxyTable
         ref="proxyTable"
         :columns="columns"
-        :pagination="false"
+        pagination
         :dataSource="fetchData"
         @selection-change="onSelectionChange"
       >
