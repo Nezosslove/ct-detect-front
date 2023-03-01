@@ -131,6 +131,18 @@ service.interceptors.request.use(config => {
   Promise.reject(error);
 });
 
+function toLogin (data) {
+  Message({
+    message: '会话超时，请重新登录',
+    type: 'error',
+    duration: 3 * 1000
+  });
+  if (data.code === constant.responseCode.INVALID_TOKEN) { // 无效令牌的情况下，移除前端cookie中的无效令牌
+    removeToken();
+  }
+  window.open('/login/', '_self'); // 跳转到登录页
+}
+
 /**
  *响应全局拦截
  *@author chenguang
@@ -140,25 +152,21 @@ service.interceptors.response.use(
   response => {
     const url = response.config.url;
     window.isRefreshing = false;
+
+    if (response.data.code === constant.responseCode.UNLOGIN || response.data.code === constant.responseCode.INVALID_TOKEN) {
+      return toLogin(response.data);
+    }
+
     if (url.indexOf('oauth/token') !== -1 || url.endsWith('/attachment/download')) { // 登录链接
       return response;
     } else { // 只要不是因为权限原因被拦截，都跳转
       return response;
     }
   }, error => {
-    console.log(error.response);
     if (error.response.data !== undefined) {
       const data = error.response.data;
       if (data.code === constant.responseCode.UNLOGIN || data.code === constant.responseCode.INVALID_TOKEN) {
-        Message({
-          message: '会话超时，请重新登录',
-          type: 'error',
-          duration: 3 * 1000
-        });
-        if (data.code === constant.responseCode.INVALID_TOKEN) { // 无效令牌的情况下，移除前端cookie中的无效令牌
-          removeToken();
-        }
-        window.open('/login/', '_self'); // 跳转到登录页
+        toLogin(data);
       } else if (data.code === constant.responseCode.UNAUTHORIZED || data.code === constant.responseCode.FORBIDDEN) {
         // 权限相关的状态码，不进行跳转
         Message({
