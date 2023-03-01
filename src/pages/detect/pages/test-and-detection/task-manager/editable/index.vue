@@ -881,10 +881,12 @@ export default {
       const bridgeInfoVO = { bridgeInfo: formData2 };
       return {
         bridgeInfoVO,
-        taskDateStart: taskDate?.[0] || '',
-        taskDateEnd: taskDate?.[1] || '',
-        userIds: userIds.join(','),
-        ...others
+        taskRegister: {
+          taskDateStart: taskDate?.[0] || '',
+          taskDateEnd: taskDate?.[1] || '',
+          userIds: userIds.join(','),
+          ...others
+        }
       };
     },
     async doShow ({ id }) {
