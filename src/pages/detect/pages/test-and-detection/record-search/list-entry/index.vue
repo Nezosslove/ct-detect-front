@@ -4,8 +4,8 @@
       <ProxyTable
         ref="proxyTable"
         :columns="columns"
-        :pagination="false"
         :dataSource="fetchData"
+        pagination
       >
         <template v-slot:header>
           <div class="t-layout-inline">
