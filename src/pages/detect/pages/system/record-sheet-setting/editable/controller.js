@@ -37,6 +37,9 @@ export default {
         ],
         isOffline: [
           validateRequired('change')
+        ],
+        isExport: [
+          validateRequired('change')
         ]
       };
     }
