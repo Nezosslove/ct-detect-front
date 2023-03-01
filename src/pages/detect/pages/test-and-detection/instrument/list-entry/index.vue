@@ -62,7 +62,7 @@
     >
       <div v-if="importResult" class="t-layout">
         <div class="t-layout--auto" style="font-size: 14px;">
-          <div style="margin: 16px 0;">新增：{{ importResult.successNum }}条, 更新：{{ importResult.updateNum }}条, 失败：{{ importResult.failNum }}条</div>
+          <div style="margin: 16px 0;">新增：{{ importResult.addNum }}条, 更新：{{ importResult.updateNum }}条, 失败：{{ importResult.failNum }}条</div>
           <div style="line-height: 2;">导入失败的数据：</div>
           <table>
             <tr>
