@@ -23,5 +23,5 @@ export default {
   remove: obj => postAsRequestBody(`${prefix}/remove`, obj, true),
 
   /** 保存任务信息 */
-  save: obj => postAsRequestBody(`${prefix}/save`, obj, true)
+  save: obj => postAsRequestBody(`${prefix}/web/save`, obj, true)
 };
