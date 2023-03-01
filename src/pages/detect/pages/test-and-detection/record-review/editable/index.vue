@@ -197,7 +197,8 @@ export default {
       });
     },
     fullTableName (record) {
-      return record.tableName + record.tableCodeList.join(' ');
+      const codeList = record.tableCodeList?.join(' ') || '';
+      return record.tableName + codeList;
     }
   }
 };
