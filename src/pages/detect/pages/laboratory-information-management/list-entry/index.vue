@@ -49,11 +49,15 @@
       title="地图描点"
       :visible.sync="showDialog"
       :close-on-click-modal="false"
-      width="70%"
-      height="70%"
+      :resizable="false"
+      width="960px"
+      height="700px"
       @close="onDialogClose"
     >
-      //
+      <div style="position: relative;">
+        <el-button size="small" style="position: absolute; top: 0; left: 0; z-index: 100;" @click="removeMapPoint">删除标记</el-button>
+        <div ref="mapPointContainer" style="width: 912px; height: 620px;"></div>
+      </div>
     </ct-dialog>
   </div>
 </template>
