@@ -46,6 +46,7 @@ export default {
       this.destroyPlayer();
 
       const isDev = process.env.NODE_ENV === 'development';
+      const decoderURL = `${isDev ? '' : '/detect'}/static/plugin/jessibuca/decoder.js`;
 
       Promise.resolve().then(() => {
         this.player = new window.Jessibuca(
@@ -53,7 +54,7 @@ export default {
             {
               container: this.$refs.container,
               videoBuffer: 0.8,
-              decoder: '/static/plugin/jessibuca/decoder.js',
+              decoder: decoderURL,
               loadingText: '加载中',
               debug: isDev,
               supportDblclickFullscreen: true
