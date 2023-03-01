@@ -37,7 +37,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="设备连接地址：" prop="location">
-              <el-input v-model="formData.location" :disabled="disabled" maxlength="50"></el-input>
+              <el-input v-model="formData.location" :disabled="disabled" maxlength="200"></el-input>
             </el-form-item>
           </el-col>
         </el-row>

@@ -72,7 +72,8 @@ export default {
         location: ''
       },
       selection: [],
-      showDialog: false
+      showDialog: false,
+      videoURL: ''
     };
   },
   computed: {
@@ -87,6 +88,7 @@ export default {
     init () {
       this.$refs.proxyTable.fetch({ currentPage: 1 });
     },
+
     handleActions (action, record) {
       const { $ActionTypes } = this;
 
@@ -109,8 +111,12 @@ export default {
         case $ActionTypes.RESET:
           this.doReset();
           break;
+        case 'showVideo':
+          this.openVideoDialog(record);
+          break;
       }
     },
+
     async fetchData (query = {}, resolve) {
       const {
         currentPage: pageNum,
@@ -136,19 +142,24 @@ export default {
         }
       } catch (e) {}
     },
+
     onSelectionChange (val) {
       this.selection = val.map(item => item.id);
     },
+
     doQuery () {
       this.init();
     },
+
     doSearch () {
       this.doQuery();
     },
+
     doReset () {
       this.$refs.search.resetFields();
       this.doQuery();
     },
+
     doRemove (selection) {
       this.$confirm('此操作将永久删除被选中的数据, 是否继续?', '提示', {
         confirmButtonText: '确定',
@@ -166,8 +177,27 @@ export default {
         }
       }).catch((e) => {});
     },
+
     onDialogClose () {
       this.importResult = null;
+    },
+
+    async getVideo (id) {
+      try {
+        const { data } = await MonitoringEquipmentService.showVideo({ id });
+
+        if (data.code === 200) {
+          this.videoURL = data.data.entity;
+        } else {
+          this.$message.error(data.msg);
+        }
+      } catch (e) {}
+    },
+
+    openVideoDialog (record) {
+      this.showDialog = true;
+
+      this.getVideo(record.id);
     }
   }
 };
