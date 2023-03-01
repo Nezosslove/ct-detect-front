@@ -42,18 +42,31 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="排序号：" prop="sortOrder">
-              <el-input v-model="formData.sortOrder" maxlength="10" :disabled="disabled"></el-input>
+            <el-form-item label="是否支持导入导出数据：" prop="isExport">
+              <el-select class="t-w-100" v-model="formData.isExport" :disabled="disabled" clearable>
+                <el-option
+                  label="是"
+                  value="1"
+                />
+                <el-option
+                  label="否"
+                  value="0"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="24">
           <el-col :span="12">
+            <el-form-item label="排序号：" prop="sortOrder">
+              <el-input v-model="formData.sortOrder" maxlength="10" :disabled="disabled"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
             <el-form-item label="表模板：" prop="template">
               <el-input v-model="formData.template" maxlength="100" :disabled="disabled"></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12" />
         </el-row>
         <el-row :gutter="24">
           <el-col :span="24">
