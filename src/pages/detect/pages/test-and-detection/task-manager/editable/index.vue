@@ -18,6 +18,7 @@
                 v-model="formData.projectId"
                 :disabled="disabled || type === 'edit'"
                 filterable
+                @change="handleProjectChange"
               >
                 <el-option
                   v-for="project in projectRegisterList"
@@ -93,6 +94,7 @@
                 v-model="formData.recordUserId"
                 :disabled="disabled"
                 clearable
+                @change="handleRecordUserChange"
               >
                 <el-option
                   v-for="user in recordAndReviewUserList"
@@ -111,6 +113,7 @@
                 v-model="formData.reviewUserId"
                 :disabled="disabled"
                 clearable
+                @change="handleReviewUserChange"
               >
                 <el-option
                   v-for="user in recordAndReviewUserList"
@@ -799,7 +802,7 @@ import { validateRequired } from '@/common/js/shared';
 import api from '@/api/test-and-detection/task-manager';
 
 export default {
-  name: 'index',
+  name: 'editable',
   props: {
     params: {
       type: Object,
@@ -933,10 +936,12 @@ export default {
         }
       });
     },
+    // 选择检测人后更新记录人与复核人列表
     handleUserIdsChange (userIds) {
       this.recordAndReviewUserList = userIds.map((id) => {
         return this.userList.find((user) => user.id === id) || {};
       });
+      this.$set(this.formData, 'userNames', this.recordAndReviewUserList.map((user) => user.username).join(','));
 
       ['recordUserId', 'reviewUserId'].forEach((userType) => {
         if (
@@ -948,6 +953,18 @@ export default {
           this.$set(this.formData, userType, '');
         }
       });
+    },
+
+    handleRecordUserChange (recordUserId) {
+      this.$set(this.formData, 'recordUserName', this.recordAndReviewUserList.find((user) => user.id === recordUserId).username);
+    },
+
+    handleReviewUserChange (reviewUserId) {
+      this.$set(this.formData, 'reviewUserName', this.recordAndReviewUserList.find((user) => user.id === reviewUserId).username);
+    },
+
+    handleProjectChange (projectId) {
+      this.$set(this.formData, 'projectName', this.projectRegisterList.find((project) => project.id === projectId).projectName);
     }
   }
 };
