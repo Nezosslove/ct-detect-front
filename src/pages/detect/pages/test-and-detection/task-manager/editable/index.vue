@@ -283,9 +283,10 @@
                 <th>12</th>
                 <th>桥梁平曲线半径</th>
                 <td>
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="bridgeInfoVO.bridgeInfo.bridgeFlatCurveRadius"
                   />
                 </td>
@@ -294,9 +295,11 @@
                 <th>13</th>
                 <th>建成时间</th>
                 <td>
-                  <el-input
-                    maxlength="50"
+                  <el-date-picker
                     :disabled="disabled"
+                    type="date"
+                    style="width: 100%"
+                    value-format="yyyy-MM-dd"
                     v-model="bridgeInfoVO.bridgeInfo.buildDate"
                   />
                 </td>
@@ -361,27 +364,30 @@
                 <th>19</th>
                 <th>桥梁全长</th>
                 <td>
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="bridgeInfoVO.bridgeInfo.bridgeLength"
                   />
                 </td>
                 <th>20</th>
                 <th>桥面总宽（m)</th>
                 <td>
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="bridgeInfoVO.bridgeInfo.bridgeWidth"
                   />
                 </td>
                 <th>21</th>
                 <th>车道宽度（m）</th>
                 <td>
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="bridgeInfoVO.bridgeInfo.laneWidth"
                   />
                 </td>
@@ -390,27 +396,30 @@
                 <th>22</th>
                 <th>人行道宽度（m）</th>
                 <td>
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="bridgeInfoVO.bridgeInfo.sidewalkWidth"
                   />
                 </td>
                 <th>23</th>
                 <th>护栏或防撞墙高度（m）</th>
                 <td>
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="bridgeInfoVO.bridgeInfo.guardrailHeight"
                   />
                 </td>
                 <th>24</th>
                 <th>中央分隔带宽度</th>
                 <td>
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="bridgeInfoVO.bridgeInfo.centralDividerWidth"
                   />
                 </td>
@@ -419,27 +428,30 @@
                 <th>25</th>
                 <th>桥面标准净空（m）</th>
                 <td>
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="bridgeInfoVO.bridgeInfo.bridgeStandardClearance"
                   />
                 </td>
                 <th>26</th>
                 <th>桥面实际净空（m）</th>
                 <td>
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="bridgeInfoVO.bridgeInfo.bridgeActualClearance"
                   />
                 </td>
                 <th>27</th>
                 <th>桥下通航等级及标准净空（m）</th>
                 <td>
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="
                       bridgeInfoVO.bridgeInfo.underBridgeStandardClearance
                     "
@@ -450,17 +462,20 @@
                 <th rowspan="2">28</th>
                 <th rowspan="2">桥下实际净空</th>
                 <td rowspan="2">
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="bridgeInfoVO.bridgeInfo.underBridgeActualClearance"
                   />
                 </td>
                 <th rowspan="2">29</th>
                 <th rowspan="2">引道总宽（m）</th>
                 <td rowspan="2">
-                  <el-input
+                  <el-input-number
                     maxlength="50"
+                    :controls="false"
+                    style="text-align: left"
                     :disabled="disabled"
                     v-model="bridgeInfoVO.bridgeInfo.approachWidth"
                   />
@@ -506,9 +521,10 @@
                 <th rowspan="2">33</th>
                 <th rowspan="2">设计地震动峰值加速度系数</th>
                 <td rowspan="2">
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="
                       bridgeInfoVO.bridgeInfo.designEarthquakeCoefficient
                     "
@@ -528,9 +544,10 @@
                 <th>34</th>
                 <th>桥面高程（m）</th>
                 <td colspan="7">
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="bridgeInfoVO.bridgeInfo.bridgeElevation"
                   />
                 </td>
@@ -562,9 +579,10 @@
                 <th>35</th>
                 <th colspan="2">桥梁分孔（m）</th>
                 <td colspan="9">
-                  <el-input
+                  <el-input-number
                     maxlength="50"
-                    :disabled="disabled"
+                    :controls="false"
+                    style="text-align: left"
                     v-model="bridgeInfoVO.bridgeInfo.bridgeHole"
                   />
                 </td>
@@ -1589,9 +1607,11 @@
                 <th>71</th>
                 <th>建档时间（年/月）</th>
                 <td>
-                  <el-input
-                    maxlength="50"
+                  <el-date-picker
                     :disabled="disabled"
+                    type="date"
+                    style="width: 100%"
+                    value-format="yyyy-MM-dd"
                     v-model="bridgeInfoVO.bridgeInfo.filingDate"
                   />
                 </td>
@@ -1640,9 +1660,11 @@
                   {{ index + 1 }}
                 </th>
                 <td>
-                  <el-input
-                    maxlength="50"
+                  <el-date-picker
                     :disabled="disabled"
+                    type="date"
+                    style="width: 100%"
+                    value-format="yyyy-MM-dd"
                     v-model="history.evaluateDate"
                   />
                 </td>
@@ -1668,9 +1690,11 @@
                   />
                 </td>
                 <td>
-                  <el-input
-                    maxlength="50"
+                  <el-date-picker
                     :disabled="disabled"
+                    type="date"
+                    style="width: 100%"
+                    value-format="yyyy-MM-dd"
                     v-model="history.nextDetectDate"
                   />
                 </td>
@@ -1765,9 +1789,11 @@
                   {{ index + 1 }}
                 </th>
                 <td>
-                  <el-input
-                    maxlength="50"
+                  <el-date-picker
                     :disabled="disabled"
+                    type="date"
+                    style="width: 100%"
+                    value-format="yyyy-MM-dd"
                     v-model="maintenanceRecord.evaluateDate"
                   />
                 </td>
@@ -1945,9 +1971,11 @@
                 <th>93</th>
                 <th>填卡日期</th>
                 <td>
-                  <el-input
-                    maxlength="50"
+                  <el-date-picker
                     :disabled="disabled"
+                    type="date"
+                    style="width: 100%"
+                    value-format="yyyy-MM-dd"
                     v-model="bridgeInfoVO.bridgeInfo.cardFillingDate"
                   />
                 </td>
