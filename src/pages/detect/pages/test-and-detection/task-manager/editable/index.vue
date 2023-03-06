@@ -147,7 +147,7 @@
         <el-form
           ref="elForm2"
           class="t-form-editable"
-          :model="formData2"
+          :model="bridgeInfoVO"
           :rules="rules2"
           label-position="right"
           label-width="140px"
@@ -155,160 +155,386 @@
         >
           <table id="tableA">
             <thead>
-            <tr>
-              <th style="width: 30%">A 桥梁所处行政区划代码</th>
-              <td><el-input v-model="formData2.areaCode"/></td>
-            </tr>
+              <tr>
+                <th style="width: 30%">A 桥梁所处行政区划代码</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.areaCode"
+                  />
+                </td>
+              </tr>
             </thead>
           </table>
           <table id="tableB">
             <thead>
-            <tr>
-              <th colspan="9">B 行政识别数据</th>
-            </tr>
+              <tr>
+                <th colspan="9">B 行政识别数据</th>
+              </tr>
             </thead>
             <tbody>
-            <tr>
-              <th>1</th>
-              <th>路线编号</th>
-              <td><el-input v-model="formData2.routeCode"/></td>
-              <th>2</th>
-              <th>路线名称</th>
-              <td><el-input v-model="formData2.routeName"/></td>
-              <th>3</th>
-              <th>路线等级</th>
-              <td><el-input v-model="formData2.routeGrade"/></td>
-            </tr>
-            <tr>
-              <th>4</th>
-              <th>桥梁编号</th>
-              <td><el-input v-model="formData2.bridgeCode"/></td>
-              <th>5</th>
-              <th>桥梁名称</th>
-              <td><el-input v-model="formData2.bridgeName"/></td>
-              <th>6</th>
-              <th>桥位桩号</th>
-              <td><el-input v-model="formData2.bridgePositionName"/></td>
-            </tr>
-            <tr>
-              <th>7</th>
-              <th>功能类型</th>
-              <td><el-input v-model="formData2.functionType"/></td>
-              <th>8</th>
-              <th>被跨越道路（通路）名称</th>
-              <td><el-input  v-model="formData2.acrossRoadName"/></td>
-              <th>9</th>
-              <th>被跨越道路（通路）桩号</th>
-              <td><el-input  v-model="formData2.acrossRoadNum"/></td>
-            </tr>
-            <tr>
-              <th>10</th>
-              <th>设计载荷</th>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <th>11</th>
-              <th>桥梁坡度</th>
-              <td><el-input v-model="formData2.bridgeGrade"/></td>
-              <th>12</th>
-              <th>桥梁平曲线半径</th>
-              <td><el-input v-model="formData2.bridgeFlatCurveRadius"/></td>
-            </tr>
-            <tr>
-              <th>13</th>
-              <th>建成时间</th>
-              <td><el-input v-model="formData2.buildDate"/></td>
-              <th>14</th>
-              <th>设计单位</th>
-              <td><el-input v-model="formData2.designUnit"/></td>
-              <th>15</th>
-              <th>施工单位</th>
-              <td><el-input v-model="formData2.constructionUnit"/></td>
-            </tr>
-            <tr>
-              <th>16</th>
-              <th>监理单位</th>
-              <td><el-input v-model="formData2.supervisionUnit"/></td>
-              <th>17</th>
-              <th>业主单位</th>
-              <td><el-input v-model="formData2.ownerUnit"/></td>
-              <th>18</th>
-              <th>管养单位</th>
-              <td><el-input v-model="formData2.custodyUnit"/></td>
-            </tr>
+              <tr>
+                <th>1</th>
+                <th>路线编号</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.routeCode"
+                  />
+                </td>
+                <th>2</th>
+                <th>路线名称</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.routeName"
+                  />
+                </td>
+                <th>3</th>
+                <th>路线等级</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.routeGrade"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>4</th>
+                <th>桥梁编号</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeCode"
+                  />
+                </td>
+                <th>5</th>
+                <th>桥梁名称</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeName"
+                  />
+                </td>
+                <th>6</th>
+                <th>桥位桩号</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgePositionName"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>7</th>
+                <th>功能类型</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.functionType"
+                  />
+                </td>
+                <th>8</th>
+                <th>被跨越道路（通路）名称</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.acrossRoadName"
+                  />
+                </td>
+                <th>9</th>
+                <th>被跨越道路（通路）桩号</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.acrossRoadNum"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>10</th>
+                <th>设计载荷</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.designLoad"
+                  />
+                </td>
+                <th>11</th>
+                <th>桥梁坡度</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeGrade"
+                  />
+                </td>
+                <th>12</th>
+                <th>桥梁平曲线半径</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeFlatCurveRadius"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>13</th>
+                <th>建成时间</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.buildDate"
+                  />
+                </td>
+                <th>14</th>
+                <th>设计单位</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.designUnit"
+                  />
+                </td>
+                <th>15</th>
+                <th>施工单位</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.constructionUnit"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>16</th>
+                <th>监理单位</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.supervisionUnit"
+                  />
+                </td>
+                <th>17</th>
+                <th>业主单位</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.ownerUnit"
+                  />
+                </td>
+                <th>18</th>
+                <th>管养单位</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.custodyUnit"
+                  />
+                </td>
+              </tr>
             </tbody>
           </table>
           <table id="tableC">
             <thead>
-            <tr>
-              <th colspan="9">C 桥梁技术指标</th>
-            </tr>
+              <tr>
+                <th colspan="9">C 桥梁技术指标</th>
+              </tr>
             </thead>
             <tbody>
-            <tr>
-              <th>19</th>
-              <th>桥梁全长</th>
-              <td><el-input v-model="formData2.bridgeLength"/></td>
-              <th>20</th>
-              <th>桥面总宽（m)</th>
-              <td><el-input v-model="formData2.bridgeWidth"/></td>
-              <th>21</th>
-              <th>车道宽度（m）</th>
-              <td><el-input v-model="formData2.laneWidth"/></td>
-            </tr>
-            <tr>
-              <th>22</th>
-              <th>人行道宽度（m）</th>
-              <td><el-input v-model="formData2.sidewalkWidth"/></td>
-              <th>23</th>
-              <th>护栏或防撞墙高度（m）</th>
-              <td><el-input v-model="formData2.guardrailHeight"/></td>
-              <th>24</th>
-              <th>中央分隔带宽度</th>
-              <td><el-input v-model="formData2.centralDividerWidth"/></td>
-            </tr>
-            <tr>
-              <th>25</th>
-              <th>桥面标准净空（m）</th>
-              <td><el-input v-model="formData2.bridgeStandardClearance"/></td>
-              <th>26</th>
-              <th>桥面实际净空（m）</th>
-              <td><el-input v-model="formData2.bridgeActualClearance"/></td>
-              <th>27</th>
-              <th>桥下通航等级及标准净空（m）</th>
-              <td><el-input v-model="formData2.underBridgeStandardClearance"/></td>
-            </tr>
-            <tr>
-              <th rowspan="2">28</th>
-              <th rowspan="2">桥下实际净空</th>
-              <td rowspan="2"><el-input v-model="formData2.underBridgeActualClearance"/></td>
-              <th rowspan="2">29</th>
-              <th rowspan="2">引道总宽（m）</th>
-              <td rowspan="2"><el-input v-model="formData2.approachWidth"/></td>
-              <th rowspan="2">30</th>
-              <th rowspan="2">引道线形或曲线半径（m）</th>
-              <td><el-input v-model="formData2.approachCurveRadius"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.approachCurveRadius"/></td>
-            </tr>
-            <tr>
-              <th rowspan="2">31</th>
-              <th rowspan="2">设计洪水频率及其水位</th>
-              <td><el-input v-model="formData2.designFloodFrequency"/></td>
-              <th rowspan="2">32</th>
-              <th rowspan="2">历史洪水位</th>
-              <td rowspan="2"><el-input v-model="formData2.historicalFloodLevel"/></td>
-              <th rowspan="2">33</th>
-              <th rowspan="2">设计地震动峰值加速度系数</th>
-              <td rowspan="2"><el-input v-model="formData2.designEarthquakeCoefficient"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designFloodFrequency"/></td>
-            </tr>
-            <tr>
-              <th>34</th>
-              <th>桥面高程（m）</th>
-              <td colspan="7"><el-input v-model="formData2.bridgeElevation"/></td>
-            </tr>
+              <tr>
+                <th>19</th>
+                <th>桥梁全长</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeLength"
+                  />
+                </td>
+                <th>20</th>
+                <th>桥面总宽（m)</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeWidth"
+                  />
+                </td>
+                <th>21</th>
+                <th>车道宽度（m）</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.laneWidth"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>22</th>
+                <th>人行道宽度（m）</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.sidewalkWidth"
+                  />
+                </td>
+                <th>23</th>
+                <th>护栏或防撞墙高度（m）</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.guardrailHeight"
+                  />
+                </td>
+                <th>24</th>
+                <th>中央分隔带宽度</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.centralDividerWidth"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>25</th>
+                <th>桥面标准净空（m）</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeStandardClearance"
+                  />
+                </td>
+                <th>26</th>
+                <th>桥面实际净空（m）</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeActualClearance"
+                  />
+                </td>
+                <th>27</th>
+                <th>桥下通航等级及标准净空（m）</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="
+                      bridgeInfoVO.bridgeInfo.underBridgeStandardClearance
+                    "
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th rowspan="2">28</th>
+                <th rowspan="2">桥下实际净空</th>
+                <td rowspan="2">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.underBridgeActualClearance"
+                  />
+                </td>
+                <th rowspan="2">29</th>
+                <th rowspan="2">引道总宽（m）</th>
+                <td rowspan="2">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.approachWidth"
+                  />
+                </td>
+                <th rowspan="2">30</th>
+                <th rowspan="2">引道线形或曲线半径（m）</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.approachCurveRadiusOne"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.approachCurveRadiusTwo"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th rowspan="2">31</th>
+                <th rowspan="2">设计洪水频率及其水位</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.designFloodFrequencyOne"
+                  />
+                </td>
+                <th rowspan="2">32</th>
+                <th rowspan="2">历史洪水位</th>
+                <td rowspan="2">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.historicalFloodLevel"
+                  />
+                </td>
+                <th rowspan="2">33</th>
+                <th rowspan="2">设计地震动峰值加速度系数</th>
+                <td rowspan="2">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="
+                      bridgeInfoVO.bridgeInfo.designEarthquakeCoefficient
+                    "
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.designFloodFrequencyTwo"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>34</th>
+                <th>桥面高程（m）</th>
+                <td colspan="7">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeElevation"
+                  />
+                </td>
+              </tr>
             </tbody>
           </table>
           <table id="tableD">
@@ -327,419 +553,1327 @@
               <col style="width: 7%" />
             </colgroup>
             <thead>
-            <tr>
-              <th colspan="12">D 桥梁结构信息</th>
-            </tr>
+              <tr>
+                <th colspan="12">D 桥梁结构信息</th>
+              </tr>
             </thead>
             <tbody>
-            <tr>
-              <th>35</th>
-              <th colspan="2">桥梁分孔（m）</th>
-              <td colspan="9"><el-input v-model="formData2.bridgeHole"/></td>
-            </tr>
-            <tr>
-              <th>36</th>
-              <th colspan="2">结构体系</th>
-              <td colspan="9"><el-input v-model="formData2.structuralSystem"/></td>
-            </tr>
-            <tr>
-              <th colspan="2" rowspan="2">上部结构形式与材料</th>
-              <th rowspan="2">37</th>
-              <th rowspan="2">主梁</th>
-              <th>序号</th>
-              <th colspan="2">孔号</th>
-              <th colspan="3">结构形式</th>
-              <th>材料</th>
-              <td></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="2"><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="3"><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <th colspan="2" rowspan="9">桥面系形式与材料<br /></th>
-              <th rowspan="2">45</th>
-              <th rowspan="2">桥面铺装</th>
-              <th>序号</th>
-              <th colspan="3">孔号</th>
-              <th colspan="3">材料</th>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="3"><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="3"><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <th rowspan="2">46</th>
-              <th rowspan="2">伸缩缝</th>
-              <th>序号</th>
-              <th colspan="3">位置（墩台号）</th>
-              <th colspan="3">形式材料</th>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="3"><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="3"><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <th rowspan="2">47</th>
-              <th rowspan="2">人行道、路缘</th>
-              <th>左</th>
-              <td colspan="7"><el-input v-model="formData2.sidewalkLeft"/></td>
-            </tr>
-            <tr>
-              <th>右</th>
-              <td colspan="7"><el-input v-model="formData2.sidewalkRight"/></td>
-            </tr>
-            <tr>
-              <th rowspan="2">48</th>
-              <th rowspan="2">栏杆、护栏</th>
-              <th>中护栏</th>
-              <td colspan="7"><el-input v-model="formData2.centerFenceGuardrailGrade"/></td>
-            </tr>
-            <tr>
-              <th>边护栏</th>
-              <td colspan="7"><el-input v-model="formData2.sideFenceGuardrailGrade"/></td>
-            </tr>
-            <tr>
-              <th>49</th>
-              <th>照明、标志</th>
-              <td colspan="8"><el-input v-model="formData2.lightingAndSign"/></td>
-            </tr>
-            <tr>
-              <th colspan="2" rowspan="12">下部结构形式与材料</th>
-              <th rowspan="2">50</th>
-              <th rowspan="2">桥台</th>
-              <th>序号</th>
-              <th colspan="2">桥台号</th>
-              <th colspan="3">形式</th>
-              <th>材料</th>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="2"><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="3"><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <th rowspan="2">51</th>
-              <th rowspan="2">桥墩</th>
-              <th>序号</th>
-              <th colspan="2">桥墩号</th>
-              <th colspan="3">形式</th>
-              <th>材料</th>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="2"><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="3"><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <th rowspan="4">52</th>
-              <th rowspan="4">锥坡、护坡</th>
-              <th colspan="2">左（小桩号侧）</th>
-              <td colspan="6"><el-input v-model="formData2.conicalSlopeLeftSmallPile"/></td>
-            </tr>
-            <tr>
-              <th colspan="2">右（小桩号侧）</th>
-              <td colspan="6"><el-input v-model="formData2.conicalSlopeRightSmallPile"/></td>
-            </tr>
-            <tr>
-              <th colspan="2">左（大桩号侧）</th>
-              <td colspan="6"><el-input v-model="formData2.conicalSlopeLeftBigPile"/></td>
-            </tr>
-            <tr>
-              <th colspan="2">右（大桩号侧）</th>
-              <td colspan="6"><el-input v-model="formData2.conicalSlopeRightBigPile"/></td>
-            </tr>
-            <tr>
-              <th rowspan="4">53</th>
-              <th rowspan="4">翼墙、耳墙</th>
-              <th colspan="2">左（小桩号侧）</th>
-              <td colspan="6"><el-input v-model="formData2.wingWallLeftSmallPile"/></td>
-            </tr>
-            <tr>
-              <th colspan="2">右（小桩号侧）</th>
-              <td colspan="6"><el-input v-model="formData2.wingWallRightSmallPile"/></td>
-            </tr>
-            <tr>
-              <th colspan="2">左（大桩号侧）</th>
-              <td colspan="6"><el-input v-model="formData2.wingWallLeftBigPile"/></td>
-            </tr>
-            <tr>
-              <th colspan="2">右（大桩号侧）</th>
-              <td colspan="6"><el-input v-model="formData2.wingWallRightBigPile"/></td>
-            </tr>
-            <tr>
-              <th colspan="2" rowspan="4">基础形式与材料</th>
-              <th rowspan="2">54</th>
-              <th rowspan="2">基础</th>
-              <th>序号</th>
-              <th colspan="2">墩台号</th>
-              <th colspan="3">形式</th>
-              <th>材料</th>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="2"><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="3"><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <th rowspan="2">55</th>
-              <th rowspan="2">锚碇（悬索桥）</th>
-              <th>序号</th>
-              <th colspan="2">位置</th>
-              <th colspan="3">形式</th>
-              <th>材料</th>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="2"><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="3"><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <th colspan="2" rowspan="9">支座形式材料与附属设施</th>
-              <th rowspan="2">56</th>
-              <th rowspan="2">支座</th>
-              <th>序号</th>
-              <th colspan="2">位置（墩台号）</th>
-              <th colspan="3">形式</th>
-              <th>材料</th>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="2"><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="3"><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <th rowspan="2">57</th>
-              <th rowspan="2">桥梁防撞设施</th>
-              <th>序号</th>
-              <th colspan="2">位置</th>
-              <th colspan="3">形式</th>
-              <th>材料</th>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="2"><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="3"><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <th rowspan="4">58</th>
-              <th rowspan="4">航标及排水系统</th>
-              <th rowspan="2">航标</th>
-              <th colspan="4">位置</th>
-              <th colspan="3">形式</th>
-            </tr>
-            <tr>
-              <td colspan="4"></td>
-              <td colspan="3"><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <th rowspan="2">排水系统</th>
-              <th colspan="4">位置</th>
-              <th colspan="3">形式</th>
-            </tr>
-            <tr>
-              <td colspan="4"><el-input v-model="formData2.designLoad"/></td>
-              <td colspan="3"><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <th>59</th>
-              <th>调治构造物</th>
-              <td colspan="8"><el-input v-model="formData2.designLoad"/></td>
-            </tr>
+              <tr>
+                <th>35</th>
+                <th colspan="2">桥梁分孔（m）</th>
+                <td colspan="9">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeHole"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>36</th>
+                <th colspan="2">结构体系</th>
+                <td colspan="9">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.structuralSystem"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th
+                  colspan="2"
+                  :rowspan="2 + bridgeInfoVO.bridgeStructureKingpostList.length"
+                >
+                  上部结构形式与材料
+                </th>
+                <th
+                  :rowspan="2 + bridgeInfoVO.bridgeStructureKingpostList.length"
+                >
+                  37
+                </th>
+                <th
+                  :rowspan="2 + bridgeInfoVO.bridgeStructureKingpostList.length"
+                >
+                  主梁
+                </th>
+                <th>序号</th>
+                <th colspan="2">孔号</th>
+                <th colspan="3">结构形式</th>
+                <th>材料</th>
+                <td></td>
+              </tr>
+              <tr
+                v-for="(
+                  kingpost, index
+                ) in bridgeInfoVO.bridgeStructureKingpostList"
+                :key="index"
+              >
+                <th>
+                  {{ index + 1 }}
+                </th>
+                <td colspan="2">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="kingpost.holeNum"
+                  />
+                </td>
+                <td colspan="3">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="kingpost.structualForm"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="kingpost.material"
+                  />
+                </td>
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-minus"
+                    @click="
+                      bridgeInfoVO.bridgeStructureKingpostList.splice(index, 1)
+                    "
+                  />
+                </th>
+              </tr>
+              <tr>
+                <td />
+                <td colspan="2" />
+                <td colspan="3" />
+                <td />
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-plus"
+                    @click="bridgeInfoVO.bridgeStructureKingpostList.push({})"
+                  />
+                </th>
+              </tr>
+              <tr>
+                <th
+                  colspan="2"
+                  :rowspan="
+                    9 +
+                    bridgeInfoVO.bridgeStructureDeckPavingList.length +
+                    bridgeInfoVO.bridgeStructureExpansionJointList.length
+                  "
+                >
+                  桥面系形式与材料<br />
+                </th>
+                <th
+                  :rowspan="
+                    2 + bridgeInfoVO.bridgeStructureDeckPavingList.length
+                  "
+                >
+                  45
+                </th>
+                <th
+                  :rowspan="
+                    2 + bridgeInfoVO.bridgeStructureDeckPavingList.length
+                  "
+                >
+                  桥面铺装
+                </th>
+                <th>序号</th>
+                <th colspan="3">孔号</th>
+                <th colspan="3">材料</th>
+                <td />
+              </tr>
+              <tr
+                v-for="(
+                  deckPaving, index
+                ) in bridgeInfoVO.bridgeStructureDeckPavingList"
+                :key="index"
+              >
+                <th>
+                  {{ index + 1 }}
+                </th>
+                <td colspan="3">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="deckPaving.holeNum"
+                  />
+                </td>
+                <td colspan="3">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="deckPaving.material"
+                  />
+                </td>
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-minus"
+                    @click="
+                      bridgeInfoVO.bridgeStructureDeckPavingList.splice(
+                        index,
+                        1
+                      )
+                    "
+                  />
+                </th>
+              </tr>
+              <tr>
+                <td />
+                <td colspan="3" />
+                <td colspan="3" />
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-plus"
+                    @click="bridgeInfoVO.bridgeStructureDeckPavingList.push({})"
+                  />
+                </th>
+              </tr>
+              <tr>
+                <th
+                  :rowspan="
+                    2 + bridgeInfoVO.bridgeStructureExpansionJointList.length
+                  "
+                >
+                  46
+                </th>
+                <th
+                  :rowspan="
+                    2 + bridgeInfoVO.bridgeStructureExpansionJointList.length
+                  "
+                >
+                  伸缩缝
+                </th>
+                <th>序号</th>
+                <th colspan="3">位置（墩台号）</th>
+                <th colspan="3">形式材料</th>
+                <td />
+              </tr>
+              <tr
+                v-for="(
+                  expansionJoint, index
+                ) in bridgeInfoVO.bridgeStructureExpansionJointList"
+                :key="index"
+              >
+                <th>
+                  {{ index + 1 }}
+                </th>
+                <td colspan="3">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="expansionJoint.position"
+                  />
+                </td>
+                <td colspan="3">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="expansionJoint.material"
+                  />
+                </td>
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-minus"
+                    @click="
+                      bridgeInfoVO.bridgeStructureExpansionJointList.splice(
+                        index,
+                        1
+                      )
+                    "
+                  />
+                </th>
+              </tr>
+              <tr>
+                <td />
+                <td colspan="3" />
+                <td colspan="3" />
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-plus"
+                    @click="
+                      bridgeInfoVO.bridgeStructureExpansionJointList.push({})
+                    "
+                  />
+                </th>
+              </tr>
+              <tr>
+                <th rowspan="2">47</th>
+                <th rowspan="2">人行道、路缘</th>
+                <th>左</th>
+                <td colspan="7">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.sidewalkLeft"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>右</th>
+                <td colspan="7">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.sidewalkRight"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th rowspan="2">48</th>
+                <th rowspan="2">栏杆、护栏</th>
+                <th>中护栏</th>
+                <td colspan="7">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.centerFenceGuardrailGrade"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>边护栏</th>
+                <td colspan="7">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.sideFenceGuardrailGrade"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>49</th>
+                <th>照明、标志</th>
+                <td colspan="8">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.lightingAndSign"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th
+                  colspan="2"
+                  :rowspan="
+                    12 +
+                    bridgeInfoVO.bridgeStructureAbutmentList.length +
+                    bridgeInfoVO.bridgeStructurePierList.length
+                  "
+                >
+                  下部结构形式与材料
+                </th>
+                <th
+                  :rowspan="2 + bridgeInfoVO.bridgeStructureAbutmentList.length"
+                >
+                  50
+                </th>
+                <th
+                  :rowspan="2 + bridgeInfoVO.bridgeStructureAbutmentList.length"
+                >
+                  桥台
+                </th>
+                <th>序号</th>
+                <th colspan="2">桥台号</th>
+                <th colspan="3">形式</th>
+                <th>材料</th>
+                <td />
+              </tr>
+              <tr
+                v-for="(
+                  abutment, index
+                ) in bridgeInfoVO.bridgeStructureAbutmentList"
+                :key="index"
+              >
+                <th>
+                  {{ index + 1 }}
+                </th>
+                <td colspan="2">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="abutment.abutmentNum"
+                  />
+                </td>
+                <td colspan="3">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="abutment.shape"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="abutment.material"
+                  />
+                </td>
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-minus"
+                    @click="
+                      bridgeInfoVO.bridgeStructureAbutmentList.splice(index, 1)
+                    "
+                  />
+                </th>
+              </tr>
+              <tr>
+                <td />
+                <td colspan="2" />
+                <td colspan="3" />
+                <td />
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-plus"
+                    @click="bridgeInfoVO.bridgeStructureAbutmentList.push({})"
+                  />
+                </th>
+              </tr>
+              <tr>
+                <th :rowspan="2 + bridgeInfoVO.bridgeStructurePierList.length">
+                  51
+                </th>
+                <th :rowspan="2 + bridgeInfoVO.bridgeStructurePierList.length">
+                  桥墩
+                </th>
+                <th>序号</th>
+                <th colspan="2">桥墩号</th>
+                <th colspan="3">形式</th>
+                <th>材料</th>
+                <td />
+              </tr>
+              <tr
+                v-for="(pier, index) in bridgeInfoVO.bridgeStructurePierList"
+                :key="index"
+              >
+                <th>
+                  {{ index + 1 }}
+                </th>
+                <td colspan="2">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="pier.piertNum"
+                  />
+                </td>
+                <td colspan="3">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="pier.shape"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="pier.material"
+                  />
+                </td>
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-minus"
+                    @click="
+                      bridgeInfoVO.bridgeStructurePierList.splice(index, 1)
+                    "
+                  />
+                </th>
+              </tr>
+              <tr>
+                <td />
+                <td colspan="2" />
+                <td colspan="3" />
+                <td />
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-plus"
+                    @click="bridgeInfoVO.bridgeStructurePierList.push({})"
+                  />
+                </th>
+              </tr>
+              <tr>
+                <th rowspan="4">52</th>
+                <th rowspan="4">锥坡、护坡</th>
+                <th colspan="2">左（小桩号侧）</th>
+                <td colspan="6">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.conicalSlopeLeftSmallPile"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th colspan="2">右（小桩号侧）</th>
+                <td colspan="6">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.conicalSlopeRightSmallPile"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th colspan="2">左（大桩号侧）</th>
+                <td colspan="6">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.conicalSlopeLeftBigPile"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th colspan="2">右（大桩号侧）</th>
+                <td colspan="6">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.conicalSlopeRightBigPile"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th rowspan="4">53</th>
+                <th rowspan="4">翼墙、耳墙</th>
+                <th colspan="2">左（小桩号侧）</th>
+                <td colspan="6">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.wingWallLeftSmallPile"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th colspan="2">右（小桩号侧）</th>
+                <td colspan="6">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.wingWallRightSmallPile"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th colspan="2">左（大桩号侧）</th>
+                <td colspan="6">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.wingWallLeftBigPile"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th colspan="2">右（大桩号侧）</th>
+                <td colspan="6">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.wingWallRightBigPile"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th
+                  colspan="2"
+                  :rowspan="
+                    4 +
+                    bridgeInfoVO.bridgeStructureBasicsList.length +
+                    bridgeInfoVO.bridgeStructureAnchorageList.length
+                  "
+                >
+                  基础形式与材料
+                </th>
+                <th
+                  :rowspan="2 + bridgeInfoVO.bridgeStructureBasicsList.length"
+                >
+                  54
+                </th>
+                <th
+                  :rowspan="2 + bridgeInfoVO.bridgeStructureBasicsList.length"
+                >
+                  基础
+                </th>
+                <th>序号</th>
+                <th colspan="2">墩台号</th>
+                <th colspan="3">形式</th>
+                <th>材料</th>
+                <td />
+              </tr>
+              <tr
+                v-for="(basic, index) in bridgeInfoVO.bridgeStructureBasicsList"
+                :key="index"
+              >
+                <th>
+                  {{ index + 1 }}
+                </th>
+                <td colspan="2">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="basic.pierNum"
+                  />
+                </td>
+                <td colspan="3">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="basic.shape"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="basic.material"
+                  />
+                </td>
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-minus"
+                    @click="
+                      bridgeInfoVO.bridgeStructureBasicsList.splice(index, 1)
+                    "
+                  />
+                </th>
+              </tr>
+              <tr>
+                <td />
+                <td colspan="2" />
+                <td colspan="3" />
+                <td />
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-plus"
+                    @click="bridgeInfoVO.bridgeStructureBasicsList.push({})"
+                  />
+                </th>
+              </tr>
+              <tr>
+                <th
+                  :rowspan="
+                    2 + bridgeInfoVO.bridgeStructureAnchorageList.length
+                  "
+                >
+                  55
+                </th>
+                <th
+                  :rowspan="
+                    2 + bridgeInfoVO.bridgeStructureAnchorageList.length
+                  "
+                >
+                  锚碇（悬索桥）
+                </th>
+                <th>序号</th>
+                <th colspan="2">位置</th>
+                <th colspan="3">形式</th>
+                <th>材料</th>
+                <td />
+              </tr>
+              <tr
+                v-for="(
+                  anchorage, index
+                ) in bridgeInfoVO.bridgeStructureAnchorageList"
+                :key="index"
+              >
+                <th>
+                  {{ index + 1 }}
+                </th>
+                <td colspan="2">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="anchorage.pierNum"
+                  />
+                </td>
+                <td colspan="3">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="anchorage.shape"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="anchorage.material"
+                  />
+                </td>
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-minus"
+                    @click="
+                      bridgeInfoVO.bridgeStructureAnchorageList.splice(index, 1)
+                    "
+                  />
+                </th>
+              </tr>
+              <tr>
+                <td />
+                <td colspan="2" />
+                <td colspan="3" />
+                <td />
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-plus"
+                    @click="bridgeInfoVO.bridgeStructureAnchorageList.push({})"
+                  />
+                </th>
+              </tr>
+              <tr>
+                <th
+                  colspan="2"
+                  :rowspan="
+                    9 +
+                    bridgeInfoVO.bridgeStructureSupportList.length +
+                    bridgeInfoVO.bridgeStructureCollisionFacilityList.length
+                  "
+                >
+                  支座形式材料与附属设施
+                </th>
+                <th
+                  :rowspan="2 + bridgeInfoVO.bridgeStructureSupportList.length"
+                >
+                  56
+                </th>
+                <th
+                  :rowspan="2 + bridgeInfoVO.bridgeStructureSupportList.length"
+                >
+                  支座
+                </th>
+                <th>序号</th>
+                <th colspan="2">位置（墩台号）</th>
+                <th colspan="3">形式</th>
+                <th>材料</th>
+                <td />
+              </tr>
+              <tr
+                v-for="(
+                  support, index
+                ) in bridgeInfoVO.bridgeStructureSupportList"
+                :key="index"
+              >
+                <th>
+                  {{ index + 1 }}
+                </th>
+                <td colspan="2">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="support.position"
+                  />
+                </td>
+                <td colspan="3">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="support.shape"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="support.material"
+                  />
+                </td>
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-minus"
+                    @click="
+                      bridgeInfoVO.bridgeStructureSupportList.splice(index, 1)
+                    "
+                  />
+                </th>
+              </tr>
+              <tr>
+                <td />
+                <td colspan="2" />
+                <td colspan="3" />
+                <td />
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-plus"
+                    @click="bridgeInfoVO.bridgeStructureSupportList.push({})"
+                  />
+                </th>
+              </tr>
+              <tr>
+                <th
+                  :rowspan="
+                    2 + bridgeInfoVO.bridgeStructureCollisionFacilityList.length
+                  "
+                >
+                  57
+                </th>
+                <th
+                  :rowspan="
+                    2 + bridgeInfoVO.bridgeStructureCollisionFacilityList.length
+                  "
+                >
+                  桥梁防撞设施
+                </th>
+                <th>序号</th>
+                <th colspan="2">位置</th>
+                <th colspan="3">形式</th>
+                <th>材料</th>
+                <td />
+              </tr>
+              <tr
+                v-for="(
+                  collisionFacility, index
+                ) in bridgeInfoVO.bridgeStructureCollisionFacilityList"
+                :key="index"
+              >
+                <th>
+                  {{ index + 1 }}
+                </th>
+                <td colspan="2">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="collisionFacility.position"
+                  />
+                </td>
+                <td colspan="3">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="collisionFacility.shape"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="collisionFacility.material"
+                  />
+                </td>
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-minus"
+                    @click="
+                      bridgeInfoVO.bridgeStructureCollisionFacilityList.splice(
+                        index,
+                        1
+                      )
+                    "
+                  />
+                </th>
+              </tr>
+              <tr>
+                <td />
+                <td colspan="2" />
+                <td colspan="3" />
+                <td />
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-plus"
+                    @click="
+                      bridgeInfoVO.bridgeStructureCollisionFacilityList.push({})
+                    "
+                  />
+                </th>
+              </tr>
+              <tr>
+                <th rowspan="4">58</th>
+                <th rowspan="4">航标及排水系统</th>
+                <th rowspan="2">航标</th>
+                <th colspan="4">位置</th>
+                <th colspan="3">形式</th>
+              </tr>
+              <tr>
+                <td colspan="4">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.beaconPosition"
+                  />
+                </td>
+                <td colspan="3">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.beaconForm"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th rowspan="2">排水系统</th>
+                <th colspan="4">位置</th>
+                <th colspan="3">形式</th>
+              </tr>
+              <tr>
+                <td colspan="4">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.drainageSystemPosition"
+                  />
+                </td>
+                <td colspan="3">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.drainageSystemForm"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>59</th>
+                <th>调治构造物</th>
+                <td colspan="8">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.regulatingStructure"
+                  />
+                </td>
+              </tr>
             </tbody>
           </table>
           <table id="tableE">
             <thead>
-            <tr>
-              <th colspan="9">E 桥梁档案资料</th>
-            </tr>
+              <tr>
+                <th colspan="9">E 桥梁档案资料</th>
+              </tr>
             </thead>
             <tbody>
-            <tr>
-              <th>60</th>
-              <th>设计图纸</th>
-              <td><el-input v-model="formData2.designDrawing"/></td>
-              <th>61</th>
-              <th>设计文件</th>
-              <td><el-input v-model="formData2.designDocument"/></td>
-              <th>62</th>
-              <th>竣工图纸</th>
-              <td><el-input v-model="formData2.completionDrawing"/></td>
-            </tr>
-            <tr>
-              <th>63</th>
-              <th>施工文件（含施工缺陷处理）</th>
-              <td><el-input v-model="formData2.constructionDocument"/></td>
-              <th>64</th>
-              <th>验收文件</th>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <th>65</th>
-              <th>行政审批文件</th>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <th>66</th>
-              <th>定期检查资料</th>
-              <td><el-input v-model="formData2.periodicCheckData"/></td>
-              <th>67</th>
-              <th>特殊检查资料</th>
-              <td><el-input v-model="formData2.specialCheckData"/></td>
-              <th>68</th>
-              <th>历次维修、加固资料</th>
-              <td><el-input v-model="formData2.previousMaintenanceInfo"/></td>
-            </tr>
-            <tr>
-              <th>69</th>
-              <th>其他档案</th>
-              <td><el-input v-model="formData2.otherFile"/></td>
-              <th>70</th>
-              <th>档案形式</th>
-              <td><el-input v-model="formData2.fileForm"/></td>
-              <th>71</th>
-              <th>建档时间（年/月）</th>
-              <td><el-input v-model="formData2.filingDate"/></td>
-            </tr>
+              <tr>
+                <th>60</th>
+                <th>设计图纸</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.designDrawing"
+                  />
+                </td>
+                <th>61</th>
+                <th>设计文件</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.designDocument"
+                  />
+                </td>
+                <th>62</th>
+                <th>竣工图纸</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.completionDrawing"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>63</th>
+                <th>施工文件（含施工缺陷处理）</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.constructionDocument"
+                  />
+                </td>
+                <th>64</th>
+                <th>验收文件</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.acceptanceDocument"
+                  />
+                </td>
+                <th>65</th>
+                <th>行政审批文件</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.administrationApproveFile"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>66</th>
+                <th>定期检查资料</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.periodicCheckData"
+                  />
+                </td>
+                <th>67</th>
+                <th>特殊检查资料</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.specialCheckData"
+                  />
+                </td>
+                <th>68</th>
+                <th>历次维修、加固资料</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.previousMaintenanceInfo"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>69</th>
+                <th>其他档案</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.otherFile"
+                  />
+                </td>
+                <th>70</th>
+                <th>档案形式</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.fileForm"
+                  />
+                </td>
+                <th>71</th>
+                <th>建档时间（年/月）</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.filingDate"
+                  />
+                </td>
+              </tr>
             </tbody>
           </table>
           <table id="tableF">
             <colgroup>
-              <col style="width: 5.5%">
-              <col style="width: 15.5%">
-              <col style="width: 15.5%">
-              <col style="width: 15.5%">
-              <col style="width: 15.5%">
-              <col style="width: 15.5%">
-              <col style="width: 5.5%">
+              <col style="width: 5.5%" />
+              <col style="width: 15.5%" />
+              <col style="width: 15.5%" />
+              <col style="width: 15.5%" />
+              <col style="width: 15.5%" />
+              <col style="width: 15.5%" />
+              <col style="width: 5.5%" />
             </colgroup>
             <thead>
-            <tr>
-              <th colspan="7">F 桥梁检测评定历史</th>
-            </tr>
+              <tr>
+                <th colspan="7">F 桥梁检测评定历史</th>
+              </tr>
             </thead>
             <tbody>
-            <tr>
-              <td>序号</td>
-              <td>72</td>
-              <td>73</td>
-              <td>74</td>
-              <td>75</td>
-              <td>76</td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td>评定时间</td>
-              <td>检测类别</td>
-              <td>桥梁技术状况评定结果/特殊检查结论</td>
-              <td>处治对策</td>
-              <td>下次检验时间</td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
+              <tr>
+                <th>序号</th>
+                <th>72</th>
+                <th>73</th>
+                <th>74</th>
+                <th>75</th>
+                <th>76</th>
+                <td />
+              </tr>
+              <tr>
+                <td />
+                <th>评定时间</th>
+                <th>检测类别</th>
+                <th>桥梁技术状况评定结果/特殊检查结论</th>
+                <th>处治对策</th>
+                <th>下次检验时间</th>
+                <td />
+              </tr>
+              <tr
+                v-for="(history, index) in bridgeInfoVO.bridgeDetectHistoryList"
+                :key="index"
+              >
+                <th>
+                  {{ index + 1 }}
+                </th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="history.evaluateDate"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="history.detectType"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="history.bridgeEvaluateResult"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="history.treatmentStrategy"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="history.nextDetectDate"
+                  />
+                </td>
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-minus"
+                    @click="
+                      bridgeInfoVO.bridgeDetectHistoryList.splice(index, 1)
+                    "
+                  />
+                </th>
+              </tr>
+              <tr>
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-plus"
+                    @click="bridgeInfoVO.bridgeDetectHistoryList.push({})"
+                  />
+                </th>
+              </tr>
             </tbody>
           </table>
           <table id="tableG">
             <colgroup>
-              <col style="width: 5.5%">
-              <col style="width: 7.07%">
-              <col style="width: 7.07%">
-              <col style="width: 7.07%">
-              <col style="width: 7.07%">
-              <col style="width: 7.07%">
-              <col style="width: 7.07%">
-              <col style="width: 7.07%">
-              <col style="width: 7.07%">
-              <col style="width: 7.07%">
-              <col style="width: 7.07%">
-              <col style="width: 7.07%">
-              <col style="width: 5.5%">
+              <col style="width: 5.5%" />
+              <col style="width: 7.07%" />
+              <col style="width: 7.07%" />
+              <col style="width: 7.07%" />
+              <col style="width: 7.07%" />
+              <col style="width: 7.07%" />
+              <col style="width: 7.07%" />
+              <col style="width: 7.07%" />
+              <col style="width: 7.07%" />
+              <col style="width: 7.07%" />
+              <col style="width: 7.07%" />
+              <col style="width: 7.07%" />
+              <col style="width: 5.5%" />
             </colgroup>
             <thead>
-            <tr>
-              <th colspan="13">F 桥梁检测评定历史</th>
-            </tr>
+              <tr>
+                <th colspan="13">G 养护处治记录</th>
+              </tr>
             </thead>
             <tbody>
-            <tr>
-              <td>序号</td>
-              <td>77</td>
-              <td>78</td>
-              <td>79</td>
-              <td>80</td>
-              <td>81</td>
-              <td>82</td>
-              <td>83</td>
-              <td>84</td>
-              <td>85</td>
-              <td>86</td>
-              <td>87</td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td>时间（段）</td>
-              <td>处治类别（维修、加固、改造）</td>
-              <td>处治原因</td>
-              <td>处治范围</td>
-              <td>工程费用（万元）</td>
-              <td>经费来源</td>
-              <td>处治质量评定</td>
-              <td>建设单位</td>
-              <td>设计单位</td>
-              <td>施工单位</td>
-              <td>监理单位</td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
-            <tr>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-              <td><el-input v-model="formData2.designLoad"/></td>
-            </tr>
+              <tr>
+                <th>序号</th>
+                <th>77</th>
+                <th>78</th>
+                <th>79</th>
+                <th>80</th>
+                <th>81</th>
+                <th>82</th>
+                <th>83</th>
+                <th>84</th>
+                <th>85</th>
+                <th>86</th>
+                <th>87</th>
+                <td />
+              </tr>
+              <tr>
+                <td />
+                <th>时间（段）</th>
+                <th>处治类别（维修、加固、改造）</th>
+                <th>处治原因</th>
+                <th>处治范围</th>
+                <th>工程费用（万元）</th>
+                <th>经费来源</th>
+                <th>处治质量评定</th>
+                <th>建设单位</th>
+                <th>设计单位</th>
+                <th>施工单位</th>
+                <th>监理单位</th>
+                <td />
+              </tr>
+              <tr
+                v-for="(
+                  maintenanceRecord, index
+                ) in bridgeInfoVO.bridgeMaintenanceRecordList"
+                :key="index"
+              >
+                <th>
+                  {{ index + 1 }}
+                </th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="maintenanceRecord.evaluateDate"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="maintenanceRecord.treatmentType"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="maintenanceRecord.treatmentReason"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="maintenanceRecord.treatmentScope"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="maintenanceRecord.projectCost"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="maintenanceRecord.fundSource"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="maintenanceRecord.treatmentQualityEvaluation"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="maintenanceRecord.buildUnit"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="maintenanceRecord.designUnit"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="maintenanceRecord.constructionUnit"
+                  />
+                </td>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="maintenanceRecord.supervisionUnit"
+                  />
+                </td>
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-minus"
+                    @click="
+                      bridgeInfoVO.bridgeMaintenanceRecordList.splice(index, 1)
+                    "
+                  />
+                </th>
+              </tr>
+              <tr>
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <td />
+                <th>
+                  <el-button
+                    circle
+                    :disabled="disabled"
+                    icon="el-icon-plus"
+                    @click="bridgeInfoVO.bridgeMaintenanceRecordList.push({})"
+                  />
+                </th>
+              </tr>
             </tbody>
           </table>
           <table id="tableH">
@@ -756,35 +1890,72 @@
               <col style="width: 16.6%" />
             </colgroup>
             <thead>
-            <tr>
-              <th colspan="10">H 需要说明的事项（含桥梁管养单位的变更情况）</th>
-            </tr>
+              <tr>
+                <th colspan="10">
+                  H 需要说明的事项（含桥梁管养单位的变更情况）
+                </th>
+              </tr>
             </thead>
             <tbody>
-            <tr>
-              <td>89</td>
-              <td>桥梁总体照片</td>
-              <td colspan="3"><el-input v-model="formData2.bridgeOverallSessionId"/></td>
-              <td>90</td>
-              <td>桥梁正面照片</td>
-              <td colspan="3"><el-input v-model="formData2.bridgeFrontSessionId"/></td>
-            </tr>
-            <tr>
-              <td>91</td>
-              <td>桥梁工程师</td>
-              <td><el-input v-model="formData2.bridgeEngineerUserId"/></td>
-              <td>92</td>
-              <td>填卡人</td>
-              <td colspan="2"><el-input v-model="formData2.cardFillerUserId"/></td>
-              <td>93</td>
-              <td>填卡日期</td>
-              <td><el-input v-model="formData2.cardFillingDate"/></td>
-            </tr>
+              <tr>
+                <th>89</th>
+                <th>桥梁总体照片</th>
+                <td colspan="3">
+                  <ct-uploader
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeOverallSessionId"
+                    :disabled="disabled"
+                    :multiple="false"
+                    :numberLimit="1"
+                    accept=".png,.jpg,.jpeg,.gif,.bmp"
+                    bucket="detectpublic"
+                  />
+                </td>
+                <th>90</th>
+                <th>桥梁正面照片</th>
+                <td colspan="3">
+                  <ct-uploader
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeFrontSessionId"
+                    :disabled="disabled"
+                    :multiple="false"
+                    :numberLimit="1"
+                    accept=".png,.jpg,.jpeg,.gif,.bmp"
+                    bucket="detectpublic"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>91</th>
+                <th>桥梁工程师</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeEngineerUserId"
+                  />
+                </td>
+                <th>92</th>
+                <th>填卡人</th>
+                <td colspan="2">
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.cardFillerUserId"
+                  />
+                </td>
+                <th>93</th>
+                <th>填卡日期</th>
+                <td>
+                  <el-input
+                    maxlength="50"
+                    :disabled="disabled"
+                    v-model="bridgeInfoVO.bridgeInfo.cardFillingDate"
+                  />
+                </td>
+              </tr>
             </tbody>
           </table>
         </el-form>
       </template>
-
     </div>
     <div class="t-layout--basis t-dialog-footer" v-if="!disabled">
       <ProxyButton
@@ -813,7 +1984,20 @@ export default {
     return {
       disabled: false,
       formData: {},
-      formData2: {},
+      bridgeInfoVO: {
+        bridgeDetectHistoryList: [],
+        bridgeInfo: {},
+        bridgeMaintenanceRecordList: [],
+        bridgeStructureAbutmentList: [],
+        bridgeStructureAnchorageList: [],
+        bridgeStructureBasicsList: [],
+        bridgeStructureCollisionFacilityList: [],
+        bridgeStructureDeckPavingList: [],
+        bridgeStructureExpansionJointList: [],
+        bridgeStructureKingpostList: [],
+        bridgeStructurePierList: [],
+        bridgeStructureSupportList: []
+      },
       isBridgeDetectList: [],
       projectRegisterList: [],
       statusList: [],
@@ -837,7 +2021,9 @@ export default {
         status: [validateRequired()]
       };
     },
-    rules2 () { return { a: 'f' }; },
+    rules2 () {
+      return { a: 'f' };
+    },
     isBridgeDetect () {
       return this.formData?.isBridgeDetect === '1';
     }
@@ -876,12 +2062,14 @@ export default {
       if (!add) {
         this.$set(this.formData, 'userIds', entity.userIds.split(','));
         this.handleUserIdsChange(this.formData.userIds);
-        this.$set(this.formData, 'taskDate', [entity.taskDateStart, entity.taskDateEnd]);
+        this.$set(this.formData, 'taskDate', [
+          entity.taskDateStart,
+          entity.taskDateEnd
+        ]);
       }
     },
-    fmtRequest (formData, formData2) {
+    fmtRequest (formData, bridgeInfoVO) {
       const { taskDate, userIds, ...others } = formData;
-      const bridgeInfoVO = { bridgeInfo: formData2 };
       return {
         bridgeInfoVO,
         taskRegister: {
@@ -925,7 +2113,9 @@ export default {
     doSave () {
       this.$refs.elForm.validate(async (valid) => {
         if (valid) {
-          const { data } = await api.save(this.fmtRequest(this.formData, this.formData2));
+          const { data } = await api.save(
+            this.fmtRequest(this.formData, this.bridgeInfoVO)
+          );
 
           if (data.code === 200) {
             this.$message.success('保存成功!');
@@ -941,7 +2131,11 @@ export default {
       this.recordAndReviewUserList = userIds.map((id) => {
         return this.userList.find((user) => user.id === id) || {};
       });
-      this.$set(this.formData, 'userNames', this.recordAndReviewUserList.map((user) => user.username).join(','));
+      this.$set(
+        this.formData,
+        'userNames',
+        this.recordAndReviewUserList.map((user) => user.username).join(',')
+      );
 
       ['recordUserId', 'reviewUserId'].forEach((userType) => {
         if (
@@ -956,15 +2150,30 @@ export default {
     },
 
     handleRecordUserChange (recordUserId) {
-      this.$set(this.formData, 'recordUserName', this.recordAndReviewUserList.find((user) => user.id === recordUserId).username);
+      this.$set(
+        this.formData,
+        'recordUserName',
+        this.recordAndReviewUserList.find((user) => user.id === recordUserId)
+          .username
+      );
     },
 
     handleReviewUserChange (reviewUserId) {
-      this.$set(this.formData, 'reviewUserName', this.recordAndReviewUserList.find((user) => user.id === reviewUserId).username);
+      this.$set(
+        this.formData,
+        'reviewUserName',
+        this.recordAndReviewUserList.find((user) => user.id === reviewUserId)
+          .username
+      );
     },
 
     handleProjectChange (projectId) {
-      this.$set(this.formData, 'projectName', this.projectRegisterList.find((project) => project.id === projectId).projectName);
+      this.$set(
+        this.formData,
+        'projectName',
+        this.projectRegisterList.find((project) => project.id === projectId)
+          .projectName
+      );
     }
   }
 };
@@ -1002,7 +2211,9 @@ table {
     width: 30%;
   }
 }
-#tableB,#tableE,#tableC {
+#tableB,
+#tableE,
+#tableC {
   tbody {
     tr {
       // 序号列
