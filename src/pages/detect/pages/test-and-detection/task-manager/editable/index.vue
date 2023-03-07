@@ -620,7 +620,7 @@
                 v-for="(
                   kingpost, index
                 ) in bridgeInfoVO.bridgeStructureKingpostList"
-                :key="index"
+                :key="kingpost.id"
               >
                 <th>
                   {{ index + 1 }}
@@ -667,7 +667,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureKingpostList.push({})"
+                    @click="bridgeInfoVO.bridgeStructureKingpostList.push({id: gengerateId()})"
                   />
                 </th>
               </tr>
@@ -705,7 +705,7 @@
                 v-for="(
                   deckPaving, index
                 ) in bridgeInfoVO.bridgeStructureDeckPavingList"
-                :key="index"
+                :key="deckPaving.id"
               >
                 <th>
                   {{ index + 1 }}
@@ -747,7 +747,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureDeckPavingList.push({})"
+                    @click="bridgeInfoVO.bridgeStructureDeckPavingList.push({id: gengerateId()})"
                   />
                 </th>
               </tr>
@@ -775,7 +775,7 @@
                 v-for="(
                   expansionJoint, index
                 ) in bridgeInfoVO.bridgeStructureExpansionJointList"
-                :key="index"
+                :key="expansionJoint.id"
               >
                 <th>
                   {{ index + 1 }}
@@ -909,7 +909,7 @@
                 v-for="(
                   abutment, index
                 ) in bridgeInfoVO.bridgeStructureAbutmentList"
-                :key="index"
+                :key="abutment.id"
               >
                 <th>
                   {{ index + 1 }}
@@ -956,7 +956,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureAbutmentList.push({})"
+                    @click="bridgeInfoVO.bridgeStructureAbutmentList.push({id: gengerateId()})"
                   />
                 </th>
               </tr>
@@ -975,7 +975,7 @@
               </tr>
               <tr
                 v-for="(pier, index) in bridgeInfoVO.bridgeStructurePierList"
-                :key="index"
+                :key="pier.id"
               >
                 <th>
                   {{ index + 1 }}
@@ -1022,7 +1022,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructurePierList.push({})"
+                    @click="bridgeInfoVO.bridgeStructurePierList.push({id: gengerateId()})"
                   />
                 </th>
               </tr>
@@ -1139,7 +1139,7 @@
               </tr>
               <tr
                 v-for="(basic, index) in bridgeInfoVO.bridgeStructureBasicsList"
-                :key="index"
+                :key="basic.id"
               >
                 <th>
                   {{ index + 1 }}
@@ -1186,7 +1186,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureBasicsList.push({})"
+                    @click="bridgeInfoVO.bridgeStructureBasicsList.push({id: gengerateId()})"
                   />
                 </th>
               </tr>
@@ -1215,7 +1215,7 @@
                 v-for="(
                   anchorage, index
                 ) in bridgeInfoVO.bridgeStructureAnchorageList"
-                :key="index"
+                :key="anchorage.id"
               >
                 <th>
                   {{ index + 1 }}
@@ -1262,7 +1262,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureAnchorageList.push({})"
+                    @click="bridgeInfoVO.bridgeStructureAnchorageList.push({id: gengerateId()})"
                   />
                 </th>
               </tr>
@@ -1297,7 +1297,7 @@
                 v-for="(
                   support, index
                 ) in bridgeInfoVO.bridgeStructureSupportList"
-                :key="index"
+                :key="support.id"
               >
                 <th>
                   {{ index + 1 }}
@@ -1344,7 +1344,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureSupportList.push({})"
+                    @click="bridgeInfoVO.bridgeStructureSupportList.push({id: gengerateId()})"
                   />
                 </th>
               </tr>
@@ -1373,7 +1373,7 @@
                 v-for="(
                   collisionFacility, index
                 ) in bridgeInfoVO.bridgeStructureCollisionFacilityList"
-                :key="index"
+                :key="collisionFacility.id"
               >
                 <th>
                   {{ index + 1 }}
@@ -1647,7 +1647,7 @@
               </tr>
               <tr
                 v-for="(history, index) in bridgeInfoVO.bridgeDetectHistoryList"
-                :key="index"
+                :key="history.id"
               >
                 <th>
                   {{ index + 1 }}
@@ -1710,7 +1710,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeDetectHistoryList.push({})"
+                    @click="bridgeInfoVO.bridgeDetectHistoryList.push({id: gengerateRandom()})"
                   />
                 </th>
               </tr>
@@ -1772,7 +1772,7 @@
                 v-for="(
                   maintenanceRecord, index
                 ) in bridgeInfoVO.bridgeMaintenanceRecordList"
-                :key="index"
+                :key="maintenanceRecord.id"
               >
                 <th>
                   {{ index + 1 }}
@@ -1883,7 +1883,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeMaintenanceRecordList.push({})"
+                    @click="bridgeInfoVO.bridgeMaintenanceRecordList.push({id: gengerateId()})"
                   />
                 </th>
               </tr>
@@ -1983,6 +1983,7 @@
 
 <script>
 import { validateRequired } from '@/common/js/shared';
+import { gengerateRandom } from '@/common/js/utils';
 import api from '@/api/test-and-detection/task-manager';
 
 export default {
@@ -2064,13 +2065,14 @@ export default {
     },
     fmtResult (result, add = false) {
       const {
+        bridgeInfoVO,
         entity,
         isBridgeDetectList,
         projectRegisterList,
         statusList,
         userList
       } = result;
-
+      Object.assign(this.bridgeInfoVO, bridgeInfoVO);
       this.formData = entity;
       this.isBridgeDetectList = isBridgeDetectList;
       this.projectRegisterList = projectRegisterList;
@@ -2088,7 +2090,7 @@ export default {
     fmtRequest (formData, bridgeInfoVO) {
       const { taskDate, userIds, ...others } = formData;
       return {
-        bridgeInfoVO,
+        bridgeInfoVO: this.isBridgeDetect ? bridgeInfoVO : {},
         taskRegister: {
           taskDateStart: taskDate?.[0] || '',
           taskDateEnd: taskDate?.[1] || '',
@@ -2221,6 +2223,9 @@ export default {
     onFileDelete () {
       this.file = null;
       this.fileValue = '';
+    },
+    gengerateId () {
+      return gengerateRandom();
     }
   }
 };
