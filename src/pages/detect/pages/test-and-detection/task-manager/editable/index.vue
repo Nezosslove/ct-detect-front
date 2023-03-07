@@ -1,7 +1,7 @@
 <template>
   <div class="t-layout">
     <div class="t-layout--auto">
-      <h3>任务信息</h3>
+      <div class="form-header"><h3>任务信息</h3></div>
       <el-form
         ref="elForm"
         class="t-form-editable"
@@ -143,7 +143,20 @@
         </el-row>
       </el-form>
       <template v-if="isBridgeDetect">
-        <h3>桥梁基本状况</h3>
+        <div class="form-header">
+          <h3>桥梁基本状况</h3>
+          <label style="color: #122a88; cursor: pointer">
+            导入
+            <input
+              :value="fileValue"
+              ref="file"
+              type="file"
+              hidden
+              @change="(val) => handleFileChange(val)"
+              accept=".xls,.xlsx"
+            />
+          </label>
+        </div>
         <el-form
           ref="elForm2"
           class="t-form-editable"
@@ -228,7 +241,7 @@
                   <el-input
                     maxlength="50"
                     :disabled="disabled"
-                    v-model="bridgeInfoVO.bridgeInfo.bridgePositionName"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgePositionNum"
                   />
                 </td>
               </tr>
@@ -623,7 +636,7 @@
                   <el-input
                     maxlength="50"
                     :disabled="disabled"
-                    v-model="kingpost.structualForm"
+                    v-model="kingpost.structuralForm"
                   />
                 </td>
                 <td>
@@ -971,7 +984,7 @@
                   <el-input
                     maxlength="50"
                     :disabled="disabled"
-                    v-model="pier.piertNum"
+                    v-model="pier.pierNum"
                   />
                 </td>
                 <td colspan="3">
@@ -2004,7 +2017,11 @@ export default {
       userList: [],
 
       recordAndReviewUserList: [],
-      type: ''
+      type: '',
+
+      file: null,
+      fileValue: '',
+      importResult: null
     };
   },
   computed: {
@@ -2174,6 +2191,36 @@ export default {
         this.projectRegisterList.find((project) => project.id === projectId)
           .projectName
       );
+    },
+
+    async handleFileChange (e) {
+      const file = e.target.files[0];
+
+      if (!/.(xls|xlsx)$/.test(file.name)) {
+        return this.$message.warning('请上传.xls或.xlsx格式文件！');
+      }
+      this.file = e.target.files[0];
+
+      if (!this.file) {
+        return this.$message.warning('请上传文件！');
+      }
+
+      const formData = new FormData();
+      formData.append('multipartFile', this.file);
+
+      const { data } = await api.importBridge(formData);
+      if (data.code === 200) {
+        this.onFileDelete();
+        this.importResult = Object.freeze(data.data.bridgeInfoVO);
+        this.$message.success('导入成功！');
+        this.bridgeInfoVO = this.importResult;
+      } else {
+        this.$message.error(data.msg);
+      }
+    },
+    onFileDelete () {
+      this.file = null;
+      this.fileValue = '';
     }
   }
 };
@@ -2230,5 +2277,11 @@ table {
       }
     }
   }
+}
+
+.form-header {
+  padding: 24px 16px;
+  display: flex;
+  justify-content: space-between;
 }
 </style>
