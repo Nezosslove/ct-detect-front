@@ -145,7 +145,7 @@
       <template v-if="isBridgeDetect">
         <div class="form-header">
           <h3>桥梁基本状况</h3>
-          <label style="color: #122a88; cursor: pointer">
+          <label v-if="!disabled" style="color: #122a88; cursor: pointer">
             导入
             <input
               :value="fileValue"
@@ -1943,7 +1943,7 @@
                   <el-input
                     maxlength="50"
                     :disabled="disabled"
-                    v-model="bridgeInfoVO.bridgeInfo.bridgeEngineerUserId"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeEngineerUserName"
                   />
                 </td>
                 <th>92</th>
@@ -1952,7 +1952,7 @@
                   <el-input
                     maxlength="50"
                     :disabled="disabled"
-                    v-model="bridgeInfoVO.bridgeInfo.cardFillerUserId"
+                    v-model="bridgeInfoVO.bridgeInfo.cardFillerUserName"
                   />
                 </td>
                 <th>93</th>
@@ -2213,7 +2213,7 @@ export default {
         this.onFileDelete();
         this.importResult = Object.freeze(data.data.bridgeInfoVO);
         this.$message.success('导入成功！');
-        this.bridgeInfoVO = this.importResult;
+        Object.assign(this.bridgeInfoVO, data.data.bridgeInfoVO);
       } else {
         this.$message.error(data.msg);
       }
@@ -2280,8 +2280,10 @@ table {
 }
 
 .form-header {
-  padding: 24px 16px;
+  padding: 0 16px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  background-color: mix(#122a88, #fff, 15%);;
 }
 </style>
