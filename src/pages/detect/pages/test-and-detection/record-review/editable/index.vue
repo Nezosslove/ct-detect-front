@@ -192,8 +192,11 @@ export default {
       }
 
       this.$nextTick(() => {
-        this.recordCodeList = this.recordChartConfigList.find(record => record.id === val)?.tableCodeList || [];
-        this.formData.tableName = this.recordChartConfigList.find(record => record.id === val)?.tableName || '';
+        const record = this.recordChartConfigList.find(item => item.id === val);
+        this.recordCodeList = record?.tableCodeList || [];
+        this.formData.tableName = record?.tableName || '';
+        this.formData.template = record?.template || '';
+        this.formData.fullTableName = this.fullTableName(record) || '';
       });
     },
     fullTableName (record) {
