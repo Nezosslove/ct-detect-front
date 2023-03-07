@@ -1943,7 +1943,7 @@
                   <el-input
                     maxlength="50"
                     :disabled="disabled"
-                    v-model="bridgeInfoVO.bridgeInfo.bridgeEngineerUserId"
+                    v-model="bridgeInfoVO.bridgeInfo.bridgeEngineerUserName"
                   />
                 </td>
                 <th>92</th>
@@ -1952,7 +1952,7 @@
                   <el-input
                     maxlength="50"
                     :disabled="disabled"
-                    v-model="bridgeInfoVO.bridgeInfo.cardFillerUserId"
+                    v-model="bridgeInfoVO.bridgeInfo.cardFillerUserName"
                   />
                 </td>
                 <th>93</th>
