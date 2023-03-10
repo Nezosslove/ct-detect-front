@@ -108,7 +108,7 @@ export default {
           type: 'index'
         },
         {
-          prop: 'projectName',
+          prop: 'taskRegisterName',
           label: '名称',
           minWidth: 160
         },

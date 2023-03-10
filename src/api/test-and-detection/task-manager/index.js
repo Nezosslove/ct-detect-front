@@ -4,8 +4,11 @@ import constant from '@/common/js/constant';
 const prefix = `${constant.systemCode.back}/taskregister`;
 
 export default {
-  /** 获取树 */
+  /** 导入任务 */
   importTask: obj => postAsRequestBody(`${prefix}/importTask`, obj, true),
+
+  /** 导入桥梁基本信息 */
+  importBridge: obj => postAsRequestBody(`${prefix}/importBridge`, obj, true),
 
   /** 获取任务信息列表 */
   listJson: obj => get(`${prefix}/listJson`, obj, true),
@@ -23,5 +26,5 @@ export default {
   remove: obj => postAsRequestBody(`${prefix}/remove`, obj, true),
 
   /** 保存任务信息 */
-  save: obj => postAsRequestBody(`${prefix}/save`, obj, true)
+  save: obj => postAsRequestBody(`${prefix}/web/save`, obj, true)
 };
