@@ -156,6 +156,9 @@
               accept=".xls,.xlsx"
             />
           </label>
+          <label v-else style="color: #122a88; cursor: pointer" @click="doExport">
+            导出
+          </label>
         </div>
         <el-form
           ref="elForm2"
@@ -1983,7 +1986,7 @@
 
 <script>
 import { validateRequired } from '@/common/js/shared';
-import { gengerateRandom } from '@/common/js/utils';
+import { downloadBlob, gengerateRandom } from '@/common/js/utils';
 import api from '@/api/test-and-detection/task-manager';
 
 export default {
@@ -2144,6 +2147,17 @@ export default {
           }
         }
       });
+    },
+
+    // 导出桥梁基本信息表
+    async doExport () {
+      try {
+        const { headers, data } = await api.exportBridge({
+          bridgeInfoId: this.formData.id
+        });
+
+        downloadBlob(headers.filename, data);
+      } catch (e) {}
     },
     // 选择检测人后更新记录人与复核人列表
     handleUserIdsChange (userIds) {

@@ -85,6 +85,18 @@
             type="text"
             @click="(action) => handleActions(action, row)"
           />
+          <ProxyButton
+            :code="$ActionTypes.EDIT"
+            type="text"
+            text="设置封面"
+            @click="(action) => handleActions(action, row)"
+          />
+          <ProxyButton
+            :code="$ActionTypes.EXPORT"
+            type="text"
+            text="导出记录表"
+            @click="(action) => handleActions(action, row)"
+          />
         </template>
       </ProxyTable>
     </div>
