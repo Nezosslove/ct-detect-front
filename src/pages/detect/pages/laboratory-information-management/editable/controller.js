@@ -29,12 +29,15 @@ export default {
           validateRequired()
         ],
         certifiedPersonNum: [
+          validateRequired(),
           validateNumeric()
         ],
         areaCovered: [
-          validateNumeric({ allowDot: true })
+          validateRequired(),
+          validateNumeric({ allowDot: true, message: '请输入0或正数，保留两位小数' })
         ],
         authorizationNum: [
+          validateRequired(),
           validateNumeric()
         ]
       };
