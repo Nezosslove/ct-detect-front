@@ -56,13 +56,12 @@
         <div class="app-code-picture">
           <img :src="codeURL" draggable="false">
         </div>
-        <div class="app-code-title">下载APP</div>
+        <div class="app-code-title">下载试验检测app</div>
       </div>
     </div>
     <div class="copyright">
-      <p>注：推荐使用 谷歌(Chrome)浏览器</p>
-      <p>版权所有: 广州诚安路桥检测有限公司</p>
-      <p>技术支持: 广东诚泰交通科技发展有限公司</p>
+      <p style="margin-bottom: 16px;">注：推荐使用 <span style="border-bottom: 2px solid #fff;">谷歌(Chrome)浏览器</span></p>
+      <p>版权所有: 广州诚安路桥检测有限公司 &nbsp;&nbsp;&nbsp;&nbsp;技术支持: 广东诚泰交通科技发展有限公司</p>
     </div>
   </div>
 </template>
@@ -324,7 +323,7 @@ export default {
       width: 100%;
       height: 50px;
       line-height: 50px;
-      background-color: #122a88;
+      background-color: #2849BB;
       border: 0;
       padding: 0;
       border-radius: 30px;
@@ -385,8 +384,8 @@ export default {
     h2 {
       line-height: 60px;
       font-size: 42px;
-      color: #122a88;
-      font-weight: normal;
+      font-weight: 700;
+      color: #2849BB;
       margin-top: 0;
       margin-bottom: 8px;
     }
@@ -420,7 +419,7 @@ export default {
     flex-direction: column;
     padding: 16px;
     background-color: #fff;
-    border-radius: 4px;
+    border-radius: 8px;
 
     .app-code-title {
       flex-grow: 0;
@@ -460,6 +459,7 @@ export default {
 
     p {
       margin: 8px 0;
+      white-space: nowrap;
     }
   }
 </style>
