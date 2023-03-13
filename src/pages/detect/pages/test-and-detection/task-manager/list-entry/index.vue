@@ -85,14 +85,61 @@
             type="text"
             @click="(action) => handleActions(action, row)"
           />
+          <div style="color: #122a88; cursor: pointer" @click="handleActions('设置封面', row)">
+            设置封面
+          </div>
+          <ProxyButton
+            :code="$ActionTypes.EXPORT"
+            type="text"
+            text="导出记录表"
+            @click="(action) => handleActions(action, row)"
+          />
         </template>
       </ProxyTable>
+      <ct-dialog
+        :title="dialogTitle"
+        :visible.sync="showDialog"
+        :close-on-click-modal="false"
+        width="70%"
+        height="70%"
+      >
+        <div class="t-layout-inline t-h-100">
+          <div class="t-layout--basis t-w-25">
+            <ul class="t-list">
+              <li
+                v-for="(item, index) of docList"
+                :key="item.id"
+                :class="{ 'is-active': index === activeIndex }"
+                @click="onViewDoc(item, index)"
+              >{{ item.description }}</li>
+            </ul>
+          </div>
+          <div class="t-layout--auto" v-loading="reportLoading">
+            <div class="t-layout">
+              <div class="t-layout--auto">
+                <iframe
+                  id="iframe"
+                  style="width: 100%; height: 99%; border: 0;"
+                  :src="previewURL"
+                ></iframe>
+              </div>
+              <div v-if="previewURL" class="t-layout--basis">
+                <div style="display: flex; justify-content: center; align-items: center; padding: 16px;">
+                  <ProxyButton :show-icon="false" type="primary" @click="doDownload">下 载</ProxyButton>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ct-dialog>
     </div>
   </div>
 </template>
 
 <script>
 import api from '@/api/test-and-detection/task-manager';
+import OREApi from '@/api/test-and-detection/origin-record-export';
+import { baseURL } from '@/common/js/ip';
 
 export default {
   name: 'index',
@@ -154,7 +201,14 @@ export default {
         search: ''
       },
       selection: [],
-      statusList: []
+      statusList: [],
+
+      reportLoading: true,
+      showDialog: false,
+      previewURL: '',
+      docList: [],
+      activeIndex: null,
+      dialogTitle: ''
     };
   },
   computed: {
@@ -184,6 +238,12 @@ export default {
           break;
         case $ActionTypes.SEARCH:
           this.doSearch();
+          break;
+        case $ActionTypes.EXPORT:
+          this.doExport(record);
+          break;
+        case '设置封面':
+          this.$emit('dispatch', { action, record });
           break;
       }
     },
@@ -266,6 +326,39 @@ export default {
           }
         })
         .catch((e) => {});
+    },
+    async doExport ({ id, taskRegisterName }) {
+      this.dialogTitle = taskRegisterName;
+      this.showDialog = true;
+      this.exportID = id;
+      this.activeIndex = null;
+      this.docList = [];
+
+      try {
+        const { data } = await OREApi.export({ taskRegisterId: id });
+
+        if (data.code === 200) {
+          this.docList = Object.freeze(data.data);
+
+          if (this.docList[0]) {
+            this.onViewDoc(this.docList[0], 0);
+          }
+        }
+      } catch (e) {}
+    },
+    onViewDoc (item, index) {
+      if (this.activeIndex === index) {
+        return;
+      }
+      this.activeIndex = index;
+      this.previewURL = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${item.description}.rpx&id=${item.object.id}`;
+      this.reportLoading = true;
+      document.querySelector('#iframe').onload = () => {
+        this.reportLoading = false;
+      };
+    },
+    doDownload () {
+      window.open(`${baseURL}/report/report/generalPdfFile?id=${this.exportID}`);
     }
   }
 };

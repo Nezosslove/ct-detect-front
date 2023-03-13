@@ -1,4 +1,4 @@
-import { get, postAsRequestBody } from '@/common/js/httpMethods';
+import { fetchBlob, get, postAsRequestBody } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 
 const prefix = `${constant.systemCode.back}/taskregister`;
@@ -9,6 +9,9 @@ export default {
 
   /** 导入桥梁基本信息 */
   importBridge: obj => postAsRequestBody(`${prefix}/importBridge`, obj, true),
+
+  /** 导出桥梁基本信息 */
+  exportBridge: obj => fetchBlob(`${prefix}/exportBridge`, obj, true),
 
   /** 获取任务信息列表 */
   listJson: obj => get(`${prefix}/listJson`, obj, true),
