@@ -52,11 +52,18 @@
                   />
                 </el-form-item>
                 <el-form-item label="" prop="status">
-                  <el-input
+                  <el-select
                     v-model="searchForm.status"
                     placeholder="任务完成状态"
                     clearable
-                  />
+                  >
+                    <el-option
+                      v-for="status in statusList"
+                      :key="status.id"
+                      :label="status.displayName"
+                      :value="status.displayValue"
+                    />
+                  </el-select>
                 </el-form-item>
                 <el-form-item label="">
                   <div class="t-flex-end">
@@ -121,7 +128,7 @@
                   id="iframe"
                   style="width: 100%; height: 99%; border: 0;"
                   :src="previewURL"
-                ></iframe>
+                />
               </div>
               <div v-if="previewURL" class="t-layout--basis">
                 <div style="display: flex; justify-content: center; align-items: center; padding: 16px;">
