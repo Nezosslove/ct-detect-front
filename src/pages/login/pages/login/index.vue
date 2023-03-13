@@ -56,7 +56,7 @@
         <div class="app-code-picture">
           <img :src="codeURL" draggable="false">
         </div>
-        <div class="app-code-title">下载APP</div>
+        <div class="app-code-title">下载试验检测app</div>
       </div>
     </div>
     <div class="copyright">
