@@ -116,6 +116,8 @@ export default {
     },
     afterSave () {
       this.showEditableDialog = false;
+      this.showImportDialog = false;
+      this.showCoverDialog = false;
       this.$refs.listEntry.init();
     },
     onRowClick (row) {
