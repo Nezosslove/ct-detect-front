@@ -81,6 +81,9 @@
             </div>
           </div>
         </template>
+        <template v-slot:status="{ row }">
+          {{statusList.find(status => status.displayValue === row.status).displayName || ''}}
+        </template>
         <template v-slot:actions="{ row }">
           <ProxyButton
             :code="$ActionTypes.SHOW"
@@ -162,9 +165,46 @@ export default {
           type: 'index'
         },
         {
-          prop: 'taskRegisterName',
-          label: '名称',
+          prop: 'projectName',
+          label: '项目名称',
           minWidth: 160
+        },
+        {
+          prop: 'taskRegisterName',
+          label: '任务名称',
+          minWidth: 160
+        },
+        {
+          prop: 'taskDate',
+          label: '任务日期',
+          minWidth: 240,
+          render (h, { row }) {
+            const taskDate = `${row.taskDateStart} 至 ${row.taskDateEnd}`;
+            return h('span', {
+              class: ''
+            }, taskDate);
+          }
+        },
+        {
+          prop: 'userNames',
+          label: '指派的检测人',
+          minWidth: 160
+        },
+        {
+          prop: 'recordUserName',
+          label: '指派的记录人',
+          minWidth: 160
+        },
+        {
+          prop: 'reviewUserName',
+          label: '指派的复核人',
+          minWidth: 160
+        },
+        {
+          prop: 'status',
+          label: '任务完成状态',
+          minWidth: 160,
+          useSlot: true
         },
         {
           prop: 'createBy',
