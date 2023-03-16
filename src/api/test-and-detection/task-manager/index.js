@@ -1,4 +1,4 @@
-import { fetchBlob, get, postAsRequestBody } from '@/common/js/httpMethods';
+import { fetchBlob, get, postAsFormData, postAsRequestBody } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 
 const prefix = `${constant.systemCode.back}/taskregister`;
@@ -26,7 +26,7 @@ export default {
   add: obj => get(`${prefix}/add`, obj, true),
 
   /** 删除任务信息 */
-  remove: obj => postAsRequestBody(`${prefix}/remove`, obj, true),
+  remove: obj => postAsFormData(`${prefix}/remove`, obj, true),
 
   /** 保存任务信息 */
   save: obj => postAsRequestBody(`${prefix}/web/save`, obj, true)

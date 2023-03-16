@@ -362,7 +362,7 @@ export default {
         type: 'warning'
       })
         .then(async () => {
-          const { data } = await api.remove(selection);
+          const { data } = await api.remove({ ids: selection.join(',') });
 
           if (data.code === 200) {
             this.$message.success('删除成功!');
