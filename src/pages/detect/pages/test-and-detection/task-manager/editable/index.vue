@@ -1713,7 +1713,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeDetectHistoryList.push({id: gengerateRandom()})"
+                    @click="bridgeInfoVO.bridgeDetectHistoryList.push({id: gengerateId()})"
                   />
                 </th>
               </tr>
