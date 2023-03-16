@@ -670,7 +670,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureKingpostList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructureKingpostList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -750,7 +750,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureDeckPavingList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructureDeckPavingList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -959,7 +959,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureAbutmentList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructureAbutmentList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -1025,7 +1025,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructurePierList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructurePierList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -1189,7 +1189,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureBasicsList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructureBasicsList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -1265,7 +1265,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureAnchorageList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructureAnchorageList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -1347,7 +1347,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureSupportList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructureSupportList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -1713,7 +1713,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeDetectHistoryList.push({id: gengerateRandom()})"
+                    @click="bridgeInfoVO.bridgeDetectHistoryList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -1886,7 +1886,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeMaintenanceRecordList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeMaintenanceRecordList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -2238,7 +2238,7 @@ export default {
       this.file = null;
       this.fileValue = '';
     },
-    gengerateId () {
+    generateId () {
       return gengerateRandom();
     }
   }
