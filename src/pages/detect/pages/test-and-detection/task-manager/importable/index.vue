@@ -2,19 +2,22 @@
   <div class="t-layout">
     <div class="t-layout--auto" v-if="importResult" style="font-size: 14px;">
       <div style="margin: 16px 0;">新增：{{ importResult.addNum }}条, 更新：{{ importResult.updateNum }}条, 失败：{{ importResult.failNum }}条</div>
-      <div style="line-height: 2;">导入失败的数据：</div>
-      <table>
-        <tr>
-          <td>序号</td>
-          <td>行</td>
-          <td>错误信息说明</td>
-        </tr>
-        <tr v-for="(item, index) of importResult.importResultList" :key="index">
-          <td>{{ index + 1 }}</td>
-          <td>{{ item.lineNo }}</td>
-          <td>{{ item.failReason }}</td>
-        </tr>
-      </table>
+      <div v-if="importResult.importResultList && importResult.importResultList.length > 0">
+        <div style="line-height: 2;">导入失败的数据：</div>
+        <table>
+          <tr>
+            <td>序号</td>
+            <td>行</td>
+            <td>错误信息说明</td>
+          </tr>
+          <tr v-for="(item, index) of importResult.importResultList" :key="index">
+            <td>{{ index + 1 }}</td>
+            <td>{{ item.lineNo }}</td>
+            <td>{{ item.failReason }}</td>
+          </tr>
+        </table>
+      </div>
+
     </div>
     <template v-else>
       <div class="t-layout--auto">
@@ -145,19 +148,20 @@ export default {
           formData.append('projectName', projectName);
 
           const { data } = await api.importTask(formData);
-          if (data.code === 200) {
-            this.onFileDelete();
-            // this.dialogTitle = '导入结果';
-            const result = data.data.entity;
-            if (result.failMsg) {
-              return this.$message.error(result.failMsg);
-            }
-            this.importResult = Object.freeze(result);
-            this.$message.success('保存成功！');
-            // this.init();
+          this.onFileDelete();
+          // this.dialogTitle = '导入结果';
+          const result = data.data.entity || data.data;
+          if (result.failMsg) {
+            this.$message.error(result.failMsg);
           } else {
-            this.$message.error(data.msg);
+            if (data.msg === 'OK') {
+              this.$message.success('导入成功');
+            } else {
+              this.$message.error(data.msg);
+            }
           }
+          this.importResult = Object.freeze(result);
+          // this.init();
         }
       });
     },
