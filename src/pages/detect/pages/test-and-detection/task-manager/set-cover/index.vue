@@ -18,6 +18,7 @@
             <el-form-item label="工程名称：" prop="projectId">
               <el-input
                 v-model="formData.projectName"
+                placeholder="如果没有填写，则导出的封面默认使用任务名称作为工程名称"
                 maxlength="100"
                 :disabled="disabled"
               />
@@ -29,6 +30,7 @@
             <el-form-item label="委托单位：" prop="taskRegisterName">
               <el-input
                 v-model="formData.trustDept"
+                placeholder="如果没有填写，则导出的封面默认使用【项目管理】的委托单位"
                 maxlength="100"
                 :disabled="disabled"
               />
@@ -40,6 +42,7 @@
             <el-form-item label="检测时间：" prop="isBridgeDetect">
               <el-input
                 v-model="formData.detectDate"
+                placeholder="如果没有填写，则导出的封面默认取该任务所有记录表的记录日期"
                 maxlength="100"
                 :disabled="disabled"
               />
@@ -51,6 +54,7 @@
             <el-form-item label="记录页数：" prop="taskDate">
               <el-input
                 v-model="formData.pages"
+                placeholder="如果没有填写，则导出的封面默认取该任务所有记录表的正常状态的页数+1页（封面）"
                 maxlength="100"
                 :disabled="disabled"
               />
