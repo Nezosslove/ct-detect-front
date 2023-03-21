@@ -303,13 +303,12 @@ export default {
       } = query;
       const { searchForm } = this;
       const { taskDate, ...others } = searchForm;
-
       try {
         const { data } = await api.listJson({
           pageNum,
           pageSize,
-          sort: sortColumn,
-          direction: sortOrder,
+          sort: sortColumn || 'createDate',
+          direction: sortOrder || 'desc',
           taskDateStart: taskDate[0] || '',
           taskDateEnd: taskDate[1] || '',
           ...others

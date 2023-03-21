@@ -2095,10 +2095,10 @@ export default {
       return {
         bridgeInfoVO: this.isBridgeDetect ? bridgeInfoVO : {},
         taskRegister: {
-          taskDateStart: taskDate?.[0] || '',
-          taskDateEnd: taskDate?.[1] || '',
           userIds: userIds.join(','),
-          ...others
+          ...others,
+          taskDateStart: taskDate?.[0] || '',
+          taskDateEnd: taskDate?.[1] || ''
         }
       };
     },
