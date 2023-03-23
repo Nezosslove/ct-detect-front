@@ -149,6 +149,7 @@
 <script>
 import api from '@/api/test-and-detection/task-manager';
 import OREApi from '@/api/test-and-detection/origin-record-export';
+import { mapGetters } from 'vuex';
 import { baseURL } from '@/common/js/ip';
 
 export default {
@@ -259,6 +260,7 @@ export default {
     };
   },
   computed: {
+    ...mapGetters(['personalMsg']),
     hasSelection ({ selection }) {
       return selection.length === 0;
     }
@@ -396,8 +398,11 @@ export default {
       if (this.activeIndex === index) {
         return;
       }
+      const employeeNumber = this.personalMsg.userId || '';
+      const pageNo = item.object.pageNo || '';
+
       this.activeIndex = index;
-      this.previewURL = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${item.description}.rpx&id=${item.object.id}`;
+      this.previewURL = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${item.description}.rpx&id=${item.object.id}&pageNo=${pageNo}&employeeNumber=${employeeNumber}`;
       this.reportLoading = true;
       document.querySelector('#iframe').onload = () => {
         this.reportLoading = false;
