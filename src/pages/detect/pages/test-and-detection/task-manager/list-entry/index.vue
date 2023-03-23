@@ -398,7 +398,7 @@ export default {
       if (this.activeIndex === index) {
         return;
       }
-      const employeeNumber = this.personalMsg.userId || '';
+      const employeeNumber = this.personalMsg.employeeNumber || '';
       const pageNo = item.object.pageNo || '';
 
       this.activeIndex = index;
