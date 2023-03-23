@@ -156,6 +156,9 @@
               accept=".xls,.xlsx"
             />
           </label>
+          <label v-else style="color: #122a88; cursor: pointer" @click="doExport">
+            导出
+          </label>
         </div>
         <el-form
           ref="elForm2"
@@ -667,7 +670,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureKingpostList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructureKingpostList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -747,7 +750,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureDeckPavingList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructureDeckPavingList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -956,7 +959,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureAbutmentList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructureAbutmentList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -1022,7 +1025,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructurePierList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructurePierList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -1186,7 +1189,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureBasicsList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructureBasicsList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -1262,7 +1265,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureAnchorageList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructureAnchorageList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -1344,7 +1347,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeStructureSupportList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeStructureSupportList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -1710,7 +1713,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeDetectHistoryList.push({id: gengerateRandom()})"
+                    @click="bridgeInfoVO.bridgeDetectHistoryList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -1883,7 +1886,7 @@
                     circle
                     :disabled="disabled"
                     icon="el-icon-plus"
-                    @click="bridgeInfoVO.bridgeMaintenanceRecordList.push({id: gengerateId()})"
+                    @click="bridgeInfoVO.bridgeMaintenanceRecordList.push({id: generateId()})"
                   />
                 </th>
               </tr>
@@ -1983,7 +1986,7 @@
 
 <script>
 import { validateRequired } from '@/common/js/shared';
-import { gengerateRandom } from '@/common/js/utils';
+import { downloadBlob, gengerateRandom } from '@/common/js/utils';
 import api from '@/api/test-and-detection/task-manager';
 
 export default {
@@ -2092,10 +2095,10 @@ export default {
       return {
         bridgeInfoVO: this.isBridgeDetect ? bridgeInfoVO : {},
         taskRegister: {
-          taskDateStart: taskDate?.[0] || '',
-          taskDateEnd: taskDate?.[1] || '',
           userIds: userIds.join(','),
-          ...others
+          ...others,
+          taskDateStart: taskDate?.[0] || '',
+          taskDateEnd: taskDate?.[1] || ''
         }
       };
     },
@@ -2144,6 +2147,17 @@ export default {
           }
         }
       });
+    },
+
+    // 导出桥梁基本信息表
+    async doExport () {
+      try {
+        const { headers, data } = await api.exportBridge({
+          bridgeInfoId: this.formData.id
+        });
+
+        downloadBlob(headers.filename, data);
+      } catch (e) {}
     },
     // 选择检测人后更新记录人与复核人列表
     handleUserIdsChange (userIds) {
@@ -2224,7 +2238,7 @@ export default {
       this.file = null;
       this.fileValue = '';
     },
-    gengerateId () {
+    generateId () {
       return gengerateRandom();
     }
   }
