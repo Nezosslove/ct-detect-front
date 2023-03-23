@@ -31,6 +31,11 @@
           size="small"
         >
           <el-row :gutter="24">
+            <el-col :span="24">
+              <div style="color: #999999; margin: 0 0 32px 57px">导入说明：请按【项目管理】模块【导出任务】的表格格式进行导入。</div>
+            </el-col>
+          </el-row>
+          <el-row :gutter="24">
             <el-col :span="12">
               <el-form-item label="项目名称：" prop="projectId">
                 <el-select
@@ -64,12 +69,6 @@
               <span class="button-delete" @click="onFileDelete">删 除</span>
             </div>
           </div>
-          <el-row :gutter="24">
-            <el-col :span="24">
-              <div style="color: #999999">注：请按【项目管理】模块【导出任务】的表格格式进行导入。</div>
-
-            </el-col>
-          </el-row>
         </el-form>
       </div>
       <div class="t-layout--basis t-dialog-footer">
