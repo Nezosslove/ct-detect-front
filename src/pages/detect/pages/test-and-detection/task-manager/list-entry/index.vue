@@ -121,6 +121,7 @@
                 :key="item.id"
                 :class="{ 'is-active': index === activeIndex }"
                 @click="onViewDoc(item, index)"
+                style="white-space: normal"
               >{{ item.description }}</li>
             </ul>
           </div>
