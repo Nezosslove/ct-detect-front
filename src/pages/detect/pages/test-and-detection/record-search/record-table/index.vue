@@ -74,7 +74,7 @@ export default {
       this.activeIndex = index;
       this.previewURL = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${
         item.description
-      }.rpx&id=${item.object.id}&pageNum=${item.pageNo || ''}&employeeNumber=${
+      }.rpx&id=${item.object.id}&pageNo=${item.pageNo || ''}&employeeNumber=${
         item.employeeNumber
       }`;
       this.reportLoading = true;

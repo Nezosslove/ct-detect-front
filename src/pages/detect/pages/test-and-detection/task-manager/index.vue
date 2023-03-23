@@ -9,7 +9,7 @@
       <ListEntry ref="listEntry" :params="params" @dispatch="onDispatch" @selection-change="onSelectionChange"/>
       <ct-dialog
         :title="dialogTitle"
-        :visible.sync="showDialog"
+        :visible.sync="showEditableDialog"
         :close-on-click-modal="false"
         width="70%"
         height="70%"
@@ -25,6 +25,15 @@
       >
         <Importable ref="importable" :params="params" @after-save="afterSave" />
       </ct-dialog>
+      <ct-dialog
+        :title="dialogTitle"
+        :visible.sync="showCoverDialog"
+        :close-on-click-modal="false"
+        width="70%"
+        height="70%"
+      >
+        <SetCover ref="SetCover" :params="params" @after-save="afterSave" />
+      </ct-dialog>
     </div>
   </div>
 </template>
@@ -33,19 +42,21 @@
 import ListEntry from './list-entry';
 import Editable from './editable';
 import Importable from './importable';
+import SetCover from './set-cover';
 export default {
   name: 'index',
   components: {
     ListEntry,
     Editable,
-    Importable
+    Importable,
+    SetCover
   },
   data () {
     return {
       dialogTitle: '',
-      showDialog: false,
-      importDialogTitle: '',
+      showEditableDialog: false,
       showImportDialog: false,
+      showCoverDialog: false,
       params: {},
       hasSelection: false
     };
@@ -65,6 +76,10 @@ export default {
           break;
         case $ActionTypes.EXPORT:
           // this.openEditableDialog(this.params, '查看');
+          break;
+        case '设置封面':
+          this.dialogTitle = '设置封面';
+          this.showCoverDialog = true;
           break;
       }
     },
@@ -87,7 +102,7 @@ export default {
     },
     openEditableDialog (params, title) {
       this.dialogTitle = title;
-      this.showDialog = true;
+      this.showEditableDialog = true;
       this.$nextTick(() => {
         this.$refs.editable.init(params);
       });
@@ -100,7 +115,9 @@ export default {
       });
     },
     afterSave () {
-      this.showDialog = false;
+      this.showEditableDialog = false;
+      this.showImportDialog = false;
+      this.showCoverDialog = false;
       this.$refs.listEntry.init();
     },
     onRowClick (row) {

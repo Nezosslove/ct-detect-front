@@ -2,7 +2,7 @@ import { get, postAsRequestBody } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 
 const prefix = `${constant.systemCode.back}/testdetect/originalrecordexport`;
-
+// 2023/3 新任务管理模块使用此处api
 export default {
   /** 获取角色信息列表 */
   listJson: obj => get(`${prefix}/listJson`, obj, true),
