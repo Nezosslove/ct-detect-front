@@ -70,25 +70,26 @@
           </div>
         </template>
         <template v-slot:actions="{ row }">
-          <ProxyButton
-            v-if="actionButtons.includes('show')"
-            :code="$ActionTypes.SHOW"
-            type="text"
-            @click="(action) => handleActions(action, row)"
-          />
-          <ProxyButton
-            v-if="actionButtons.includes('edit')"
-            :code="$ActionTypes.EDIT"
-            type="text"
-            @click="(action) => handleActions(action, row)"
-          />
-          <ProxyButton
-            v-if="actionButtons.includes('export')"
-            :code="$ActionTypes.EXPORT"
-            type="text"
-            text="导出任务"
-            @click="(action) => handleActions(action, row)"
-          />
+          <Authorized include="show" :canIAccess="actionButtons">
+            <ProxyButton
+              v-if="actionButtons.includes('show')"
+              :code="$ActionTypes.SHOW"
+              type="text"
+              @click="(action) => handleActions(action, row)" /></Authorized
+          ><Authorized include="edit" :canIAccess="actionButtons">
+            <ProxyButton
+              v-if="actionButtons.includes('edit')"
+              :code="$ActionTypes.EDIT"
+              type="text"
+              @click="(action) => handleActions(action, row)" /></Authorized
+          ><Authorized include="export" :canIAccess="actionButtons">
+            <ProxyButton
+              v-if="actionButtons.includes('export')"
+              :code="$ActionTypes.EXPORT"
+              type="text"
+              text="导出任务"
+              @click="(action) => handleActions(action, row)"
+          /></Authorized>
         </template>
       </ProxyTable>
     </div>
@@ -281,7 +282,9 @@ export default {
     },
     async doExport (record) {
       try {
-        const { headers, data } = await api.exportTask({ projectId: record.id });
+        const { headers, data } = await api.exportTask({
+          projectId: record.id
+        });
         downloadBlob(headers.filename, data);
       } catch (e) {
         console.log(e);

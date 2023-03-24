@@ -82,28 +82,41 @@
           </div>
         </template>
         <template v-slot:status="{ row }">
-          {{statusList.find(status => status.displayValue === row.status).displayName || ''}}
+          {{
+            statusList.find((status) => status.displayValue === row.status)
+              .displayName || ""
+          }}
         </template>
         <template v-slot:actions="{ row }">
-          <ProxyButton
-            :code="$ActionTypes.SHOW"
-            type="text"
-            @click="(action) => handleActions(action, row)"
-          />
-          <ProxyButton
-            :code="$ActionTypes.EDIT"
-            type="text"
-            @click="(action) => handleActions(action, row)"
-          />
-          <div style="color: #122a88; cursor: pointer" @click="handleActions('设置封面', row)">
-            设置封面
-          </div>
-          <ProxyButton
-            :code="$ActionTypes.EXPORT"
-            type="text"
-            text="导出记录表"
-            @click="(action) => handleActions(action, row)"
-          />
+          <Authorized include="show" :canIAccess="actionButtons">
+            <ProxyButton
+              :code="$ActionTypes.SHOW"
+              type="text"
+              @click="(action) => handleActions(action, row)"
+            />
+          </Authorized>
+          <Authorized include="edit" :canIAccess="actionButtons">
+            <ProxyButton
+              :code="$ActionTypes.EDIT"
+              type="text"
+              @click="(action) => handleActions(action, row)"
+            />
+          </Authorized>
+          <Authorized include="setCover" :canIAccess="actionButtons">
+            <div
+              style="color: #122a88; cursor: pointer"
+              @click="handleActions('设置封面', row)"
+            >
+              设置封面
+            </div></Authorized
+          >
+          <Authorized include="exportRecordReview" :canIAccess="actionButtons">
+            <ProxyButton
+              :code="$ActionTypes.EXPORT"
+              type="text"
+              text="导出记录表"
+              @click="(action) => handleActions(action, row)"
+          /></Authorized>
         </template>
       </ProxyTable>
       <ct-dialog
@@ -122,7 +135,9 @@
                 :class="{ 'is-active': index === activeIndex }"
                 @click="onViewDoc(item, index)"
                 style="white-space: normal"
-              >{{ item.description }}</li>
+              >
+                {{ item.description }}
+              </li>
             </ul>
           </div>
           <div class="t-layout--auto" v-loading="reportLoading">
@@ -130,13 +145,25 @@
               <div class="t-layout--auto">
                 <iframe
                   id="iframe"
-                  style="width: 100%; height: 99%; border: 0;"
+                  style="width: 100%; height: 99%; border: 0"
                   :src="previewURL"
                 />
               </div>
               <div v-if="previewURL" class="t-layout--basis">
-                <div style="display: flex; justify-content: center; align-items: center; padding: 16px;">
-                  <ProxyButton :show-icon="false" type="primary" @click="doDownload">下 载</ProxyButton>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    padding: 16px;
+                  "
+                >
+                  <ProxyButton
+                    :show-icon="false"
+                    type="primary"
+                    @click="doDownload"
+                    >下 载</ProxyButton
+                  >
                 </div>
               </div>
             </div>
@@ -181,9 +208,13 @@ export default {
           minWidth: 240,
           render (h, { row }) {
             const taskDate = `${row.taskDateStart} 至 ${row.taskDateEnd}`;
-            return h('span', {
-              class: ''
-            }, taskDate);
+            return h(
+              'span',
+              {
+                class: ''
+              },
+              taskDate
+            );
           }
         },
         {
@@ -320,6 +351,7 @@ export default {
 
           this.statusList = statusList || [];
           this.actionButtons = Object.freeze(operateBtn || []);
+          this.$emit('button-change', this.actionButtons);
           resolve({ data: Object.freeze(tableList), total: data.total });
         }
       } catch (e) {}
@@ -405,7 +437,9 @@ export default {
       };
     },
     doDownload () {
-      window.open(`${baseURL}/report/report/generalPdfFile?id=${this.exportID}`);
+      window.open(
+        `${baseURL}/report/report/generalPdfFile?id=${this.exportID}`
+      );
     }
   }
 };
