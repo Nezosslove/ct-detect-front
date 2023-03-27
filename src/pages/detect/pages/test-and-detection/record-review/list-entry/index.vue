@@ -25,6 +25,7 @@
           </div>
         </template>
         <template v-slot:actions="{ row }">
+          <template v-if="row.showTableBtns.includes('edit')">
           <Authorized include="edit" :canIAccess="actionButtons">
             <ProxyButton
               :code="$ActionTypes.EDIT"
@@ -32,22 +33,26 @@
               @click="(action) => handleActions(action, row)"
             />
           </Authorized>
-          <Authorized include="import" :canIAccess="actionButtons">
-            <label
-              style="color: #122a88; cursor: pointer"
-              @click.self.stop.native.passive.exact="handleImport(row)"
-            >
-              导入数据
-              <input
-                :value="fileValue"
-                ref="file"
-                type="file"
-                hidden
-                @change="(val) => handleFileChange(val, row)"
-                accept=".xls,.xlsx"
-              />
-            </label>
-          </Authorized>
+          </template>
+          <template v-if="row.showTableBtns.includes('import')">
+            <Authorized include="import" :canIAccess="actionButtons">
+              <label
+                style="color: #122a88; cursor: pointer"
+                @click.self.stop.native.passive.exact="handleImport(row)"
+              >
+                导入数据
+                <input
+                  :value="fileValue"
+                  ref="file"
+                  type="file"
+                  hidden
+                  @change="(val) => handleFileChange(val, row)"
+                  accept=".xls,.xlsx"
+                />
+              </label>
+            </Authorized>
+          </template>
+
         </template>
       </ProxyTable>
     </div>
