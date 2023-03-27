@@ -10,13 +10,13 @@
         </div>
       </div>
       <div class="item clickable">
-        <svg-icon fill="#122a88" :size="24" icon-class="icon_doc" @click="openDocDialog"/>
+        <svg-icon fill="#2849BB" :size="24" icon-class="icon_doc" @click="openDocDialog"/>
       </div>
       <div class="item clickable" @click="openPasswordDialog">
-        <svg-icon fill="#122a88" :size="24" icon-class="icon_password"/>
+        <svg-icon fill="#2849BB" :size="24" icon-class="icon_password"/>
       </div>
       <div class="item clickable" @click="logoutFn">
-        <svg-icon fill="#122a88" :size="24" icon-class="icon_logout"/>
+        <svg-icon fill="#2849BB" :size="24" icon-class="icon_logout"/>
       </div>
     </div>
     <ct-dialog
@@ -262,7 +262,7 @@ export default {
   height: 56px;
   position: relative;
   z-index: 10;
-  box-shadow: 0 1px 4px rgba(#122a88, .14);
+  box-shadow: 0 1px 4px rgba(#2849BB, .14);
 }
 
 .header-item-list {
@@ -287,7 +287,7 @@ export default {
       margin-left: 8px;
 
       span:last-child {
-        color: #122a88;
+        color: #2849BB;
         margin-top: 4px;
       }
     }

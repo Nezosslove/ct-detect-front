@@ -82,7 +82,7 @@ export default {
     height: 200px;
     font-size: 14px;
     color: #fff;
-    background-color: #122a88;
+    background-color: #2849BB;
     margin-bottom: 20px;
     border-radius: 8px;
     overflow: hidden;

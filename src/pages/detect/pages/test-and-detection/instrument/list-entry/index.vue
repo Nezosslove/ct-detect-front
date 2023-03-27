@@ -37,8 +37,8 @@
             <el-input v-model="searchForm.deptName" placeholder="管理部门" />
           </el-form-item>
           <el-form-item class="mb--0">
-            <ProxyButton :code="$ActionTypes.RESET" @click="handleActions" />
             <ProxyButton :code="$ActionTypes.SEARCH" @click="handleActions" />
+            <ProxyButton :code="$ActionTypes.RESET" @click="handleActions" />
           </el-form-item>
         </el-form>
       </template>
