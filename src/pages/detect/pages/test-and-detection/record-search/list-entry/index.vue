@@ -94,20 +94,22 @@
           </div>
         </template>
         <template v-slot:actions="{ row }">
-          <ProxyButton
-            v-if="actionButtons.includes('show')"
-            :code="$ActionTypes.SHOW"
-            type="text"
-            text="查看记录表"
-            @click="(action) => handleActions(action, row)"
-          />
-          <ProxyButton
-            v-if="actionButtons.includes('export')"
-            :code="$ActionTypes.EXPORT"
-            type="text"
-            text="导出数据"
-            @click="(action) => handleActions(action, row)"
-          />
+          <Authorized include="show" :canIAccess="actionButtons">
+            <ProxyButton
+              :code="$ActionTypes.SHOW"
+              type="text"
+              text="查看记录表"
+              @click="(action) => handleActions(action, row)"
+            />
+          </Authorized>
+          <Authorized include="export" :canIAccess="actionButtons">
+            <ProxyButton
+              :code="$ActionTypes.EXPORT"
+              type="text"
+              text="导出数据"
+              @click="(action) => handleActions(action, row)"
+            />
+          </Authorized>
         </template>
       </ProxyTable>
     </div>
@@ -217,7 +219,9 @@ export default {
 
       switch (action) {
         case $ActionTypes.SHOW:
-          if (await this.checkBeforeRequest(action, record)) { this.$emit('dispatch', { action, record }); }
+          if (await this.checkBeforeRequest(action, record)) {
+            this.$emit('dispatch', { action, record });
+          }
           break;
         case $ActionTypes.RESET:
           this.doReset();
@@ -226,7 +230,9 @@ export default {
           this.doSearch();
           break;
         case $ActionTypes.EXPORT:
-          if (await this.checkBeforeRequest(action, record)) { await this.doExport(record); }
+          if (await this.checkBeforeRequest(action, record)) {
+            await this.doExport(record);
+          }
           break;
       }
     },
@@ -280,7 +286,11 @@ export default {
     },
     async checkBeforeRequest (action, record) {
       try {
-        const checkResult = await api.check({ objId: record.objId, projectId: record.projectId, type: action });
+        const checkResult = await api.check({
+          objId: record.objId,
+          projectId: record.projectId,
+          type: action
+        });
         if (checkResult.data.code === constants.responseCode.OK) {
           return true;
         } else {

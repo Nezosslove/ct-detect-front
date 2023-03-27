@@ -1,12 +1,28 @@
 <template>
   <div class="t-layout">
     <div class="t-layout--basis t-mb-16">
-      <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
-      <ProxyButton :code="$ActionTypes.IMPORT" @click="handleActions" />
-      <ProxyButton :code="$ActionTypes.REMOVE" :disabled="!hasSelection" @click="handleActions" />
+      <Authorized include="add" :canIAccess="actionButtons">
+        <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
+      </Authorized>
+      <Authorized include="import" :canIAccess="actionButtons">
+        <ProxyButton :code="$ActionTypes.IMPORT" @click="handleActions" />
+      </Authorized>
+      <Authorized include="remove" :canIAccess="actionButtons">
+        <ProxyButton
+          :code="$ActionTypes.REMOVE"
+          :disabled="!hasSelection"
+          @click="handleActions"
+        />
+      </Authorized>
     </div>
     <div class="t-layout--auto">
-      <ListEntry ref="listEntry" :params="params" @dispatch="onDispatch" @selection-change="onSelectionChange"/>
+      <ListEntry
+        ref="listEntry"
+        :params="params"
+        @dispatch="onDispatch"
+        @selection-change="onSelectionChange"
+        @button-change="onButtonChange"
+      />
       <ct-dialog
         :title="dialogTitle"
         :visible.sync="showEditableDialog"
@@ -58,7 +74,8 @@ export default {
       showImportDialog: false,
       showCoverDialog: false,
       params: {},
-      hasSelection: false
+      hasSelection: false,
+      actionButtons: []
     };
   },
   methods: {
@@ -125,6 +142,9 @@ export default {
     },
     onSelectionChange (selectionsLength) {
       this.hasSelection = selectionsLength > 0;
+    },
+    onButtonChange (buttons) {
+      this.actionButtons = buttons || [];
     }
   }
 };
