@@ -10,14 +10,14 @@ export default {
   /** 管理部门 */
   getWeather: obj => get(`${constant.systemCode.back}/testdetect/boardset/weather`, obj, false),
 
-  /** 查看角色信息 */
-  show: obj => get(`${constant.systemCode.back}/testdetect/boardset/maternal`, obj, false),
+  /** 视频列表 */
+  getVideoList: obj => get(`${constant.systemCode.back}/monitormanager/listJson`, obj, false),
 
-  /** 编辑角色信息 */
-  edit: obj => get(`${constant.systemCode.back}/testdetect/boardset/maternal`, obj, false),
+  /** 观看监控 */
+  showVideo: obj => get(`${constant.systemCode.back}/monitormanager/showVideo`, obj, false),
 
-  /** 新增角色信息 */
-  add: obj => get(`${prefix}/add`, obj, false),
+  /** 实验室信息 */
+  getLaboratoryInfo: obj => get(`${constant.systemCode.back}/laboratorymanager/listJson`, obj, false),
 
   /** 删除角色信息 */
   remove: obj => postAsRequestBody(`${prefix}/remove`, obj, false),

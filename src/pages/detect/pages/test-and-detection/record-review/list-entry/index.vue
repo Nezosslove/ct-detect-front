@@ -23,7 +23,7 @@
             type="text"
             @click="(action) => handleActions(action, row)"
           />
-          <label style="color: #122a88; cursor: pointer">
+          <label style="color: #2849BB; cursor: pointer">
             导入数据
             <input
               :value="fileValue"

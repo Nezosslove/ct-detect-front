@@ -1,5 +1,5 @@
 :root {
-  --t-color-primary: #122a88;
+  --t-color-primary: #2849BB;
 }
 
 .proxy-tree {
@@ -129,7 +129,7 @@
 
   &:not(.is-multiple) .curSelectedNode {
     color: #000000;
-    background-color: mix(#122a88, #fff, 15%);
+    background-color: mix(#2849BB, #fff, 15%);
   }
 
   .curSelectedNode_Edit {

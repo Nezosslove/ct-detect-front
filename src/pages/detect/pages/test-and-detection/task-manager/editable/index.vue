@@ -145,7 +145,7 @@
       <template v-if="isBridgeDetect">
         <div class="form-header">
           <h3>桥梁基本状况</h3>
-          <label v-if="!disabled" style="color: #122a88; cursor: pointer">
+          <label v-if="!disabled" style="color: #2849BB; cursor: pointer">
             导入
             <input
               :value="fileValue"
@@ -156,7 +156,7 @@
               accept=".xls,.xlsx"
             />
           </label>
-          <label v-else style="color: #122a88; cursor: pointer" @click="doExport">
+          <label v-else style="color: #2849BB; cursor: pointer" @click="doExport">
             导出
           </label>
         </div>
@@ -2303,6 +2303,6 @@ table {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: mix(#122a88, #fff, 15%);;
+  background-color: mix(#2849BB, #fff, 15%);;
 }
 </style>

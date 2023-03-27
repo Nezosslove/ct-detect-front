@@ -164,7 +164,7 @@ export default {
     }
 
     &.is-active {
-      color: #122a88;
+      color: #2849BB;
       background-color: #ffffff;
       border-bottom-color: transparent;
     }
