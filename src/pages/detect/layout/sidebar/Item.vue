@@ -20,12 +20,12 @@ export default {
       if (icon.includes('zlback')) {
         vnodes.push(<i class={[icon]} />);
       } else {
-        vnodes.push(<svg-icon icon-class={icon} fill="#BFE4EF"/>);
+        vnodes.push(<svg-icon icon-class={icon} size="16" fill="#fff"/>);
       }
     }
 
     if (title) {
-      vnodes.push(<span slot='title'>{(title)}</span>);
+      vnodes.push(<span slot='title' class="custom-el-submenu__title">{(title)}</span>);
     }
     return vnodes;
   }

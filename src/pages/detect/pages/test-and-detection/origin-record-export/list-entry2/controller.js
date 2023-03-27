@@ -1,5 +1,6 @@
 import api from '@/api/test-and-detection/origin-record-export';
 import { baseURL } from '@/common/js/ip';
+import { mapGetters } from 'vuex';
 
 export default {
   props: {
@@ -37,6 +38,9 @@ export default {
       activeIndex: null,
       dialogTitle: ''
     };
+  },
+  computed: {
+    ...mapGetters(['personalMsg'])
   },
   watch: {
     projectId () {
@@ -120,7 +124,8 @@ export default {
       };
     },
     doDownload () {
-      window.open(`${baseURL}/report/report/generalPdfFile?id=${this.exportID}`);
+      const employeeNumber = this.personalMsg.employeeNumber || '';
+      window.open(`${baseURL}/report/report/generalPdfFile?id=${this.exportID}&employeeNumber=${employeeNumber}`);
     }
   }
 };

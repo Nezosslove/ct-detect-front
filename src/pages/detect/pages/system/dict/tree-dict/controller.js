@@ -38,7 +38,7 @@ export default {
         if (data.code === 200) {
           const { operateBtn, list } = data.data;
 
-          this.actionButtons = Object.freeze(operateBtn);
+          this.actionButtons = Object.freeze(operateBtn || []);
           this.dataSource = Object.freeze(list);
 
           this.$nextTick(() => {

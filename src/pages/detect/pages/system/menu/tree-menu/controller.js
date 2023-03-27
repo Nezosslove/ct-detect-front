@@ -63,8 +63,8 @@ export default {
         const { operateBtn, list } = data.data;
 
         this.defaultExpandedKeys = Object.freeze(this.getDefaultExpandedKeys(list));
-        this.actionButtons = Object.freeze(operateBtn);
-        this.dataSource = Object.freeze(list);
+        this.actionButtons = Object.freeze(operateBtn || []);
+        this.dataSource = Object.freeze(list || []);
 
         this.$nextTick(() => {
           const elTree = this.$refs.elTree;

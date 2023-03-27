@@ -56,7 +56,7 @@
           <el-row :gutter="24">
             <el-col :span="12">
               <el-form-item label="数据文件：" prop="fileUploaded">
-                <label style="color: #122a88; cursor: pointer;">
+                <label style="color: #2849BB; cursor: pointer;">
                   上传
                   <input :value="fileValue" ref="file" type="file" hidden @change="handleFileChange" accept=".xls,.xlsx" />
                 </label>
