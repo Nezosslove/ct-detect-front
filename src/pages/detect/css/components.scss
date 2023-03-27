@@ -294,7 +294,7 @@
     &.is-finish {
       .el-step__icon {
         color: #ffffff;
-        background-color: #122a88;
+        background-color: #2849BB;
       }
     }
 
@@ -302,7 +302,7 @@
       border-top: 2px dashed #D7D7D7;
 
       .el-step__line-inner {
-        border-top: 2px dashed #122a88 !important;
+        border-top: 2px dashed #2849BB !important;
       }
     }
   }
@@ -328,7 +328,7 @@
     color: #D7D7D7;
 
     &.is-finish {
-      color: #122a88;
+      color: #2849BB;
     }
   }
 }
@@ -398,7 +398,7 @@
 
     &.is-active {
       color: #ffffff;
-      background-color: #122a88 !important;
+      background-color: #2849BB !important;
     }
 
     &:hover {

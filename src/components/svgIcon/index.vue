@@ -46,7 +46,6 @@ export default {
 </script>
 
 <style scoped>
-
 .svg-external-icon {
   background-color: currentColor;
   mask-size: cover!important;

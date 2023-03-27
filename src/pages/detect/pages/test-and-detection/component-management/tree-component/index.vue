@@ -81,10 +81,10 @@
               </table>
             </div>
             <div v-else>
-              <span style="display: inline-block; color: #122a88; margin: 30px 0; cursor: pointer;" @click="downloadTemplate">下载导入模板</span>
+              <span style="display: inline-block; color: #2849BB; margin: 30px 0; cursor: pointer;" @click="downloadTemplate">下载导入模板</span>
               <div>
                 <span style="color: red;">*</span>待导入的数据：
-                <label style="color: #122a88; cursor: pointer;">
+                <label style="color: #2849BB; cursor: pointer;">
                   上传
                   <input :value="fileValue" ref="file" type="file" hidden @change="handleFileChange" accept=".xls,.xlsx" />
                 </label>

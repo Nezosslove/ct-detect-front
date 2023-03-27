@@ -193,6 +193,6 @@ export default {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: mix(#122a88, #fff, 15%);;
+    background-color: mix(#2849BB, #fff, 15%);;
   }
 </style>

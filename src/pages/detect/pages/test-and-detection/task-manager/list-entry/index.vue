@@ -95,7 +95,7 @@
             type="text"
             @click="(action) => handleActions(action, row)"
           />
-          <div style="color: #122a88; cursor: pointer" @click="handleActions('设置封面', row)">
+          <div style="color: #2849BB; cursor: pointer" @click="handleActions('设置封面', row)">
             设置封面
           </div>
           <ProxyButton
