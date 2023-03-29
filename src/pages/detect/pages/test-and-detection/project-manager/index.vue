@@ -1,13 +1,16 @@
 <template>
   <div class="t-layout">
     <div class="t-layout--basis t-mb-16">
-      <ProxyButton v-if="actionButtons.includes('add')" :code="$ActionTypes.ADD" @click="handleActions" />
+      <Authorized include="add" :canIAccess="actionButtons">
+      <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
+      </Authorized>
+      <Authorized include="remove" :canIAccess="actionButtons">
       <ProxyButton
-        v-if="actionButtons.includes('remove')"
         :code="$ActionTypes.REMOVE"
         :disabled="!hasSelection"
         @click="handleActions"
       />
+      </Authorized>
     </div>
     <div class="t-layout--auto">
       <ListEntry

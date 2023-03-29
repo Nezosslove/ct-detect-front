@@ -2186,8 +2186,8 @@ export default {
       this.$set(
         this.formData,
         'recordUserName',
-        this.recordAndReviewUserList.find((user) => user.id === recordUserId)
-          .username
+        recordUserId ? this.recordAndReviewUserList.find((user) => user.id === recordUserId)
+          .username : ''
       );
     },
 
@@ -2195,8 +2195,8 @@ export default {
       this.$set(
         this.formData,
         'reviewUserName',
-        this.recordAndReviewUserList.find((user) => user.id === reviewUserId)
-          .username
+        reviewUserId ? this.recordAndReviewUserList.find((user) => user.id === reviewUserId)
+          .username : ''
       );
     },
 
