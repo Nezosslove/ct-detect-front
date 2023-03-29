@@ -12,28 +12,47 @@
           <h3>记录表</h3>
           <div class="t-layout-inline">
             <div class="t-layout--auto">
-              <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
-              <ProxyButton :code="$ActionTypes.REMOVE" :disabled="!hasSelection" @click="handleActions" />
+              <Authorized include="add" :canIAccess="actionButtons">
+                <ProxyButton :code="$ActionTypes.ADD" @click="handleActions"
+              /></Authorized>
+              <Authorized include="remove" :canIAccess="actionButtons">
+                <ProxyButton
+                  :code="$ActionTypes.REMOVE"
+                  :disabled="!hasSelection"
+                  @click="handleActions"
+              /></Authorized>
             </div>
           </div>
         </template>
         <template v-slot:actions="{ row }">
-          <ProxyButton
-            :code="$ActionTypes.EDIT"
-            type="text"
-            @click="(action) => handleActions(action, row)"
-          />
-          <label style="color: #2849BB; cursor: pointer">
-            导入数据
-            <input
-              :value="fileValue"
-              ref="file"
-              type="file"
-              hidden
-              @change="(val) => handleFileChange(val, row)"
-              accept=".xls,.xlsx"
+          <template v-if="row.showTableBtns.includes('edit')">
+          <Authorized include="edit" :canIAccess="actionButtons">
+            <ProxyButton
+              :code="$ActionTypes.EDIT"
+              type="text"
+              @click="(action) => handleActions(action, row)"
             />
-          </label>
+          </Authorized>
+          </template>
+          <template v-if="row.showTableBtns.includes('import')">
+            <Authorized include="import" :canIAccess="actionButtons">
+              <label
+                style="color: #122a88; cursor: pointer"
+                @click.self.stop.native.passive.exact="handleImport(row)"
+              >
+                导入数据
+                <input
+                  :value="fileValue"
+                  ref="file"
+                  type="file"
+                  hidden
+                  @change="(val) => handleFileChange(val, row)"
+                  accept=".xls,.xlsx"
+                />
+              </label>
+            </Authorized>
+          </template>
+
         </template>
       </ProxyTable>
     </div>
@@ -211,6 +230,10 @@ export default {
           }
         })
         .catch((e) => {});
+    },
+
+    async handleImport (row) {
+      console.log(row);
     },
 
     async handleFileChange (e, row) {
