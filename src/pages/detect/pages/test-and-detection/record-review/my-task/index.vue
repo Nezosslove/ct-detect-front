@@ -49,7 +49,7 @@ export default {
       try {
         const { data } = await api.getTaskRegisterList();
         if (data.code === constant.responseCode.OK) {
-          this.taskRegisterList = data.data.taskRegisterList || [];
+          this.taskRegisterList = data.data.tableList || [];
           this.activeTaskRegisterID = this.taskRegisterList[0].id || '';
         }
       } catch (e) {
