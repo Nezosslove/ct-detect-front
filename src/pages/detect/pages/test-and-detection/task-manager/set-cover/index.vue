@@ -49,21 +49,20 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <div class="form-header">
+          <h4>以下内容需要填写。如果没有填写，则导出封面的时候该项内容为空。</h4>
+        </div>
         <el-row :gutter="24">
           <el-col :span="24">
             <el-form-item label="记录页数：" prop="taskDate">
               <el-input
                 v-model="formData.pages"
-                placeholder="如果没有填写，则导出的封面默认取该任务所有记录表的正常状态的页数+1页（封面）"
                 maxlength="100"
                 :disabled="disabled"
               />
             </el-form-item>
           </el-col>
         </el-row>
-        <div class="form-header">
-          <h4>以下内容需要填写。如果没有填写，则导出封面的时候该项内容为空。</h4>
-        </div>
         <el-row :gutter="24">
           <el-col :span="24">
             <el-form-item label="检测内容：" prop="projectId">
