@@ -262,9 +262,13 @@ export default {
     },
 
     /** 视频列表 */
-    async getVideoList () {
+    async getVideoList (deptName) {
       try {
-        const { data } = await DashboardAPI.getVideoList();
+        const { data } = await DashboardAPI.getVideoList({
+          pageSize: 300,
+          pageNum: 1,
+          deptName
+        });
 
         if (data.code === 200) {
           //
