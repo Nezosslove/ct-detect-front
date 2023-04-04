@@ -64,5 +64,6 @@ export default {
 .card-box {
   width: 300px;
   margin-bottom: 20px;
+  cursor: pointer;
 }
 </style>
