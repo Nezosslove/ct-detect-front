@@ -96,7 +96,7 @@ export default {
           minWidth: 160
         },
         {
-          prop: 'detectDate',
+          prop: 'recordDate',
           label: '试验检测日期',
           minWidth: 180
         },
