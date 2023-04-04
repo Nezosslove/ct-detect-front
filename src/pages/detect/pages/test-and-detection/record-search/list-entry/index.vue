@@ -53,9 +53,9 @@
                     clearable
                   />
                 </el-form-item>
-                <el-form-item label="" prop="recordDate">
+                <el-form-item label="" prop="detectDate">
                   <el-date-picker
-                    v-model="searchForm.recordDate"
+                    v-model="searchForm.detectDate"
                     type="daterange"
                     range-separator="至"
                     start-placeholder="试验检测日期"
@@ -156,7 +156,7 @@ export default {
           minWidth: 160
         },
         {
-          prop: 'recordDate',
+          prop: 'detectDate',
           label: '试验检测日期',
           sortable: true,
           minWidth: 180
@@ -193,7 +193,7 @@ export default {
         tableName: '',
         deptName: '',
         taskRegisterName: '',
-        recordDate: [],
+        detectDate: [],
         userNames: '',
         recordCode: '',
         equipmentNo: ''
@@ -244,7 +244,7 @@ export default {
         sortOrder = 'desc'
       } = query;
       const { searchForm } = this;
-      const { recordDate, ...others } = searchForm;
+      const { detectDate, ...others } = searchForm;
       try {
         const { data } = await api.listJson({
           pageNum,
@@ -252,8 +252,8 @@ export default {
           sort: sortColumn,
           direction: sortOrder,
           listGridColumnInfo: 'name',
-          recordDateStart: recordDate?.[0] || '',
-          recordDateEnd: recordDate?.[1] || '',
+          detectDateStart: detectDate?.[0] || '',
+          detectDateEnd: detectDate?.[1] || '',
           ...others
         });
 
