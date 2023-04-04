@@ -38,7 +38,7 @@
             <Authorized include="import" :canIAccess="actionButtons">
               <label
                 style="color: #122a88; cursor: pointer"
-                @click.self.stop.native.passive.exact="handleImport(row)"
+                @click="handleImport(row)"
               >
                 导入数据
                 <input
@@ -96,7 +96,7 @@ export default {
           minWidth: 160
         },
         {
-          prop: 'recordDate',
+          prop: 'detectDate',
           label: '试验检测日期',
           minWidth: 180
         },
