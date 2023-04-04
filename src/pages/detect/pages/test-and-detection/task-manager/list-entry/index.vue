@@ -442,9 +442,8 @@ export default {
       };
     },
     doDownload () {
-      window.open(
-        `${baseURL}/report/report/generalPdfFile?id=${this.exportID}`
-      );
+      const employeeNumber = this.personalMsg.employeeNumber || '';
+      window.open(`${baseURL}/report/report/generalPdfFile?id=${this.exportID}&employeeNumber=${employeeNumber}`);
     }
   }
 };
