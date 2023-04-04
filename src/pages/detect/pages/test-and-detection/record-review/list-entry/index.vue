@@ -37,7 +37,7 @@
           <template v-if="row.showTableBtns.includes('import')">
             <Authorized include="import" :canIAccess="actionButtons">
               <label
-                style="color: #122a88; cursor: pointer"
+                style="color: #2849BB; cursor: pointer"
                 @click="handleImport(row)"
               >
                 导入数据

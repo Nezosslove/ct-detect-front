@@ -104,12 +104,12 @@
           </Authorized>
           <Authorized include="setCover" :canIAccess="actionButtons">
             <div
-              style="color: #122a88; cursor: pointer"
+              style="color: #2849BB; cursor: pointer"
               @click="handleActions('设置封面', row)"
             >
               设置封面
-            </div></Authorized
-          >
+            </div>
+          </Authorized>
           <Authorized include="exportRecordReview" :canIAccess="actionButtons">
             <ProxyButton
               :code="$ActionTypes.EXPORT"
