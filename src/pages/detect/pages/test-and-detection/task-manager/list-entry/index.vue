@@ -435,7 +435,8 @@ export default {
       const pageNo = item.object.pageNo || '';
 
       this.activeIndex = index;
-      this.previewURL = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${item.description}.rpx&id=${item.object.id}&pageNo=${pageNo}&employeeNumber=${employeeNumber}`;
+      const docId = item.description === '修改痕迹' ? item.object.recordReviewId : item.object.id;
+      this.previewURL = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${item.description}.rpx&id=${docId}&pageNo=${pageNo}&employeeNumber=${employeeNumber}`;
       this.reportLoading = true;
       document.querySelector('#iframe').onload = () => {
         this.reportLoading = false;
