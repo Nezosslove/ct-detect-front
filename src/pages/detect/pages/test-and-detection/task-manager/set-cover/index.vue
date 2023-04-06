@@ -42,7 +42,7 @@
             <el-form-item label="检测时间：" prop="isBridgeDetect">
               <el-input
                 v-model="formData.detectDate"
-                placeholder="如果没有填写，则导出的封面默认取该任务所有记录表的记录日期"
+                placeholder="如果没有填写，则导出的封面默认取该任务所有记录表的检测日期"
                 maxlength="100"
                 :disabled="disabled"
               />
