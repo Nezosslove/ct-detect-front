@@ -37,8 +37,8 @@
           <template v-if="row.showTableBtns.includes('import')">
             <Authorized include="import" :canIAccess="actionButtons">
               <label
-                style="color: #122a88; cursor: pointer"
-                @click.self.stop.native.passive.exact="handleImport(row)"
+                style="color: #2849BB; cursor: pointer"
+                @click="handleImport(row)"
               >
                 导入数据
                 <input
@@ -96,7 +96,7 @@ export default {
           minWidth: 160
         },
         {
-          prop: 'createDate',
+          prop: 'recordDate',
           label: '试验检测日期',
           minWidth: 180
         },
