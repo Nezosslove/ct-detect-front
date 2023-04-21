@@ -136,7 +136,8 @@
                 @click="onViewDoc(item, index)"
                 style="white-space: normal"
               >
-                {{ item.description }}
+                <!--{{ item.description }}-->
+                {{ getFileTitle(item) }}
               </li>
             </ul>
           </div>
@@ -445,6 +446,10 @@ export default {
     doDownload () {
       const employeeNumber = this.personalMsg.employeeNumber || '';
       window.open(`${baseURL}/report/report/generalPdfFile?id=${this.exportID}&employeeNumber=${employeeNumber}`);
+    },
+
+    getFileTitle (item) {
+      return item.object.pageNo ? `${item.description}(第${item.object.pageNo}页)` : item.description;
     }
   }
 };
