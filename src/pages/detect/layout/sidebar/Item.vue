@@ -20,7 +20,7 @@ export default {
       if (icon.includes('zlback')) {
         vnodes.push(<i class={[icon]} />);
       } else {
-        vnodes.push(<svg-icon icon-class={icon} size="16" fill="#fff"/>);
+        vnodes.push(<svg-icon icon-class={icon} size={16} fill="#fff"/>);
       }
     }
 

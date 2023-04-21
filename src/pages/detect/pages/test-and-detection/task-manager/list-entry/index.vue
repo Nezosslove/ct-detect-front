@@ -104,12 +104,12 @@
           </Authorized>
           <Authorized include="setCover" :canIAccess="actionButtons">
             <div
-              style="color: #122a88; cursor: pointer"
+              style="color: #2849BB; cursor: pointer"
               @click="handleActions('设置封面', row)"
             >
               设置封面
-            </div></Authorized
-          >
+            </div>
+          </Authorized>
           <Authorized include="exportRecordReview" :canIAccess="actionButtons">
             <ProxyButton
               :code="$ActionTypes.EXPORT"
@@ -136,7 +136,8 @@
                 @click="onViewDoc(item, index)"
                 style="white-space: normal"
               >
-                {{ item.description }}
+                <!--{{ item.description }}-->
+                {{ getFileTitle(item) }}
               </li>
             </ul>
           </div>
@@ -435,7 +436,8 @@ export default {
       const pageNo = item.object.pageNo || '';
 
       this.activeIndex = index;
-      this.previewURL = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${item.description}.rpx&id=${item.object.id}&pageNo=${pageNo}&employeeNumber=${employeeNumber}`;
+      const docId = item.description === '修改痕迹' ? item.object.recordReviewId : item.object.id;
+      this.previewURL = `${baseURL}/report/reportJsp/showReport.jsp?rpx=${item.description}.rpx&id=${docId}&pageNo=${pageNo}&employeeNumber=${employeeNumber}`;
       this.reportLoading = true;
       document.querySelector('#iframe').onload = () => {
         this.reportLoading = false;
@@ -444,6 +446,10 @@ export default {
     doDownload () {
       const employeeNumber = this.personalMsg.employeeNumber || '';
       window.open(`${baseURL}/report/report/generalPdfFile?id=${this.exportID}&employeeNumber=${employeeNumber}`);
+    },
+
+    getFileTitle (item) {
+      return item.object.pageNo ? `${item.description}(第${item.object.pageNo}页)` : item.description;
     }
   }
 };

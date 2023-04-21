@@ -2,7 +2,7 @@
   <div class="sidebar-container">
     <div class="header-logo">
       <span>
-        <svg-icon icon-class="logo" size="24" fill="#fff"/>
+        <svg-icon icon-class="logo" :size="24" fill="#fff"/>
       </span>
       <span class="title">试验检测平台</span>
     </div>
