@@ -46,7 +46,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="所属单位：" prop="deptIds">
+            <el-form-item label="所属机构：" prop="deptIds">
               <ProxyTreeSelect
                 v-model="formData.deptIds"
                 :data-source="dataSource"
