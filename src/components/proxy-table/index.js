@@ -233,7 +233,7 @@ export default create({
       sRowKey,
       checkStrictly,
       sPagination: pager,
-      showLoading: isFunction(dataSource),
+      enableLoading: isFunction(dataSource),
       sLoading: false,
       sColumns: [],
       sDataSource: [],
@@ -244,10 +244,7 @@ export default create({
   watch: {
     columns (val) {
       this.setColumns(val);
-
-      if (this.hasFixed) {
-        this.$nextTick(this.doLayout);
-      }
+      this.$nextTick(this.doLayout);
     },
     dataSource: {
       handler (val) {
@@ -297,13 +294,7 @@ export default create({
 
     this.setColumns($props.columns);
 
-    /** 处理行 classname 自定义冲突 */
-    const _rowClassName = getAttrValue($attrs, 'row-class-name');
-    if (isFunction(_rowClassName)) {
-      this._rowClassName = _rowClassName;
-    } else {
-      this._rowClassName = () => (_rowClassName || '');
-    }
+    this.__proxyUserRowClassName(getAttrValue($attrs, 'row-class-name'));
   },
   mounted () {
     addResizeListener(useDebounce(() => {
@@ -322,19 +313,10 @@ export default create({
      * @private
      */
     __pageSizeChange (pageSize) {
-      const { sPagination } = this.$data;
-
-      sPagination.pageSize = pageSize;
-
-      if (sPagination.currentPage !== 1) {
-        sPagination.currentPage = 1;
-      }
+      this.__setPageInfo({ currentPage: 1, pageSize });
 
       this.$emit(EMIT_EVENTS.PAGE_SIZE_CHANGE, pageSize);
-      this.fetch(this.__getFetchParams({
-        currentPage: 1,
-        pageSize: pageSize
-      }));
+      this.fetch({ currentPage: 1, pageSize });
     },
 
     /**
@@ -343,14 +325,10 @@ export default create({
      * @private
      */
     __currentPageChange (currentPage) {
-      const { sPagination } = this.$data;
+      this.__setPageInfo({ currentPage });
 
-      sPagination.currentPage = currentPage;
       this.$emit(EMIT_EVENTS.CURRENT_PAGE_CHANGE, currentPage);
-      this.fetch(this.__getFetchParams({
-        currentPage: currentPage,
-        pageSize: sPagination.pageSize
-      }));
+      this.fetch({ currentPage });
     },
 
     /**
@@ -363,7 +341,7 @@ export default create({
       const sortColumn = prop || '';
 
       this.$emit(EMIT_EVENTS.SORT_CHANGE, { column, prop, order: sortOrder });
-      this.fetch(this.__getFetchParams({ sortOrder, sortColumn }));
+      this.fetch({ sortOrder, sortColumn });
     },
 
     /**
@@ -392,6 +370,18 @@ export default create({
     },
 
     /**
+     * 处理行 classname 自定义冲突
+     * @private
+     */
+    __proxyUserRowClassName (rowClassName) {
+      if (isFunction(rowClassName)) {
+        this._rowClassName = rowClassName;
+      } else {
+        this._rowClassName = () => (rowClassName || '');
+      }
+    },
+
+    /**
      * 行的 className 的回调方法
      * @param {object} param - 参数
      * @private
@@ -400,7 +390,7 @@ export default create({
       const { selection } = this.$data;
       const klass = this._rowClassName({ row, rowIndex });
 
-      return selection.indexOf(row) > -1 ? `is-row-selected ${klass}` : klass;
+      return selection.indexOf(row) > -1 ? `is-selected ${klass}` : klass;
     },
 
     /**
@@ -409,7 +399,12 @@ export default create({
      * @private
      */
     __getFetchParams (defaultParams) {
-      const obj = this._fetchParams || createObj(null);
+      const obj = this._fetchParams || extend(createObj(null), {
+        currentPage: 1,
+        pageSize: this.sPagination.pageSize,
+        sortColumn: '',
+        sortOrder: ''
+      });
 
       if (isObject(defaultParams)) {
         extend(obj, defaultParams);
@@ -433,6 +428,23 @@ export default create({
         this.useRowChecked.checkedAll(sDataSource, checked, this.getTableRef(), selectable, isCheckStrictlyTable);
       }
       this.$emit(EMIT_EVENTS.SELECT_ALL, selection);
+    },
+
+    __setPageInfo (params) {
+      if (!isObject(params)) {
+        return;
+      }
+
+      const { sPagination } = this.$data;
+      const { currentPage, pageSize } = params;
+
+      if (isDef(currentPage) && sPagination.currentPage !== currentPage) {
+        sPagination.currentPage = currentPage;
+      }
+
+      if (isDef(pageSize) && sPagination.pageSize !== pageSize) {
+        sPagination.pageSize = pageSize;
+      }
     },
 
     /**
@@ -500,7 +512,7 @@ export default create({
           }
 
           if (type === 'index' && sPagination) {
-            newColumn.index = (index) => {
+            newColumn.index = index => {
               return (sPagination.currentPage - 1) * sPagination.pageSize + index + 1;
             };
           }
@@ -561,14 +573,34 @@ export default create({
     },
 
     /**
+     * 显示loading
+     * @public
+     */
+    showLoading () {
+      if (this.enableLoading && !this.sLoading) {
+        this.sLoading = true;
+      }
+    },
+
+    /**
+     * 关闭loading
+     * @public
+     */
+    closeLoading () {
+      if (this.enableLoading && this.sLoading) {
+        this.sLoading = false;
+      }
+    },
+
+    /**
      * 触发请求数据操作
-     * @param {array} params - 请求参数
+     * @param {Object} params - 请求参数
      * @public
      */
     fetch (params) {
       const self = this;
       const { dataSource: request } = self.$props;
-      const { sPagination, showLoading } = this.$data;
+      const { sPagination } = this.$data;
       let isDone = false;
 
       /** 接收数据 */
@@ -585,24 +617,19 @@ export default create({
           sPagination.total = total;
         }
 
-        if (showLoading) {
-          self.sLoading = false;
-        }
+        this.closeLoading();
 
         isDone = true;
       };
 
-      if (isUnDef(params) && sPagination) {
-        params = {
-          currentPage: 1,
-          pageSize: sPagination.pageSize
-        };
+      if (sPagination) {
+        this.__setPageInfo(params);
       }
 
       params = self.__getFetchParams(params);
 
       if (isFunction(request)) {
-        self.sLoading = true;
+        this.showLoading();
 
         const result = request(params, resolve, self);
         if (isPromise(result)) {
@@ -628,7 +655,7 @@ export default create({
   },
   render (h) {
     const { $data, $attrs, $slots, $listeners } = this;
-    const { sPagination, sColumns, sDataSource, showLoading, sLoading } = $data;
+    const { sPagination, sColumns, sDataSource, enableLoading, sLoading } = $data;
     const summary = $slots.summary;
     let header;
     let footer;
@@ -663,7 +690,6 @@ export default create({
     const tableProps = {
       class: componentName,
       props: {
-        rowKey: 'id',
         height: typeof $attrs.height === 'undefined' ? '100%' : null,
         data: sDataSource,
         ...$attrs,
@@ -678,8 +704,8 @@ export default create({
       ref: 'elTable'
     };
 
-    const directives = showLoading ? [
-      showLoading && {
+    const directives = enableLoading ? [
+      enableLoading && {
         name: 'loading',
         value: sLoading
       }

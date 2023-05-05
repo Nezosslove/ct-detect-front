@@ -48,6 +48,16 @@ export default {
           }
         },
         {
+          prop: 'isExport',
+          label: '是否支持导入导出数据',
+          minWidth: 200,
+          render: (h, { row }) => {
+            const isExport = row.isExport === '1';
+            return h('span', {
+            }, isExport ? '是' : '否');
+          }
+        },
+        {
           prop: 'sortOrder',
           label: '排序号',
           minWidth: 160,

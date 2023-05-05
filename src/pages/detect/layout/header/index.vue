@@ -1,11 +1,6 @@
 <template>
   <header class="layout-header">
-    <div class="header-logo">
-      <span>
-        <img src="../../img/logo.png">
-      </span>
-      <span class="title">试验检测平台</span>
-    </div>
+    <div></div>
     <div class="header-item-list">
       <div class="item avatar">
         <img src="../../img/avatar.png">
@@ -14,14 +9,14 @@
           <span>{{ personalMsg.loginName }}</span>
         </div>
       </div>
-      <div class="item">
-        <svg-icon fill="#122a88" :size="24" icon-class="icon_doc" @click="openDocDialog"></svg-icon>
+      <div class="item clickable">
+        <svg-icon fill="#2849BB" :size="24" icon-class="icon_doc" @click="openDocDialog"/>
       </div>
-      <div class="item" @click="openPasswordDialog">
-        <svg-icon fill="#122a88" :size="24" icon-class="icon_password"></svg-icon>
+      <div class="item clickable" @click="openPasswordDialog">
+        <svg-icon fill="#2849BB" :size="24" icon-class="icon_password"/>
       </div>
-      <div class="item" @click="logoutFn">
-        <svg-icon fill="#122a88" :size="24" icon-class="icon_logout"></svg-icon>
+      <div class="item clickable" @click="logoutFn">
+        <svg-icon fill="#2849BB" :size="24" icon-class="icon_logout"/>
       </div>
     </div>
     <ct-dialog
@@ -263,24 +258,11 @@ export default {
 .layout-header {
   display: flex;
   justify-content: space-between;
-  height: 80px;
+  flex-shrink: 0;
+  height: 56px;
   position: relative;
   z-index: 10;
-  box-shadow: 0 1px 4px rgba(#122a88, .14);
-}
-
-.header-logo {
-  display: flex;
-  align-items: center;
-  padding: 0 32px;
-
-  .title {
-    line-height: 1;
-    font-size: 28px;
-    font-weight: bold;
-    color: #40434A;
-    margin-left: 24px;
-  }
+  box-shadow: 0 1px 4px rgba(#2849BB, .14);
 }
 
 .header-item-list {
@@ -290,6 +272,9 @@ export default {
 
   .item {
     margin: 0 16px;
+    &.clickable {
+      cursor: pointer;
+    }
   }
 
   .avatar {
@@ -302,7 +287,7 @@ export default {
       margin-left: 8px;
 
       span:last-child {
-        color: #122a88;
+        color: #2849BB;
         margin-top: 4px;
       }
     }

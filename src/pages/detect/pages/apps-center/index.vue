@@ -55,7 +55,11 @@ export default {
     goto (route) {
       const url = route.redirect ? route.redirect : route.router;
 
-      window.open(`/detect${url}?code=${route.code}`);
+      if (url) {
+        window.open(`/detect${url}?code=${route.code}`);
+      } else {
+        this.$message.info('该模块尚未开发');
+      }
     }
   }
 };
@@ -78,7 +82,7 @@ export default {
     height: 200px;
     font-size: 14px;
     color: #fff;
-    background-color: #122a88;
+    background-color: #2849BB;
     margin-bottom: 20px;
     border-radius: 8px;
     overflow: hidden;

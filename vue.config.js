@@ -29,7 +29,8 @@ const css = [
  */
 const js = [
   `${getStaticRescourcesPrifix()}/static/plugin/ztree/jquery-3.6.0.min.js`,
-  `${getStaticRescourcesPrifix()}/static/plugin/ztree/index.js`
+  `${getStaticRescourcesPrifix()}/static/plugin/ztree/index.js`,
+  `${getStaticRescourcesPrifix()}/static/plugin/jessibuca/jessibuca.js`
 ];
 /**
  *获取静态资源的请求路径(开发环境与运行环境)
@@ -188,6 +189,8 @@ module.exports = {
   chainWebpack: (config) => {
     config.resolve.alias
       .set('@', resolve('src'));
+    config.resolve.alias
+      .set('@public', resolve('public'));
     config.module
       .rule('svg')
       .exclude.add(resolve('src/common/icons'))

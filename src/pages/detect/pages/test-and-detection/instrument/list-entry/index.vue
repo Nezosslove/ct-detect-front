@@ -7,83 +7,62 @@
       @selection-change="onSelectionChange"
     >
       <template v-slot:header>
-        <div class="t-layout-inline">
-          <div class="t-layout--auto">
+        <div class="mb-16">
+          <Authorized include="add" :canIAccess="actionButtons">
             <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
+          </Authorized>
+          <Authorized include="import" :canIAccess="actionButtons">
             <ProxyButton :code="$ActionTypes.IMPORT" @click="handleActions" />
+          </Authorized>
+          <Authorized include="export" :canIAccess="actionButtons">
             <ProxyButton :code="$ActionTypes.EXPORT" @click="handleActions" />
+          </Authorized>
+          <Authorized include="remove" :canIAccess="actionButtons">
             <ProxyButton :code="$ActionTypes.REMOVE" :disabled="hasSelection" @click="handleActions" />
-          </div>
-          <div class="t-layout--basis t-layout-inline">
-            <div>
-              <el-input
-                v-model="searchForm.search"
-                size="small"
-                @input="doQuery"
-              />
-            </div>
-            <el-popover
-              placement="bottom"
-              title="高级搜索"
-              width="800"
-              trigger="click"
-            >
-              <el-form
-                ref="search"
-                :model="searchForm"
-                label-position="right"
-                label-width="100px"
-                size="small"
-              >
-                <el-row :gutter="24">
-                  <el-col :span="12">
-                    <el-form-item label="名称" prop="name">
-                      <el-input v-model="searchForm.name" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12">
-                    <el-form-item label="编号" prop="code">
-                      <el-input v-model="searchForm.code" />
-                    </el-form-item>
-                  </el-col>
-                </el-row>
-                <el-row :gutter="24">
-                  <el-col :span="12">
-                    <el-form-item label="创建人" prop="createBy">
-                      <el-input v-model="searchForm.createBy" />
-                    </el-form-item>
-                  </el-col>
-                </el-row>
-                <el-row :gutter="24">
-                  <el-col :span="24">
-                    <div class="t-flex-end">
-                      <ProxyButton :code="$ActionTypes.RESET" @click="handleActions" />
-                      <ProxyButton :code="$ActionTypes.SEARCH" @click="handleActions" />
-                    </div>
-                  </el-col>
-                </el-row>
-              </el-form>
-              <ProxyButton class="t-ml-16" slot="reference" :code="$ActionTypes.ADVANCE_SEARCH" />
-            </el-popover>
-          </div>
+          </Authorized>
         </div>
+        <el-form
+          ref="search"
+          :model="searchForm"
+          size="small"
+          inline
+        >
+          <el-form-item class="mb--0" prop="name">
+            <el-input v-model="searchForm.name" placeholder="设备名称" />
+          </el-form-item>
+          <el-form-item class="mb--0" prop="code">
+            <el-input v-model="searchForm.code" placeholder="设备编号" />
+          </el-form-item>
+          <el-form-item class="mb--0" prop="deptName">
+            <el-input v-model="searchForm.deptName" placeholder="管理部门" />
+          </el-form-item>
+          <el-form-item class="mb--0">
+            <ProxyButton :code="$ActionTypes.SEARCH" @click="handleActions" />
+            <ProxyButton :code="$ActionTypes.RESET" @click="handleActions" />
+          </el-form-item>
+        </el-form>
       </template>
       <template v-slot:actions="{ row }">
-        <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
-        <ProxyButton :code="$ActionTypes.EDIT" type="text" @click="action => handleActions(action, row)" />
+        <Authorized include="show" :canIAccess="actionButtons">
+          <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
+        </Authorized>
+        <Authorized include="edit" :canIAccess="actionButtons">
+          <ProxyButton :code="$ActionTypes.EDIT" type="text" @click="action => handleActions(action, row)" />
+        </Authorized>
       </template>
     </ProxyTable>
+    <input ref="file" type="file" hidden @change="handleFileChange" accept=".xls,.xlsx" />
     <ct-dialog
-      :title="dialogTitle"
+      title="导入结果"
       :visible.sync="showDialog"
       :close-on-click-modal="false"
       width="70%"
       height="70%"
       @close="onDialogClose"
     >
-      <div class="t-layout">
-        <div class="t-layout--auto" v-if="importResult" style="font-size: 14px;">
-          <div style="margin: 16px 0;">成功：{{ importResult.successNum }}条, 失败：{{ importResult.failNum }}条</div>
+      <div v-if="importResult" class="t-layout">
+        <div class="t-layout--auto" style="font-size: 14px;">
+          <div style="margin: 16px 0;">新增：{{ importResult.addNum }}条, 更新：{{ importResult.updateNum }}条, 失败：{{ importResult.failNum }}条</div>
           <div style="line-height: 2;">导入失败的数据：</div>
           <table>
             <tr>
@@ -98,27 +77,6 @@
             </tr>
           </table>
         </div>
-        <template v-else>
-          <div class="t-layout--auto">
-            <span style="display: inline-block; color: #122a88; margin: 30px 0; cursor: pointer;" @click="downloadTemplate">下载导入模板</span>
-            <div>
-              <span style="color: red;">*</span>待导入的数据：
-              <label style="color: #122a88; cursor: pointer;">
-                上传
-                <input :value="fileValue" ref="file" type="file" hidden @change="handleFileChange" accept=".xls,.xlsx" />
-              </label>
-            </div>
-            <div v-if="file" style="margin: 14px;">
-              <div class="t-download-card">
-                <span>{{ file.name }}</span>
-                <span class="button-delete" @click="onFileDelete">删 除</span>
-              </div>
-            </div>
-          </div>
-          <div class="t-layout--basis t-dialog-footer">
-            <ProxyButton :code="$ActionTypes.SAVE" :show-icon="false" type="primary" @click="doSaveFile"></ProxyButton>
-          </div>
-        </template>
       </div>
     </ct-dialog>
   </div>

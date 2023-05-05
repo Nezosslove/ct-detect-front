@@ -70,7 +70,7 @@ export default {
     initTab (route) {
       const { name } = route;
 
-      if (name) {
+      if (name && name !== 'detect') {
         this.$store.dispatch('addTab', route);
       }
     },
@@ -164,7 +164,7 @@ export default {
     }
 
     &.is-active {
-      color: #122a88;
+      color: #2849BB;
       background-color: #ffffff;
       border-bottom-color: transparent;
     }

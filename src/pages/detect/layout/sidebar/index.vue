@@ -1,12 +1,18 @@
 <template>
   <div class="sidebar-container">
+    <div class="header-logo">
+      <span>
+        <svg-icon icon-class="logo" :size="24" fill="#fff"/>
+      </span>
+      <span class="title">试验检测平台</span>
+    </div>
     <el-scrollbar wrap-class="scrollbar-wrapper">
       <el-menu
         :default-active="activeMenu"
         :unique-opened="true"
         :collapse-transition="false"
         text-color="rgba(255, 255, 255, .76)"
-        active-text-color="#fed330"
+        active-text-color="#fff"
         mode="vertical"
       >
         <sidebar-item v-for="route in menu" :key="route.id" :item="route" :base-path="route.path" />
@@ -49,12 +55,32 @@ export default {
 
 <style lang="scss" scoped>
 @import "~@/pages/detect/css/variables.scss";
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 56px;
+  padding-left: 20px;
+
+  .title {
+    line-height: 1;
+    font-size: 22px;
+    font-weight: bold;
+    color: #fff;
+    margin-left: 8px;
+  }
+}
+
 .sidebar-container {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
   width: 256px;
   transition: width .28s;
   height: 100%;
   position: relative;
-  background-color: #122a88;
+  background-color: #2849BB;
   box-shadow: $boxShadow-bottom-right;
   ::v-deep .el-menu {
     border: none;
@@ -100,16 +126,28 @@ export default {
     }
   }
 
+  ::v-deep .nest-menu .custom-el-submenu__title {
+    padding-left: 14px;
+  }
+
   ::v-deep .el-submenu__title:focus,
   ::v-deep .el-submenu__title:hover,
   ::v-deep .el-menu-item:focus,
   ::v-deep .el-menu-item:hover {
-    background-color: rgba(#000, .24);
+    background-color: #3167CB;
+  }
+
+  ::v-deep .svg-icon {
+    margin-right: 8px;
+  }
+
+  ::v-deep .el-submenu__title i {
+    font-size: 14px;
+    color: #fff;
   }
 
   ::v-deep .el-menu-item.is-active {
-    background-color: rgba(#000, .24);
-    border-right: 3px solid #fed330;
+    background-color: #3167CB;
   }
 }
 </style>

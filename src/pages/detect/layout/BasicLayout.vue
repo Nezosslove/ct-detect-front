@@ -1,8 +1,8 @@
 <template>
   <div class="layout-app">
-    <LayoutHeader />
+    <LayoutSidebar />
     <main class="layout-main">
-      <LayoutSidebar />
+      <LayoutHeader />
       <div class="layout-content-wrapper">
         <LayoutTabs />
         <div class="layout-content">
@@ -30,17 +30,20 @@ export default {
 
 <style lang="scss" scoped>
 .layout-app {
-  height: 100%;
+  display: flex;
+  height: 100vh;
 }
 
 .layout-main {
+  flex: 1;
   display: flex;
-  height: calc(100% - 80px);
+  flex-direction: column;
+  min-width: 1%;
 }
 
 .layout-content-wrapper {
   flex: 1;
-  min-width: 1%;
+  min-height: 1%;
   padding: 16px;
   background-color: #F8F8F8;
   box-sizing: border-box;
