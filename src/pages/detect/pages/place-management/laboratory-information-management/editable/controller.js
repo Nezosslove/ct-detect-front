@@ -1,4 +1,4 @@
-import { LaboratoryInformationService } from '@/api/laboratory-information-management';
+import { LaboratoryInformationService } from '@/api/place-management/laboratory-information-management';
 import { validateRequired, validateNumeric } from '@/common/js/shared';
 
 export default {

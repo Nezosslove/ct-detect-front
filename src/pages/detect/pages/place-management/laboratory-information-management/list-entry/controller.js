@@ -1,5 +1,5 @@
 import * as echarts from 'echarts';
-import { LaboratoryInformationService } from '@/api/laboratory-information-management';
+import { LaboratoryInformationService } from '@/api/place-management/laboratory-information-management';
 import geoAtlas from '@public/geoAtlas.json';
 
 export default {
