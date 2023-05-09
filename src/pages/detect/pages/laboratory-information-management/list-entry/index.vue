@@ -22,7 +22,10 @@
           inline
         >
           <el-form-item class="mb--0" prop="deptName">
-            <el-input v-model="searchForm.deptName" placeholder="实验室名称" />
+            <el-input v-model="searchForm.deptName" placeholder="场所名称" />
+          </el-form-item>
+          <el-form-item class="mb--0" prop="type">
+            <el-input v-model="searchForm.type" placeholder="场所类型" />
           </el-form-item>
           <el-form-item class="mb--0" prop="location">
             <el-input v-model="searchForm.location" placeholder="所在地" />

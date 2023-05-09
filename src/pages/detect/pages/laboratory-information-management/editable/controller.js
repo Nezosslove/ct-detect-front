@@ -13,7 +13,9 @@ export default {
       disabled: true,
       formData: {},
       isLoading: false,
-      deptAuthorityTree: []
+      deptAuthorityTree: [],
+      typeList: [],
+      projectCompleteStatusList: []
     };
   },
   computed: {
@@ -24,6 +26,9 @@ export default {
       return {
         deptId: [
           validateRequired('change')
+        ],
+        type: [
+          validateRequired()
         ],
         location: [
           validateRequired()
@@ -39,6 +44,9 @@ export default {
         authorizationNum: [
           validateRequired(),
           validateNumeric()
+        ],
+        projectCompleteStatus: [
+          validateRequired()
         ]
       };
     },
@@ -72,10 +80,12 @@ export default {
       }
     },
     fmtResult (result) {
-      const { deptAuthorityTree, entity } = result;
+      const { deptAuthorityTree, entity, typeList, projectCompleteStatusList } = result;
 
       this.deptAuthorityTree = deptAuthorityTree;
       this.formData = entity;
+      this.typeList = typeList || [];
+      this.projectCompleteStatusList = projectCompleteStatusList || [];
     },
     async doShow ({ id }) {
       try {
