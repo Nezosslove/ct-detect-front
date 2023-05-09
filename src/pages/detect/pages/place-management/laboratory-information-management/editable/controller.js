@@ -120,6 +120,16 @@ export default {
       this.$refs.elForm.validate(async (valid) => {
         if (valid) {
           this.isLoading = true;
+          switch (this.formData.type) {
+            // 2023/5/9 暂时写死类型
+            case '实验室':
+              delete this.formData.projectCompleteStatus;
+              break;
+            case '监测项目':
+              delete this.formData.certifiedPersonNum;
+              delete this.formData.areaCovered;
+              delete this.formData.authorizationNum;
+          }
 
           const { data } = await LaboratoryInformationService.save(this.formData);
 

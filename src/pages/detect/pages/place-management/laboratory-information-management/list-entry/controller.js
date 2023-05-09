@@ -89,7 +89,8 @@ export default {
       record: {},
       searchForm: {
         location: '',
-        deptName: ''
+        deptName: '',
+        type: ''
       },
       selection: [],
       showDialog: false,
