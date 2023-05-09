@@ -1,5 +1,5 @@
 import * as echarts from 'echarts';
-import { LaboratoryInformationService } from '@/api/laboratory-information-management';
+import { LaboratoryInformationService } from '@/api/place-management/laboratory-information-management';
 import geoAtlas from '@public/geoAtlas.json';
 
 export default {
@@ -16,7 +16,12 @@ export default {
         },
         {
           prop: 'deptName',
-          label: '实验室名称',
+          label: '场所名称',
+          minWidth: 160
+        },
+        {
+          prop: 'type',
+          label: '场所类型',
           minWidth: 160
         },
         {
@@ -24,21 +29,21 @@ export default {
           label: '所在地',
           minWidth: 160
         },
-        {
-          prop: 'certifiedPersonNum',
-          label: '持证人员数',
-          minWidth: 160
-        },
-        {
-          prop: 'areaCovered',
-          label: '占地面积（m²）',
-          minWidth: 160
-        },
-        {
-          prop: 'authorizationNum',
-          label: '授权参数数量',
-          minWidth: 160
-        },
+        // {
+        //   prop: 'certifiedPersonNum',
+        //   label: '持证人员数',
+        //   minWidth: 160
+        // },
+        // {
+        //   prop: 'areaCovered',
+        //   label: '占地面积（m²）',
+        //   minWidth: 160
+        // },
+        // {
+        //   prop: 'authorizationNum',
+        //   label: '授权参数数量',
+        //   minWidth: 160
+        // },
         {
           prop: 'principal',
           label: '负责人',
@@ -84,7 +89,8 @@ export default {
       record: {},
       searchForm: {
         location: '',
-        deptName: ''
+        deptName: '',
+        type: ''
       },
       selection: [],
       showDialog: false,
