@@ -28,3 +28,7 @@ spec:
         backend:
           serviceName: ct-detect-front-detect
           servicePort: 31090
+      - path: /technologysupport(/|$)(.*)
+        backend:
+          serviceName: ct-detect-front-technologysupport
+          servicePort: 31090
