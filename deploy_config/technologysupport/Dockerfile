@@ -4,7 +4,7 @@ FROM nginx:1.21.6-alpine-perl
 ADD technologysupportfiles/appagreement.html /html/dist/appagreement.html
 ADD technologysupportfiles/appprivacy.html /html/dist/appprivacy.html
 # 使用自定义配置文件
-ADD deploy_config/login/nginx.conf /etc/nginx/nginx.conf
+ADD deploy_config/technologysupport/nginx.conf /etc/nginx/nginx.conf
 # 将日志信息挂在到 docker 日志输出
 RUN ln -sf /dev/stdout /var/log/nginx/access.log \
      && ln -sf /dev/stderr /var/log/nginx/error.log
