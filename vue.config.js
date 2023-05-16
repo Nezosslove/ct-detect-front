@@ -30,7 +30,9 @@ const css = [
 const js = [
   `${getStaticRescourcesPrifix()}/static/plugin/ztree/jquery-3.6.0.min.js`,
   `${getStaticRescourcesPrifix()}/static/plugin/ztree/index.js`,
-  `${getStaticRescourcesPrifix()}/static/plugin/jessibuca/jessibuca.js`
+  `${getStaticRescourcesPrifix()}/static/plugin/jessibuca/jessibuca.js`,
+  `${getStaticRescourcesPrifix()}/static/plugin/h265web/missile.js`,
+  `${getStaticRescourcesPrifix()}/static/plugin/h265web/h265webjs-v20221106.js`
 ];
 /**
  *获取静态资源的请求路径(开发环境与运行环境)
