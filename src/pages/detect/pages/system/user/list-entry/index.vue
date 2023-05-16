@@ -9,9 +9,15 @@
     <template v-slot:header>
       <div class="t-layout-inline">
         <div class="t-layout--auto">
-          <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
-          <ProxyButton :code="$ActionTypes.RESET_PASSWORD" :disabled="hasSelection" @click="handleActions" />
-          <ProxyButton :code="$ActionTypes.REMOVE" :disabled="hasSelection" @click="handleActions" />
+          <Authorized :include="$ActionTypes.ADD" :canIAccess="actionButtons">
+            <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
+          </Authorized>
+          <Authorized :include="$ActionTypes.RESET_PASSWORD" :canIAccess="actionButtons">
+            <ProxyButton :code="$ActionTypes.RESET_PASSWORD" :disabled="hasSelection" @click="handleActions" />
+          </Authorized>
+          <Authorized :include="$ActionTypes.REMOVE" :canIAccess="actionButtons">
+            <ProxyButton :code="$ActionTypes.REMOVE" :disabled="hasSelection" @click="handleActions" />
+          </Authorized>
         </div>
         <div class="t-layout--basis t-layout-inline">
           <div>
@@ -99,8 +105,12 @@
       </div>
     </template>
     <template v-slot:actions="{ row }">
-      <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
-      <ProxyButton :code="$ActionTypes.EDIT" type="text" @click="action => handleActions(action, row)" />
+      <Authorized :include="$ActionTypes.SHOW" :canIAccess="actionButtons">
+        <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
+      </Authorized>
+      <Authorized :include="$ActionTypes.EDIT" :canIAccess="actionButtons">
+        <ProxyButton :code="$ActionTypes.EDIT" type="text" @click="action => handleActions(action, row)" />
+      </Authorized>
     </template>
   </ProxyTable>
 </template>
