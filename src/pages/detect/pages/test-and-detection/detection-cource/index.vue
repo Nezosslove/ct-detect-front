@@ -1,8 +1,12 @@
 <template>
   <div class="t-layout">
     <div class="t-layout--basis t-mb-16">
-      <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
-      <ProxyButton :code="$ActionTypes.REMOVE" @click="handleActions" />
+      <Authorized :include="$ActionTypes.ADD" :canIAccess="actionButtons">
+        <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
+      </Authorized>
+      <Authorized :include="$ActionTypes.REMOVE" :canIAccess="actionButtons">
+        <ProxyButton :code="$ActionTypes.REMOVE" @click="handleActions" />
+      </Authorized>
     </div>
     <div class="t-layout--auto">
       <ProxySplitter class="t-h-100">
@@ -14,6 +18,7 @@
         <ListEntry
           ref="listEntry"
           :params="params"
+          @setActionButtons="setActionButtons"
           @dispatch="onDispatch"
         />
       </ProxySplitter>
@@ -50,7 +55,8 @@ export default {
     return {
       dialogTitle: '',
       showDialog: false,
-      params: {}
+      params: {},
+      actionButtons: []
     };
   },
   methods: {
@@ -95,6 +101,9 @@ export default {
     afterSave () {
       this.showDialog = false;
       this.$refs.listEntry.init();
+    },
+    setActionButtons (actionButtons) {
+      this.actionButtons = actionButtons || [];
     }
   }
 };

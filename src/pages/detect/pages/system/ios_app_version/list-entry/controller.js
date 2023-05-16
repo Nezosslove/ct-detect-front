@@ -42,7 +42,6 @@ export default {
         }
       ]),
       actionButtons: [],
-      classifyList: [],
       record: {},
       searchForm: {
         search: '',
