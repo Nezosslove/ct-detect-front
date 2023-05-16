@@ -27,14 +27,17 @@
           size="small"
           inline
         >
+          <el-form-item class="mb--0" prop="code">
+            <el-input v-model="searchForm.code" placeholder="设备编号" clearable/>
+          </el-form-item>
           <el-form-item class="mb--0" prop="name">
-            <el-input v-model="searchForm.name" placeholder="设备名称" />
+            <el-input v-model="searchForm.name" placeholder="设备名称" clearable/>
           </el-form-item>
           <el-form-item class="mb--0" prop="code">
-            <el-input v-model="searchForm.code" placeholder="设备编号" />
+            <el-input v-model="searchForm.brandModel" placeholder="品牌类型" clearable/>
           </el-form-item>
           <el-form-item class="mb--0" prop="deptName">
-            <el-input v-model="searchForm.deptName" placeholder="管理部门" />
+            <el-input v-model="searchForm.deptName" placeholder="所属机构" clearable/>
           </el-form-item>
           <el-form-item class="mb--0">
             <ProxyButton :code="$ActionTypes.SEARCH" @click="handleActions" />
