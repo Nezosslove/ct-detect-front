@@ -61,7 +61,7 @@
       height="650px"
       @close="onDialogClose"
     >
-      <FlvPlayer :url="videoURL" />
+      <FlvPlayer :url="videoURL" style="height: 100%;" />
     </ct-dialog>
   </div>
 </template>
