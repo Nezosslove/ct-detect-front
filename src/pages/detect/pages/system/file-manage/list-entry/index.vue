@@ -10,13 +10,22 @@
       <template v-slot:header>
         <div class="t-layout-inline">
           <div class="t-layout--auto">
-            <ProxyButton :code="$ActionTypes.ADD" text="上传" @click="handleActions" />
-            <ProxyButton :code="$ActionTypes.REMOVE" :disabled="hasSelection" @click="handleActions" />
+            <Authorized :include="$ActionTypes.ADD" :canIAccess="actionButtons">
+              <ProxyButton :code="$ActionTypes.ADD" text="上传" @click="handleActions" />
+            </Authorized>
+            <Authorized :include="$ActionTypes.REMOVE" :canIAccess="actionButtons">
+              <ProxyButton :code="$ActionTypes.REMOVE" :disabled="hasSelection" @click="handleActions" />
+            </Authorized>
+            <!-- <ProxyButton v-if="actionButtons.includes($ActionTypes.ADD)" :code="$ActionTypes.ADD" text="上传" @click="handleActions" /> -->
+            <!-- <ProxyButton v-if="actionButtons.includes($ActionTypes.REMOVE)" :code="$ActionTypes.REMOVE" :disabled="hasSelection" @click="handleActions" /> -->
           </div>
           <div class="t-layout--basis"></div>
         </div>
       </template>
       <template v-slot:actions="{ row }">
+        <Authorized :include="$ActionTypes.SHOW" :canIAccess="actionButtons">
+          <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
+        </Authorized>
         <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
       </template>
     </ProxyTable>

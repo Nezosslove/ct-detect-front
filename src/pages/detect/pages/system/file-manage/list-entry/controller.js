@@ -2,7 +2,8 @@ import uploadAPI from '@/api/upload';
 
 export default {
   props: {
-    modular: String
+    modular: String,
+    actionButtons: Array
   },
   data () {
     return {
@@ -38,7 +39,6 @@ export default {
           useSlot: true
         }
       ]),
-      actionButtons: [],
       record: {},
       selection: [],
       sessionId: ''

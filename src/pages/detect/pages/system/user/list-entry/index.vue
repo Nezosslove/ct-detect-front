@@ -12,7 +12,7 @@
           <Authorized :include="$ActionTypes.ADD" :canIAccess="actionButtons">
             <ProxyButton :code="$ActionTypes.ADD" @click="handleActions" />
           </Authorized>
-          <Authorized :include="$ActionTypes.RESET_PASSWORD" :canIAccess="actionButtons">
+          <Authorized include="resetPwd" :canIAccess="actionButtons">
             <ProxyButton :code="$ActionTypes.RESET_PASSWORD" :disabled="hasSelection" @click="handleActions" />
           </Authorized>
           <Authorized :include="$ActionTypes.REMOVE" :canIAccess="actionButtons">
