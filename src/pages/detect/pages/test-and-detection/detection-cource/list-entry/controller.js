@@ -95,7 +95,7 @@ export default {
       const { recordChartConfigId, searchForm } = this;
 
       try {
-        const { data } = await api.listJson({
+        const { data } = await api.listPage({
           pageNum,
           pageSize,
           sort: sortColumn,
@@ -109,6 +109,7 @@ export default {
           const { operateBtn, tableList } = data.data;
 
           this.actionButtons = Object.freeze(operateBtn || []);
+          this.$emit('setActionButtons', this.actionButtons);
           resolve({ data: Object.freeze(tableList), total: data.total });
         }
       } catch (e) {}

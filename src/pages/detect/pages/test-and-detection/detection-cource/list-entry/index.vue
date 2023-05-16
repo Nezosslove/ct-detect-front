@@ -19,8 +19,14 @@
           </div>
         </template>
         <template v-slot:actions="{ row }">
-          <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
-          <ProxyButton :code="$ActionTypes.EDIT" type="text" @click="action => handleActions(action, row)" />
+          <Authorized :include="$ActionTypes.SHOW" :canIAccess="actionButtons">
+            <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
+          </Authorized>
+          <Authorized :include="$ActionTypes.EDIT" :canIAccess="actionButtons">
+            <ProxyButton :code="$ActionTypes.EDIT" type="text" @click="action => handleActions(action, row)" />
+          </Authorized>
+          <!-- <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
+          <ProxyButton :code="$ActionTypes.EDIT" type="text" @click="action => handleActions(action, row)" /> -->
         </template>
       </ProxyTable>
     </div>

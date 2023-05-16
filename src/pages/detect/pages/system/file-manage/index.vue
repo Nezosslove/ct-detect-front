@@ -15,6 +15,7 @@
     <div class="t-layout--auto t-pl-16">
       <ListEntry
         ref="listEntry"
+        :actionButtons="actionButtons"
         :modular="activeValue"
         @dispatch="onDispatch"
       />
@@ -49,7 +50,8 @@ export default {
       dialogTitle: '',
       showDialog: false,
       modularDictList: [],
-      activeValue: ''
+      activeValue: '',
+      actionButtons: []
     };
   },
   created () {
@@ -103,13 +105,14 @@ export default {
       this.activeValue = value;
 
       try {
-        const { data } = await fileManageAPI.listJsonByModular({
+        const { data } = await fileManageAPI.listJsonBackByModular({
           modular: value
         });
 
         if (data.code === 200) {
-          const { entity } = data.data;
+          const { entity, operateBtn } = data.data;
 
+          this.actionButtons = Object.freeze(operateBtn);
           this.$refs.listEntry.init({ sessionId: entity.sessionId });
         }
       } catch (e) {}
