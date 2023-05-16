@@ -43,14 +43,22 @@
               @click="(action) => handleActions(action, row)"
             />
           </Authorized>
-          <Authorized include="remove" :canIAccess="actionButtons">
+          <Authorized include="show" :canIAccess="actionButtons">
             <ProxyButton
-              v-if="actionButtons.includes('remove')"
-              :code="$ActionTypes.REMOVE"
+              v-if="actionButtons.includes('show')"
+              :code="$ActionTypes.SHOW"
               type="text"
               @click="(action) => handleActions(action, row)"
             />
           </Authorized>
+<!--          <Authorized include="remove" :canIAccess="actionButtons">-->
+<!--            <ProxyButton-->
+<!--              v-if="actionButtons.includes('remove')"-->
+<!--              :code="$ActionTypes.REMOVE"-->
+<!--              type="text"-->
+<!--              @click="(action) => handleActions(action, row)"-->
+<!--            />-->
+<!--          </Authorized>-->
         </template>
       </ProxyTable>
     </div>
@@ -139,6 +147,7 @@ export default {
       const { $ActionTypes } = this;
       switch (action) {
         case $ActionTypes.ADD:
+        case $ActionTypes.SHOW:
         case $ActionTypes.EDIT:
           this.$emit('dispatch', { action, record });
           break;
