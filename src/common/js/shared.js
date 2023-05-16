@@ -112,6 +112,20 @@ export function validatePassword (rule, value, callback) {
   }
 }
 
+export function validateVersionNameFn (rule, value, callback) {
+  function validate (num) {
+    const reg = /^(\d+\.\d+\.\d+)$/;
+    return reg.test(num);
+  }
+  setTimeout(() => {
+    if (!validate(value) && value !== '' && value) {
+      callback(new Error('请输入版本号!'));
+    } else {
+      callback();
+    }
+  }, 500);
+};
+
 export function guid (prefix) {
   let uid = 0;
 
