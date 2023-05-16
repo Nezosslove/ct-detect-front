@@ -1,5 +1,9 @@
 import { LaboratoryInformationService } from '@/api/place-management/laboratory-information-management';
-import { validateRequired, validateNumeric } from '@/common/js/shared';
+import {
+  validateRequired,
+  validateNonNegativeFn,
+  validatePositiveDoubleNumberFn
+} from '@/common/js/shared';
 
 export default {
   props: {
@@ -16,6 +20,8 @@ export default {
       deptAuthorityTree: [],
       typeList: [],
       projectCompleteStatusList: []
+
+      // oldNum: ''
     };
   },
   computed: {
@@ -24,30 +30,31 @@ export default {
     },
     rules () {
       return {
-        deptId: [
-          validateRequired('change')
-        ],
-        type: [
-          validateRequired()
-        ],
-        location: [
-          validateRequired()
-        ],
+        deptId: [validateRequired('change')],
+        type: [validateRequired()],
+        location: [validateRequired()],
         certifiedPersonNum: [
           validateRequired(),
-          validateNumeric()
+          {
+            trigger: 'blur',
+            validator: validateNonNegativeFn
+          }
         ],
         areaCovered: [
           validateRequired(),
-          validateNumeric({ allowDot: true, message: '请输入0或正数，保留两位小数' })
+          {
+            trigger: 'blur',
+            validator: validatePositiveDoubleNumberFn
+          }
         ],
         authorizationNum: [
           validateRequired(),
-          validateNumeric()
+          {
+            trigger: 'blur',
+            validator: validateNonNegativeFn
+          }
         ],
-        projectCompleteStatus: [
-          validateRequired()
-        ]
+        projectCompleteStatus: [validateRequired()]
       };
     },
     enableCancelButton ({ currentStep }) {
@@ -80,7 +87,8 @@ export default {
       }
     },
     fmtResult (result) {
-      const { deptAuthorityTree, entity, typeList, projectCompleteStatusList } = result;
+      const { deptAuthorityTree, entity, typeList, projectCompleteStatusList } =
+        result;
 
       this.deptAuthorityTree = deptAuthorityTree;
       this.formData = entity;
@@ -131,7 +139,9 @@ export default {
               delete this.formData.authorizationNum;
           }
 
-          const { data } = await LaboratoryInformationService.save(this.formData);
+          const { data } = await LaboratoryInformationService.save(
+            this.formData
+          );
 
           if (data.code === 200) {
             this.$message.success('保存成功!');
@@ -154,5 +164,48 @@ export default {
     onTreeNodeChange (value, treeNodes) {
       this.formData.deptName = treeNodes[0] ? treeNodes[0].text : '';
     }
+
+    // inputNumber (item, field, integerLength, decimalLength) {
+    //   // 消除前缀0
+    //   function checkNumPrefix (string) {
+    //     let prefixIndex = 0;
+    //     for (let i = 0; i < string.length; i++) {
+    //       if (string[i] === '0') {
+    //         prefixIndex++;
+    //       } else if (string[i] === '.') {
+    //         break;
+    //       } else {
+    //         string = string.substr(prefixIndex);
+    //       }
+    //     }
+    //     return string;
+    //   }
+    //   if (!item[field]) return;
+    //   if (item[field] !== '0' && item[field] !== '0.' && !Number(item[field])) {
+    //     // 输入非数字，还原到修改前的值
+    //     this.$set(item, field, this.oldNum);
+    //     return;
+    //   }
+    //   const arr = item[field].split('.');
+    //   if (decimalLength > 0) {
+    //     // 浮点数
+    //     arr[0] = arr[0] && String(arr[0]).slice(0, integerLength);
+    //     arr[0] = checkNumPrefix(arr[0]);
+    //     arr[1] = arr[1] && String(arr[1]).slice(0, decimalLength);
+    //     if (!arr[1]) {
+    //       // 输入小数点，没有小数位时
+    //       const resultValue = item[field].includes('.') ? arr[0] + '.' : arr[0];
+    //       this.$set(item, field, resultValue);
+    //     } else {
+    //       this.$set(item, field, arr.join('.'));
+    //     }
+    //   } else {
+    //     // 整数
+    //     let val = String(arr[0]).slice(0, integerLength);
+    //     val = checkNumPrefix(val);
+    //     this.$set(item, field, String(val));
+    //   }
+    //   this.oldNum = item[field];
+    // }
   }
 };
