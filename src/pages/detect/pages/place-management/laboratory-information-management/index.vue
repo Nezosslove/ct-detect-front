@@ -20,8 +20,8 @@
 </template>
 
 <script>
-import ListEntry from './list-entry';
-import Editable from './editable';
+import ListEntry from './list-entry/index';
+import Editable from './editable/index';
 
 export default {
   name: 'index',

@@ -1,4 +1,4 @@
-import { LaboratoryInformationService } from '@/api/laboratory-information-management';
+import { LaboratoryInformationService } from '@/api/place-management/laboratory-information-management';
 import { validateRequired, validateNumeric } from '@/common/js/shared';
 
 export default {
@@ -13,7 +13,9 @@ export default {
       disabled: true,
       formData: {},
       isLoading: false,
-      deptAuthorityTree: []
+      deptAuthorityTree: [],
+      typeList: [],
+      projectCompleteStatusList: []
     };
   },
   computed: {
@@ -24,6 +26,9 @@ export default {
       return {
         deptId: [
           validateRequired('change')
+        ],
+        type: [
+          validateRequired()
         ],
         location: [
           validateRequired()
@@ -39,6 +44,9 @@ export default {
         authorizationNum: [
           validateRequired(),
           validateNumeric()
+        ],
+        projectCompleteStatus: [
+          validateRequired()
         ]
       };
     },
@@ -72,10 +80,12 @@ export default {
       }
     },
     fmtResult (result) {
-      const { deptAuthorityTree, entity } = result;
+      const { deptAuthorityTree, entity, typeList, projectCompleteStatusList } = result;
 
       this.deptAuthorityTree = deptAuthorityTree;
       this.formData = entity;
+      this.typeList = typeList || [];
+      this.projectCompleteStatusList = projectCompleteStatusList || [];
     },
     async doShow ({ id }) {
       try {
@@ -110,6 +120,16 @@ export default {
       this.$refs.elForm.validate(async (valid) => {
         if (valid) {
           this.isLoading = true;
+          switch (this.formData.type) {
+            // 2023/5/9 暂时写死类型
+            case '实验室':
+              delete this.formData.projectCompleteStatus;
+              break;
+            case '监测项目':
+              delete this.formData.certifiedPersonNum;
+              delete this.formData.areaCovered;
+              delete this.formData.authorizationNum;
+          }
 
           const { data } = await LaboratoryInformationService.save(this.formData);
 
