@@ -99,9 +99,9 @@ export default {
       const { $ActionTypes } = this;
 
       switch (action) {
-        // case $ActionTypes.SHOW:
-        //   this.doShow(record);
-        //   break;
+        case $ActionTypes.SHOW:
+          this.doShow(record);
+          break;
         case $ActionTypes.ADD:
           this.doAdd(record);
           break;
@@ -121,16 +121,16 @@ export default {
         ...formData
       };
     },
-    // async doShow ({ id }) {
-    //   try {
-    //     const { data } = await api.show({ id });
-    //
-    //     if (data.code === 200) {
-    //       this.fmtResult(data.data);
-    //       this.disabled = true;
-    //     }
-    //   } catch (e) {}
-    // },
+    async doShow ({ id }) {
+      try {
+        const { data } = await api.show({ id });
+
+        if (data.code === 200) {
+          this.fmtResult(data.data);
+          this.disabled = true;
+        }
+      } catch (e) {}
+    },
     async doAdd () {
       try {
         const { data } = await api.add();
