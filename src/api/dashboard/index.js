@@ -1,8 +1,6 @@
 import { get, postAsRequestBody } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 
-const prefix = `${constant.systemCode.back}/testdetect/instrument`;
-
 export default {
   /** 母体信息总览 */
   getMaternal: obj => get(`${constant.systemCode.back}/testdetect/boardset/maternal`, obj, false),
@@ -20,8 +18,8 @@ export default {
   getLaboratoryInfo: obj => get(`${constant.systemCode.back}/laboratorymanager/listJson`, obj, false),
 
   /** 删除角色信息 */
-  remove: obj => postAsRequestBody(`${prefix}/remove`, obj, false),
+  edit: obj => get(`${constant.systemCode.back}/testdetect/boardset/edit`, obj, true),
 
-  /** 保存角色信息 */
-  save: obj => postAsRequestBody(`${prefix}/save`, obj, false)
+  /** 保存 */
+  save: obj => postAsRequestBody(`${constant.systemCode.back}/testdetect/boardset/save`, obj, true)
 };
