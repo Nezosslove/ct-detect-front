@@ -112,6 +112,34 @@ export function validatePassword (rule, value, callback) {
   }
 }
 
+export function validatePositiveDoubleNumberFn (rule, value, callback) {
+  function validate (num) {
+    const reg = /^[1-9]\d*(\.\d{2})?$|^0(\.\d{2})?$/;
+    return reg.test(num);
+  }
+  setTimeout(() => {
+    if ((!validate(value) && value !== '' && value)) {
+      callback(new Error('请输入正整数或两位小数'));
+    } else {
+      callback();
+    }
+  });
+}
+
+export function validateNonNegativeFn (rule, value, callback) {
+  function validate (num) {
+    const reg = /^(?:0|([1-9]\d*))$/;
+    return reg.test(num);
+  }
+  setTimeout(() => {
+    if (!validate(value) && value !== '' && value) {
+      callback(new Error('请输入非负整数!'));
+    } else {
+      callback();
+    }
+  }, 500);
+}
+
 export function validateVersionNameFn (rule, value, callback) {
   function validate (num) {
     const reg = /^(\d+\.\d+\.\d+)$/;
@@ -124,7 +152,7 @@ export function validateVersionNameFn (rule, value, callback) {
       callback();
     }
   }, 500);
-};
+}
 
 export function guid (prefix) {
   let uid = 0;
