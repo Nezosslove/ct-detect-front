@@ -16,11 +16,11 @@ export default {
     async downloads (app) {
       console.log(app);
       if (app === 'ios') {
-        const { data } = await api.ioserweima.getErWeiMa();
+        const { data } = await api.getErWeiMa();
         const iosDownloadLink = data.data;
         window.location.href = iosDownloadLink;
       } else {
-        const { data } = await api.ioserweima.androidDownloadLink();
+        const { data } = await api.androidDownloadLink();
         const androidDownloadLink = data.data;
         window.location.href = androidDownloadLink;
       }
