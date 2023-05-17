@@ -88,7 +88,7 @@ export default {
 
       const { scopeType, userIds, roleIds } = entity;
 
-      if (scopeType === '1') {
+      if (scopeType === '0') {
         let checkNodes = [];
 
         if (userIds) {
@@ -112,7 +112,7 @@ export default {
       let userIds = '';
       let roleIds = '';
 
-      if (formData.scopeType === '1') {
+      if (formData.scopeType === '0') {
         const checkedNodes = this.$refs.elTree.getCheckedNodes() || [];
 
         if (checkedNodes.length === 0) {
