@@ -26,7 +26,6 @@
         <Authorized :include="$ActionTypes.SHOW" :canIAccess="actionButtons">
           <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
         </Authorized>
-        <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
       </template>
     </ProxyTable>
     <div style="position: absolute; top: 0; left: -9999px; visibility: hidden;">
