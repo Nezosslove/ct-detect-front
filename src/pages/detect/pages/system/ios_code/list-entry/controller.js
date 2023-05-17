@@ -1,4 +1,4 @@
-// import api from '@/api/back/ios_code';
+import api from '@/api/back/ios_code';
 
 export default {
   data () {
@@ -13,8 +13,17 @@ export default {
   methods: {
     init () {
     },
-    downloads (app) {
+    async downloads (app) {
       console.log(app);
+      if (app === 'ios') {
+        const { data } = await api.ioserweima.getErWeiMa();
+        const iosDownloadLink = data.data;
+        window.location.href = iosDownloadLink;
+      } else {
+        const { data } = await api.ioserweima.androidDownloadLink();
+        const androidDownloadLink = data.data;
+        window.location.href = androidDownloadLink;
+      }
     }
   }
 };

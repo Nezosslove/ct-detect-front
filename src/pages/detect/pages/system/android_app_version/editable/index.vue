@@ -61,10 +61,10 @@
           <el-col :span="24">
             <el-form-item label="权限用户" prop="scopeType">
               <el-radio-group v-model="formData.scopeType" :disabled="disabled">
-                <el-radio label="0">全部人员</el-radio>
-                <el-radio label="1">部分人员</el-radio>
+                <el-radio label="1">全部人员</el-radio>
+                <el-radio label="0">部分人员</el-radio>
               </el-radio-group>
-              <div v-if="formData.scopeType === '1'">
+              <div v-if="formData.scopeType === '0'">
                 <el-radio-group v-model="treeType" @change="handleTypeChange" :disabled="disabled">
                   <el-radio label="role">角色</el-radio>
                   <el-radio label="user">人员</el-radio>
