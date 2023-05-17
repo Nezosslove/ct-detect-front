@@ -14,19 +14,30 @@ export default {
           type: 'index'
         },
         {
-          prop: 'name',
-          label: '设备名称',
-          minWidth: 160
-        },
-        {
           prop: 'code',
           label: '设备编号',
           minWidth: 160,
           sortable: true
         },
         {
+          prop: 'name',
+          label: '设备名称',
+          minWidth: 160
+        },
+        {
+          prop: 'brandModel',
+          label: '品牌型号',
+          minWidth: 160
+        },
+        {
+          prop: 'purchasingDate',
+          label: '购买日期',
+          minWidth: 160,
+          sortable: true
+        },
+        {
           prop: 'deptName',
-          label: '管理部门',
+          label: '所属机构',
           minWidth: 160
         },
         {

@@ -8,7 +8,7 @@ export default {
   getTree: obj => get(`${prefix}/getTree`, obj, true),
 
   /** 获取角色信息列表 */
-  listJson: obj => get(`${prefix}/listJson`, obj, true),
+  listPage: obj => get(`${prefix}/listPage`, obj, true),
 
   /** 查看角色信息 */
   show: obj => get(`${prefix}/show`, obj, true),
