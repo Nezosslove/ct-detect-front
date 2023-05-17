@@ -140,7 +140,7 @@ export default {
       }).then(async () => {
         const { data } = await api.remove(selection);
 
-        if (data.code === 200) {
+        if (data.code === 200 || data.code === 201) {
           this.$message.success('删除成功!');
           this.selection = [];
           this.init();
