@@ -1,12 +1,14 @@
-import { postAsRequestBody, postAsFormData } from '@/common/js/httpMethods';
+import { postAsFormData } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 
-const prefix = `${constant.systemCode.back}/sys/bs/version/ios`;
-
 export default {
+  // token
+  token: obj => postAsFormData(`${constant.systemCode.back}/sys/bs/version/ios/open/token`, obj, true),
   /** ios */
-  getErWeiMa: obj => postAsFormData(`${prefix}/getErWeiMa`, obj, true),
+  getErWeiMa: obj => postAsFormData(`${constant.systemCode.back}/sys/bs/version/ios/open/getErWeiMa`, obj, true),
 
   /** 安卓 */
-  androidDownloadLink: obj => postAsRequestBody(`${prefix}/androidDownloadLink`, obj, true)
+  androidDownloadLink: obj => postAsFormData(`${constant.systemCode.back}/sys/bs/version/android/open/androidDownloadLink`, obj, true),
+  /** 安卓 附件 */
+  getPreviewUrl: obj => postAsFormData(`${constant.systemCode.upload}/file/open/getPreviewUrl`, obj, true)
 };
