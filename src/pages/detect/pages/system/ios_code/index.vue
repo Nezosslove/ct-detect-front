@@ -1,5 +1,5 @@
 <template>
-  <section class="t-layout">
+  <section class="h-full w-full">
     <ListEntry
       ref="listEntry"
     />

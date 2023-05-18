@@ -12,8 +12,7 @@ function resolve (dir) {
 }
 const systemList = new Map([
   ['login', '登录页'],
-  ['detect', '试验检测平台'],
-  ['ioscode', 'app下载']
+  ['detect', '试验检测平台']
 ]);
 /**
  * 静态公共css文件
