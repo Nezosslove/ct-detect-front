@@ -52,6 +52,7 @@
               <ct-uploader
                 v-model="formData.sessionId"
                 :disabled="disabled"
+                :needToConfirm="false"
                 bucket="detectpublic"
               />
             </el-form-item>
