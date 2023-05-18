@@ -45,6 +45,9 @@ export default {
         case $ActionTypes.EDIT:
           this.openEditableDialog(this.params, '编辑');
           break;
+        case $ActionTypes.SHOW:
+          this.openEditableDialog(this.params, '编辑');
+          break;
         case $ActionTypes.ADD:
           this.openEditableDialog(this.params, '新增');
           break;
