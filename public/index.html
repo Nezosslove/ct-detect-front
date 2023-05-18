@@ -21,7 +21,6 @@
         const reg = /[?&][^?&]+=[^?&]+/g;
         let arr = url.match(reg);
         if (arr === null) { // 无参数
-          // window.open(redirectUrl, '_self');
           window.open('/login', '_self'); // 跳转
         } else {
           arr.forEach(function (item) {

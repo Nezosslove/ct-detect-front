@@ -19,19 +19,22 @@ export default {
       }
     },
     async downloads (app) {
-      console.log(app);
       if (app === 'ios') {
         const { data } = await api.getErWeiMa({ dt: this.token }, true);
-        const iosDownloadLink = data.data;
-        window.location.href = iosDownloadLink;
+        if (data.code === 200) {
+          const iosDownloadLink = data.data;
+          window.location.href = iosDownloadLink;
+        }
       } else {
         const { data } = await api.androidDownloadLink({ dt: this.token }, true);
-        const { entity } = data.data;
-        if (entity && entity.sessionId) {
-          await this.getPreviewUrl(entity.sessionId);
+        if (data.code === 200) {
+          const { entity } = data.data;
+          if (entity && entity.sessionId) {
+            await this.getPreviewUrl(entity.sessionId);
+          } else {
+            this.$message.error('缺失安装包！');
+          }
         }
-        // const androidDownloadLink = data.data;
-        // window.location.href = androidDownloadLink;
       }
     },
     async getPreviewUrl (sessionId) {

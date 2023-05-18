@@ -3,7 +3,12 @@ const constants = {
     'authority/oauth/token',
     'back/testdetect/document/listJsonByModular',
     'upload/file/findBySessionId',
-    'upload/file/getPreviewUrl'
+    'upload/file/getPreviewUrl',
+    // app二维码
+    'back/sys/bs/version/ios/open/token',
+    'back/sys/bs/version/android/open/androidDownloadLink',
+    'back/sys/bs/version/ios/open/getErWeiMa',
+    'upload/file/open/getPreviewUrl'
   ],
   systemCode: { // 系统编码 也是请求前缀
     back: 'back', // 控制中心
