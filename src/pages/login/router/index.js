@@ -2,7 +2,6 @@ import Vue from 'vue';
 import VueRouter from 'vue-router';
 
 Vue.use(VueRouter);
-const whiteRouter = ['/ioscode'];
 const routes = [
   {
     path: '/',
@@ -19,6 +18,11 @@ const routes = [
         path: '/login/index',
         name: 'loginPage',
         component: () => import('@/pages/login/pages/login/index.vue')
+      },
+      {
+        path: '/login/appDownload',
+        name: 'appDownload',
+        component: () => import('@/pages/detect/pages/system/ios_code/index')
       }
     ]
   }
@@ -28,13 +32,6 @@ const router = new VueRouter({
   mode: 'history',
   base: process.env.BASE_URL,
   routes
-});
-router.beforeEach((to, from, next) => {
-  if (whiteRouter.includes(to.path)) {
-    window.open('/ioscode', '_self');
-  } else {
-    next();
-  }
 });
 
 export default router;
