@@ -10,7 +10,7 @@
       <div class="w-full px-8 flex justify-center items-center app-border" @click="downloads('ios')">
         <!-- <img src="../img/iphone.png" width="40" heigth="40"/> -->
         <svg-icon :size=40 fill="#000000" icon-class="ios"></svg-icon>
-        <div class="ml-8">Iphone下载</div>
+        <div class="ml-8">IPhone下载</div>
       </div>
     </div>
   </div>

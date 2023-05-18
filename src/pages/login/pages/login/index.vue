@@ -54,7 +54,7 @@
       </div>
       <div class="app-code">
         <div class="app-code-picture">
-          <img :src="codeURL" draggable="false">
+          <img src="./ios.png" draggable="false">
         </div>
         <div class="app-code-title">下载试验检测app</div>
       </div>
@@ -70,9 +70,9 @@
 import userApi from '@/api/back/user';
 import JSEncrypt from 'jsencrypt/bin/jsencrypt';
 import { setTokenInCookie, setRefreshToken } from '@/common/js/auth';
-import fileManageAPI from '@/api/back/file-manage';
-import uploadAPI from '@/api/upload';
-import { isDef } from '@/common/js/shared';
+// import fileManageAPI from '@/api/back/file-manage';
+// import uploadAPI from '@/api/upload';
+// import { isDef } from '@/common/js/shared';
 import storage from '@/common/js/storage';
 
 const p250 = '30819f300d06092a864886f70d010101050003818d0030818902818100b317ef1b198d98234d340dae2461d03ba7b5d22f30f7de87daee8ce2c0c40b2941f80e818bc62fa4daae5a7b5d05b7c9a7cb40a2c5598bcf3f5f0cf7c39aed795714715f9461be1308e9f1724cde862000f5ea7e796d50cad8a6f6d540cf986f266cfa2b622657af11e858b108c21d3554f32dcf377604b2b022ef68aa66cb9f0203010001';
@@ -119,8 +119,8 @@ export default {
       redirect: undefined,
       otherQuery: {},
       remember: false,
-      logoURL: '',
-      codeURL: ''
+      logoURL: ''
+      // codeURL: ''
     };
   },
   watch: {
@@ -136,12 +136,12 @@ export default {
     }
   },
   created () {
-    this.getFileURL('PC登录页logo', (url) => {
-      this.logoURL = url;
-    });
-    this.getFileURL('APP下载二维码', (url) => {
-      this.codeURL = url;
-    });
+    // this.getFileURL('PC登录页logo', (url) => {
+    //   this.logoURL = url;
+    // });
+    // this.getFileURL('APP下载二维码', (url) => {
+    //   this.codeURL = url;
+    // });
   },
   mounted () {
     const remember = storage.get('remember');
@@ -166,39 +166,39 @@ export default {
     }
   },
   methods: {
-    async getFileURL (modular, callback) {
-      let result;
+    // async getFileURL (modular, callback) {
+    //   let result;
 
-      try {
-        const { data } = await fileManageAPI.listJsonByModular({ modular });
+    //   try {
+    //     const { data } = await fileManageAPI.listJsonByModular({ modular });
 
-        if (data.code === 200 && isDef(result = data.data) && isDef(result = result.entity)) {
-          result = result.sessionId;
-        }
+    //     if (data.code === 200 && isDef(result = data.data) && isDef(result = result.entity)) {
+    //       result = result.sessionId;
+    //     }
 
-        if (!result) {
-          return;
-        }
+    //     if (!result) {
+    //       return;
+    //     }
 
-        const { data: d } = await uploadAPI.findBySessionId({ sessionId: result });
+    //     const { data: d } = await uploadAPI.findBySessionId({ sessionId: result });
 
-        if (d.code === 200 && isDef(result = d.data) && isDef(result = result[0])) {
-          result = result.id;
-        }
+    //     if (d.code === 200 && isDef(result = d.data) && isDef(result = result[0])) {
+    //       result = result.id;
+    //     }
 
-        if (!result) {
-          return;
-        }
+    //     if (!result) {
+    //       return;
+    //     }
 
-        const { data: d2 } = await uploadAPI.getPreviewUrl({ attachmentId: result });
+    //     const { data: d2 } = await uploadAPI.getPreviewUrl({ attachmentId: result });
 
-        if (d2.code === 200) {
-          callback && callback(result = d2.data.url);
-        }
-      } catch (e) {}
+    //     if (d2.code === 200) {
+    //       callback && callback(result = d2.data.url);
+    //     }
+    //   } catch (e) {}
 
-      return result;
-    },
+    //   return result;
+    // },
     /**
      *加密
      *@author chenguang

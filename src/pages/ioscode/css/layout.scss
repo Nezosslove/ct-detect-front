@@ -1,0 +1,37 @@
+@import "variables";
+.module-container { // 模块容器
+    display: flex;
+    height: 100%;
+    .left { // 左侧导航
+      width: 250px;
+      box-shadow: $boxShadow;
+      border-radius: $borderRadius;
+      .tree-container {
+        height: $pageContentHeight;
+        background-color: $backgroundColor;
+        border-radius: $borderRadius;
+        .search-tree {
+        }
+        .tree-scrollbar {
+          margin-left: 8px;
+          width: calc(100% - 8px);
+          height: calc(100vh - 180px); // 100 + 16 + 40 + 4 + 4 + 16
+          .el-scrollbar__wrap {
+            overflow-x: hidden;
+          }
+          .el-tree {
+            background-color: $backgroundColor;
+          }
+        }
+      }
+    }
+    .right { // 右侧内容
+      margin-left: 10px;
+      padding: 16px;
+      width: calc(100% - 250px);
+      background-color: $backgroundColor;
+      border-radius: $borderRadius;
+      box-shadow: $boxShadow;
+      overflow-y: auto;
+    }
+}

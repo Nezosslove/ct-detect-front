@@ -17,12 +17,18 @@
       function paramsMap() {
         const url = window.location.href;
         let redirectUrl = window.location.pathname;
+        console.log('url, redirectUrl', url, redirectUrl);
         const obj = {};
         const reg = /[?&][^?&]+=[^?&]+/g;
         let arr = url.match(reg);
         if (arr === null) { // 无参数
           // window.open(redirectUrl, '_self');
-          window.open('/login', '_self'); // 跳转
+          if (redirectUrl === '/ioscode')
+          {
+            window.open('/ioscode', '_self'); // 跳转
+          } else {
+            window.open('/login', '_self'); // 跳转
+          }
         } else {
           arr.forEach(function (item) {
             const tempArr = item.substring(1).split('=')
