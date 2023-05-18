@@ -395,7 +395,7 @@ export function downloadFile (item) {
         if (res.data.code === constant.responseCode.OK) {
           const token = res.data.data;
           const url = process.env.NODE_ENV !== 'development' ? process.env.VUE_APP_BASE_URL : `http://${process.env.VUE_APP_BASE_URL}`;
-          window.open(`${url}${constant.systemCode.upload}/file/download?id=${item.id}&dt=${token}`, '_blank');
+          window.open(`${url}/${constant.systemCode.upload}/file/download?id=${item.id}&dt=${token}`, '_blank');
         }
       });
     } else if (data.code === constant.responseCode.FILE_MERGE) {
