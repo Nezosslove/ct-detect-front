@@ -45,38 +45,38 @@ export default {
 
       this.destroyPlayer();
 
-      const player = this.player = window.new265webjs(this.url, {
-        player: 'glplayer',
-        width: 460,
-        height: 260,
-        token: 'base64:QXV0aG9yOmNoYW5neWFubG9uZ3xudW1iZXJ3b2xmLEdpdGh1YjpodHRwczovL2dpdGh1Yi5jb20vbnVtYmVyd29sZixFbWFpbDpwb3JzY2hlZ3QyM0Bmb3htYWlsLmNvbSxRUTo1MzEzNjU4NzIsSG9tZVBhZ2U6aHR0cDovL3h2aWRlby52aWRlbyxEaXNjb3JkOm51bWJlcndvbGYjODY5NCx3ZWNoYXI6bnVtYmVyd29sZjExLEJlaWppbmcsV29ya0luOkJhaWR1',
-        extInfo: {
-          probeSize: 8192,
-          ignoreAudio: 0,
-          coreProbePart: 0.1,
-          autoPlay: true,
-          cacheLength: 50,
-          rawFps: 24
-        }
+      const isDev = process.env.NODE_ENV === 'development';
+
+      Promise.resolve().then(() => {
+        this.player = new window.Jessibuca(
+          Object.assign(
+            {
+              container: this.$refs.container,
+              videoBuffer: 0.8,
+              decoder: '/static/plugin/jessibuca/decoder.js',
+              loadingText: '加载中',
+              debug: isDev,
+              supportDblclickFullscreen: true
+            },
+            options
+          )
+        );
+
+        this.play();
+
+        this.player.on('play', () => {
+          this.playing = true;
+        });
+
+        this.player.on('pause', () => {
+          this.playing = false;
+        });
       });
-
-      player.do();
-
-      player.play();
-
-      /** true: playing / false: paused */
-      player.onPlayState = state => {
-        this.playing = state;
-      };
-    },
-
-    fullScreen () {
-      this.player.fullScreen();
     },
 
     destroyPlayer () {
       if (this.player) {
-        this.player.release();
+        this.player.destroy();
         this.playing = false;
         this.player = null;
       }
@@ -84,8 +84,7 @@ export default {
 
     play () {
       if (this.player && this.url) {
-        this.player.play();
-        this.fullScreen();
+        this.player.play(this.url);
       }
     },
 
