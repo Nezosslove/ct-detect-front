@@ -20,13 +20,13 @@ export default {
     },
     async downloads (app) {
       if (app === 'ios') {
-        const { data } = await api.getErWeiMa({ dt: this.token }, true, { hello: '11' });
+        const { data } = await api.getErWeiMa({ dt: this.token }, true);
         if (data.code === 200) {
           const iosDownloadLink = data.data;
           window.location.href = iosDownloadLink;
         }
       } else {
-        const { data } = await api.androidDownloadLink({ dt: this.token }, true, { hello: '11' });
+        const { data } = await api.androidDownloadLink({ dt: this.token }, true);
         if (data.code === 200) {
           const { entity } = data.data;
           if (entity && entity.sessionId) {
