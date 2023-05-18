@@ -1,5 +1,6 @@
 <template>
   <div class="flex">
+    <div class="shrink-0"><Player /></div>
     <div class="shrink-0" style="width: 240px;"></div>
     <div class="grow">
       <MonitoringPlanScene
@@ -12,11 +13,13 @@
 
 <script>
 import MonitoringPlanScene from '@/components/monitoring-plan-scene';
+import Player from '@/components/player';
 
 export default {
   name: 'index',
   components: {
-    MonitoringPlanScene
+    MonitoringPlanScene,
+    Player
   },
   data () {
     return {

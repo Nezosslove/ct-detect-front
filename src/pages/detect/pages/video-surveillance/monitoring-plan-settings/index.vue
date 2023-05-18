@@ -1,6 +1,15 @@
 <template>
   <div class="flex">
-    <div class="shrink-0" style="width: 240px;"></div>
+    <div class="shrink-0" style="width: 240px;">
+      <ProxyTree
+        ref="proxyTree"
+        :setting="setting"
+        :dataSource="dataSource"
+        transform
+        @click="onNodeClick"
+        @register="onRegister"
+      />
+    </div>
     <div class="grow">
       <MonitoringPlanScene
         editable
@@ -35,6 +44,7 @@
 
 <script>
 import MonitoringPlanScene from '@/components/monitoring-plan-scene';
+import { MonitoringPlanSettingService } from '@/api/video-surveillance/monitoring-plan-settings';
 
 export default {
   name: 'index',
@@ -51,12 +61,59 @@ export default {
     this.channelListCopy = [...data];
 
     return {
+      dataSource: [],
+      setting: {},
       cameraId: '',
       cameraTypeList: [],
       channelList: [...data]
     };
   },
+  mounted () {
+    this.getTree();
+  },
   methods: {
+    async getTree () {
+      try {
+        const { data } = await MonitoringPlanSettingService.getTree();
+
+        if (data.code === 200) {
+          this.dataSource = Object.freeze(data.data.list || []);
+        }
+      } catch (e) {}
+    },
+
+    async getVideoRecorderManager (deptId) {
+      try {
+        const { data } = await MonitoringPlanSettingService.getVideoRecorderManager({ deptId });
+
+        if (data.code === 200) {
+          //
+        }
+      } catch (e) {}
+    },
+
+    async getCameraChannelListSet (floorAreaSettingId) {
+      try {
+        const { data } = await MonitoringPlanSettingService.getCameraChannelListSet({ floorAreaSettingId });
+
+        if (data.code === 200) {
+          //
+        }
+      } catch (e) {}
+    },
+
+    onNodeClick (e, treeId, treeNode) {
+      if (treeNode.type === 'FloorAreaSetting') {
+        const parent = treeNode.getParentNode();
+
+        this.getCameraChannelListSet(treeNode.id);
+        parent && this.getVideoRecorderManager(parent.sourceId);
+      }
+      console.log(treeNode);
+    },
+
+    onRegister () {},
+
     onDragStart (data, evt) {
       this.currentCamera = data;
       evt.dataTransfer.setData('camera-info', JSON.stringify(data));
