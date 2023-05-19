@@ -202,6 +202,7 @@ export default {
     doSave () {
       this.$refs.elForm.validate(async valid => {
         if (valid) {
+          this.$refs.ctUploader.handleConfirm();
           const { data } = await api.save(this.fmtRequest(this.formData, this.treeType));
 
           if (data.code === 200) {

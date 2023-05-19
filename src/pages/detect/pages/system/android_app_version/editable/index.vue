@@ -57,9 +57,10 @@
           <el-col :span="24">
             <el-form-item label="安装包：" prop="sessionId">
               <ct-uploader
+                ref="ctUploader"
                 v-model="formData.sessionId"
                 :disabled="disabled"
-                :needToConfirm="false"
+                :numberLimit="1"
                 bucket="detectpublic"
               />
             </el-form-item>
