@@ -28,7 +28,17 @@ export default {
           minWidth: 160
         },
         {
-          prop: 'rtsp',
+          prop: 'port',
+          label: '端口号',
+          minWidth: 160
+        },
+        {
+          prop: 'devicePort',
+          label: '设备端口',
+          minWidth: 160
+        },
+        {
+          prop: 'rtspPort',
           label: 'RTSP端口号',
           minWidth: 160
         },

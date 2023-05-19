@@ -1,27 +1,42 @@
 <template>
-  <div class="flex">
-    <div class="shrink-0" style="width: 240px;">
-      <ProxyTree
-        ref="proxyTree"
-        :setting="setting"
-        :dataSource="dataSource"
-        transform
-        @click="onNodeClick"
-        @register="onRegister"
-      />
+  <div class="flex" style="height: 100%;">
+    <div class="flex flex-col shrink-0" style="width: 240px;">
+      <div class="shrink-0 tree-collapse-button-group mb-16">
+        <span class="el-icon-folder" @click="onExpandAll(true, 2)"> 展开</span>
+        <span class="el-icon-folder-opened" @click="onExpandAll(false, 2)"> 收起</span>
+      </div>
+      <div class="grow" style="overflow: auto;">
+        <ProxyTree
+          ref="proxyTree"
+          :setting="setting"
+          :dataSource="dataSource"
+          transform
+          @click="onNodeClick"
+          @register="onRegister"
+        />
+      </div>
     </div>
-    <div class="grow">
-      <MonitoringPlanScene
-        editable
-        imageURL="https://prd-opba.oss-cn-beijing.aliyuncs.com/sjj/1521025617709ja9m8yew5gmw3um.png?x-oss-process=image/resize,w_1780,limit_0"
-        @drop="onDrop"
-        @remove="onRemove"
-      />
+    <div class="flex flex-col grow ml-16">
+      <div class="grow" style="background-color: #858585;">
+        <MonitoringPlanScene
+          :editable="canSave"
+          :sessionId="sessionId"
+          :defaultCameras="cameras"
+          @drop="onDrop"
+          @remove="onRemove"
+          @move="move"
+        />
+      </div>
+      <div class="shrink-0 mt-16">
+        <Authorized :include="$ActionTypes.REMOVE" :canIAccess="actionButtons">
+          <ProxyButton :code="$ActionTypes.REMOVE" text="删除所有监控点位" @click="() => remove('*')" />
+        </Authorized>
+      </div>
     </div>
-    <div class="shrink-0" style="width: 240px; margin-left: 16px;">
-      <p>请选择监控并拖到平面图的正确位置</p>
-      <div>
-        <el-select v-model="cameraId" size="small" placeholder="请选择录像机选择" style="width: 100%;">
+    <div class="flex flex-col shrink-0 ml-16" style="width: 240px;">
+      <p class="shrink-0">请选择监控并拖到平面图的正确位置</p>
+      <div class="shrink-0">
+        <el-select v-model="cameraId" size="small" placeholder="请选择录像机选择" style="width: 100%;" @change="onCameraSelect">
           <el-option
             v-for="item of cameraTypeList"
             :key="item.id"
@@ -30,14 +45,16 @@
           />
         </el-select>
       </div>
-      <ul class="channel-list">
-        <li
-          v-for="item of channelList"
-          :key="item.id"
-          draggable="true"
-          @dragstart.stop="evt => onDragStart(item, evt)"
-        >{{ item.name }}</li>
-      </ul>
+      <div class="grow mt-16" style="overflow: auto;">
+        <ul v-show="channelList.length" class="channel-list">
+          <li
+            v-for="item of channelList"
+            :key="item.id"
+            :draggable="canSave"
+            @dragstart.stop="evt => onDragStart(item, evt)"
+          >{{ item.channelName }}</li>
+        </ul>
+      </div>
     </div>
   </div>
 </template>
@@ -52,32 +69,53 @@ export default {
     MonitoringPlanScene
   },
   data () {
-    const data = [
-      { id: 1, name: '材料室门口' },
-      { id: 2, name: '水泥一室' },
-      { id: 3, name: '水泥二室' }
-    ];
-
-    this.channelListCopy = [...data];
-
     return {
+      sessionId: '',
       dataSource: [],
+      cameras: [],
       setting: {},
       cameraId: '',
       cameraTypeList: [],
-      channelList: [...data]
+      channelList: [],
+      actionButtons: []
     };
+  },
+  computed: {
+    canSave ({ actionButtons }) {
+      return actionButtons.includes('save');
+    }
   },
   mounted () {
     this.getTree();
   },
   methods: {
-    async getTree () {
+    async getTree (treeNodeId) {
       try {
         const { data } = await MonitoringPlanSettingService.getTree();
 
         if (data.code === 200) {
-          this.dataSource = Object.freeze(data.data.list || []);
+          this.dataSource = Object.freeze((data.data.list || []).map(item => {
+            if (item.type === 'FloorAreaSetting') {
+              item._text = item.text;
+              item.text = `${item._text}（${item.flag}）`;
+            } else {
+              item._text = item.text;
+            }
+            return item;
+          }));
+
+          setTimeout(() => {
+            const zTreeObj = this.zTreeObj;
+
+            if (zTreeObj && treeNodeId) {
+              const node = zTreeObj.getNodeByParam('id', treeNodeId);
+
+              if (node) {
+                zTreeObj.selectNode(node);
+                this.onNodeClick(null, null, node);
+              }
+            }
+          }, 300);
         }
       } catch (e) {}
     },
@@ -87,9 +125,19 @@ export default {
         const { data } = await MonitoringPlanSettingService.getVideoRecorderManager({ deptId });
 
         if (data.code === 200) {
-          //
+          this.cameraTypeList = Object.freeze(data.data.list || []);
         }
       } catch (e) {}
+    },
+
+    onCameraSelect (val) {
+      const result = this.cameraTypeList.find(item => item.id === val);
+
+      if (result) {
+        this.videoRecorderManagerId = val;
+        this.videoRecorderManagerName = result.name;
+        this.channelList = result.channelManagerList || [];
+      }
     },
 
     async getCameraChannelListSet (floorAreaSettingId) {
@@ -97,42 +145,113 @@ export default {
         const { data } = await MonitoringPlanSettingService.getCameraChannelListSet({ floorAreaSettingId });
 
         if (data.code === 200) {
-          //
+          this.actionButtons = Object.freeze(data.data.operateBtn || []);
+          this.cameras = data.data.tableList || [];
         }
       } catch (e) {}
     },
 
-    onNodeClick (e, treeId, treeNode) {
+    onExpandAll (expand, flag) {
+      if (!this.zTreeObj) {
+        return;
+      }
+
+      if (flag === 1) {
+        this.zTreeObj.expandAll(expand);
+      } else {
+        this.zTreeObj.expandAll(expand);
+      }
+    },
+
+    onNodeClick (evt, treeId, treeNode) {
       if (treeNode.type === 'FloorAreaSetting') {
         const parent = treeNode.getParentNode();
 
-        this.getCameraChannelListSet(treeNode.id);
-        parent && this.getVideoRecorderManager(parent.sourceId);
+        this.floorAreaSettingId = treeNode.id;
+        this.laboratoryManagerId = parent.sourceId;
+        this.sessionId = treeNode.sourceId;
+        this.getCameraChannelListSet(this.floorAreaSettingId);
+        parent && this.getVideoRecorderManager(this.laboratoryManagerId);
       }
-      console.log(treeNode);
     },
 
-    onRegister () {},
+    onRegister (zTreeObj) {
+      this.zTreeObj = zTreeObj;
+    },
+
+    async save (formData, callback) {
+      try {
+        const { data } = await MonitoringPlanSettingService.save(formData);
+
+        if (data.code === 200) {
+          this.$message.success('操作成功');
+          callback && callback();
+        }
+      } catch (e) {}
+    },
+
+    async remove (ids) {
+      const isAll = ids === '*';
+
+      if (isAll) {
+        ids = this.cameras.map(item => item.id);
+      }
+
+      if (!ids.length) {
+        return;
+      }
+
+      const fn = async () => {
+        try {
+          const { data } = await MonitoringPlanSettingService.remove(ids);
+
+          if (data.code === 200) {
+            this.$message.success('删除成功');
+            this.getTree(this.floorAreaSettingId);
+          }
+        } catch (e) {}
+      };
+
+      if (isAll) {
+        this.$confirm('确定删除所有监控?', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(fn).catch((e) => {});
+      } else {
+        fn();
+      }
+    },
 
     onDragStart (data, evt) {
-      this.currentCamera = data;
       evt.dataTransfer.setData('camera-info', JSON.stringify(data));
     },
 
-    onDrop () {
-      const cameraId = this.currentCamera.id;
-      const index = this.channelList.findIndex(item => item.id === cameraId);
+    onDrop (camera) {
+      const index = this.channelList.findIndex(item => item.id === camera.id);
 
       if (index > -1) {
-        this.channelList.splice(index, 1);
+        this.save({
+          channelId: camera.id,
+          channelName: camera.name,
+          floorAreaSettingId: this.floorAreaSettingId,
+          laboratoryManagerId: this.laboratoryManagerId,
+          videoRecorderManagerId: this.videoRecorderManagerId,
+          videoRecorderManagerName: this.videoRecorderManagerName,
+          x: camera.x,
+          y: camera.y
+        }, () => {
+          this.getTree(this.floorAreaSettingId);
+        });
       }
     },
 
     onRemove (data) {
-      if (this.channelListCopy.some(item => item.id === data.id)) {
-        const idx = this.channelList.map(item => item.id).concat([data.id]);
-        this.channelList = this.channelListCopy.filter(item => idx.includes(item.id));
-      }
+      this.remove([data.id]);
+    },
+
+    move (data) {
+      this.save(data);
     }
   }
 };
@@ -144,10 +263,12 @@ export default {
   flex-wrap: wrap;
   padding: 16px 16px 0;
   border: 1px solid #DCDFE6;
+  margin: 0;
 
   li {
     display: inline-block;
-    padding: 8px 12px;
+    padding: 6px 12px;
+    line-height: 1.4;
     font-size: 14px;
     border: 1px solid #303133;
     cursor: pointer;

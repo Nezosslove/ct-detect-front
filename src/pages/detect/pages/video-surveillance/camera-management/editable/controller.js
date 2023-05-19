@@ -32,7 +32,13 @@ export default {
         ip: [
           validateRequired()
         ],
-        rtsp: [
+        port: [
+          validateRequired()
+        ],
+        devicePort: [
+          validateRequired()
+        ],
+        rtspPort: [
           validateRequired()
         ],
         codeStream: [
