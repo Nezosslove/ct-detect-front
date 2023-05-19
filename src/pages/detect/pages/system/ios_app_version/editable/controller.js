@@ -41,6 +41,9 @@ export default {
           validateRequired(),
           { validator: validateVersionNameFn, trigger: 'blur' }
         ],
+        versionName: [
+          validateRequired()
+        ],
         updateContent: [
           validateRequired()
         ],
@@ -106,8 +109,10 @@ export default {
     fmtResult (result) {
       const { operateBtn, entity, userTree, roleTree } = result;
       this.operateBtn = operateBtn;
-      this.userTree = userTree || [];
-      this.roleTree = roleTree || [];
+      // this.userTree = userTree || [];
+      // this.roleTree = roleTree || [];
+      this.userTree = userTree ? userTree.sort((a, b) => a.text.localeCompare(b.text)) : [];
+      this.roleTree = roleTree ? roleTree.sort((a, b) => a.text.localeCompare(b.text)) : [];
       this.formData = entity;
 
       const { scopeType, userIds, roleIds } = entity;

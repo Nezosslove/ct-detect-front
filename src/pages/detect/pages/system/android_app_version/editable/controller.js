@@ -34,6 +34,9 @@ export default {
           validateRequired(),
           { validator: validateVersionNameFn, trigger: 'blur' }
         ],
+        versionName: [
+          validateRequired()
+        ],
         updateContent: [
           validateRequired()
         ],
@@ -82,8 +85,38 @@ export default {
     fmtResult (result) {
       const { operateBtn, entity, userTree, roleTree } = result;
       this.operateBtn = operateBtn;
-      this.userTree = userTree || [];
-      this.roleTree = roleTree || [];
+      // this.userTree = userTree || [];
+      // this.roleTree = roleTree || [];
+      this.userTree = userTree ? userTree.sort((a, b) => a.text.localeCompare(b.text)) : [];
+      this.roleTree = roleTree ? roleTree.sort((a, b) => a.text.localeCompare(b.text)) : [];
+      // this.userTree = userTree ? userTree.sort((a, b) => {
+      //   const reg = /[a-zA-Z0-9]/;
+      //   if (reg.test(a.text) || reg.test(b.text)) {
+      //     if (a.text > b.text) {
+      //       return 1;
+      //     } else if (a.text < b.text) {
+      //       return -1;
+      //     } else {
+      //       return 0;
+      //     }
+      //   } else {
+      //     return a.text.localeCompare(b.text);
+      //   }
+      // }) : [];
+      // this.roleTree = roleTree ? roleTree.sort((a, b) => {
+      //   const reg = /[a-zA-Z0-9]/;
+      //   if (reg.test(a.text) || reg.test(b.text)) {
+      //     if (a.text > b.text) {
+      //       return 1;
+      //     } else if (a.text < b.text) {
+      //       return -1;
+      //     } else {
+      //       return 0;
+      //     }
+      //   } else {
+      //     return a.text.localeCompare(b.text);
+      //   }
+      // }) : [];
       this.formData = entity;
 
       const { scopeType, userIds, roleIds } = entity;
@@ -94,7 +127,6 @@ export default {
         if (userIds) {
           this.treeType = 'user';
           checkNodes = userIds.split(',');
-          console.log('checkNodes', checkNodes);
         }
 
         if (roleIds) {
