@@ -69,6 +69,16 @@ const genActions = (function genActions () {
       code: 'list',
       chinese: '列表',
       icon: ''
+    },
+    BROADCAST: {
+      code: 'broadcast',
+      chinese: '直播',
+      icon: ''
+    },
+    PLAYBACK: {
+      code: 'playback',
+      chinese: '回放',
+      icon: ''
     }
   };
 

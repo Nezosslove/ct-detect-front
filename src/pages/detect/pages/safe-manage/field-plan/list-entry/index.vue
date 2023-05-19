@@ -52,8 +52,11 @@
         <Authorized include="edit" :canIAccess="actionButtons">
           <ProxyButton :code="$ActionTypes.EDIT" type="text" @click="action => handleActions(action, row)" />
         </Authorized>
-        <Authorized include="showVideo" :canIAccess="actionButtons">
-          <ProxyButton code="showVideo" text="监控视频" type="text" @click="action => handleActions(action, row)" />
+        <Authorized include="broadcast" :canIAccess="actionButtons">
+          <ProxyButton :code="$ActionTypes.BROADCAST" type="text" @click="action => handleActions(action, row)" />
+        </Authorized>
+        <Authorized include="playback" :canIAccess="actionButtons">
+          <ProxyButton :code="$ActionTypes.PLAYBACK" type="text" @click="action => handleActions(action, row)" />
         </Authorized>
       </template>
     </ProxyTable>

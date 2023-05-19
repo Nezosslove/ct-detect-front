@@ -81,7 +81,7 @@ export default {
     },
     fmtResult (result) {
       const { deptTree, videoRecorderManagerList, entity } = result;
-      const { planStartDate, planEndDate, realStartDate, realEndDate } = entity;
+      const { planStartDate, planEndDate, realStartDate, realEndDate, channelIdList } = entity;
       this.deptTree = deptTree;
       this.formData = entity;
       this.videoRecorderManagerList = videoRecorderManagerList || [];
@@ -94,10 +94,13 @@ export default {
         this.$set(this.formData, 'realDate', [realStartDate, realEndDate] || '');
         // this.formData.realDate = [realStartDate, realEndDate];
       }
+      if (channelIdList && channelIdList.length > 0) {
+        this.formData.jiankon = channelIdList.join(',');
+      }
       console.log('this.formData', this.formData);
     },
     fmtRespone (result) {
-      const { planDate, realDate, ...others } = result;
+      const { planDate, realDate, jiankon, ...others } = result;
 
       let planStartDate;
       let planEndDate;
@@ -180,9 +183,11 @@ export default {
       }
     },
     videoSelect (obj) {
+      console.log('value', obj);
       // const { channelManagerList, channelIdList } = obj;
       if (obj && obj.label) {
-        this.formData.deptName = obj.label;
+        this.formData.channelIdList = obj.value.split(',');
+        this.formData.channelName = obj.label;
       }
     },
 
@@ -194,8 +199,8 @@ export default {
         console.log('data', data);
         const { latitude, longitude } = data;
         // this.$set(this.formData, 'realPlace', address || '');
-        this.$set(this.formData, 'latitude', latitude || '');
-        this.$set(this.formData, 'longitude', longitude || '');
+        this.$set(this.formData, 'latitude', String(latitude) || '');
+        this.$set(this.formData, 'longitude', String(longitude) || '');
         this.$refs.elForm.validateField('longitude');
         // this.formData.realPlace = address || '';
         // this.formData.latitude = latitude || '';
