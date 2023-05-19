@@ -23,6 +23,11 @@ export default {
           minWidth: 160
         },
         {
+          prop: 'versionName',
+          label: '版本名称',
+          minWidth: 160
+        },
+        {
           prop: 'updateContent',
           label: '更新内容',
           minWidth: 160

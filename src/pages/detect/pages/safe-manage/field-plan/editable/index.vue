@@ -55,8 +55,8 @@
                 style="width:100%"
                 v-model="formData.planDate"
                 type="datetimerange"
-                value-format="yyyy-MM-dd HH:mm:ss"
-                format="yyyy-MM-dd HH:mm:ss"
+                value-format="yyyy-MM-dd HH:mm"
+                format="yyyy-MM-dd HH:mm"
                 range-separator="至"
                 start-placeholder="开始日期"
                 end-placeholder="结束日期">

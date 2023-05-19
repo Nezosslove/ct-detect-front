@@ -24,8 +24,8 @@
         </el-row>
         <el-row :gutter="24">
           <el-col :span="12">
-            <el-form-item label="更新内容：" prop="updateContent">
-              <el-input v-model="formData.updateContent" maxlength="100" :disabled="disabled"></el-input>
+            <el-form-item label="版本名称：" prop="versionName">
+              <el-input v-model="formData.versionName" maxlength="50" :disabled="disabled"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -36,6 +36,13 @@
                 active-value="1"
                 inactive-value="0">
               </el-switch>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="24">
+          <el-col :span="24">
+            <el-form-item label="更新内容：" prop="updateContent">
+              <el-input type="textarea" v-model="formData.updateContent" maxlength="100" :disabled="disabled"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
