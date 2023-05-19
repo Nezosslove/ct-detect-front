@@ -36,13 +36,14 @@ export default {
         {
           prop: 'planStartDate',
           label: '计划时间',
-          minWidth: 180,
+          minWidth: 200,
           useSlot: true
         },
         {
           prop: 'realStartDate',
           label: '实际时间',
-          minWidth: 160
+          minWidth: 200,
+          useSlot: true
         },
         {
           prop: 'channelName',
@@ -52,7 +53,7 @@ export default {
         {
           prop: 'createBy',
           label: '创建人',
-          minWidth: 160
+          minWidth: 150
         },
         {
           prop: 'createDate',
@@ -63,7 +64,7 @@ export default {
         {
           prop: 'updateBy',
           label: '更新人',
-          minWidth: 160
+          minWidth: 150
         },
         {
           prop: 'updateDate',

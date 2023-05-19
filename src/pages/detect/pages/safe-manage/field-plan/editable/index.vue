@@ -83,9 +83,8 @@
               <ProxyTreeSelect
                   v-model="formData.jiankon"
                   :data-source="videoRecorderManagerList"
-                  labelPropName="name"
                   :disabled="disabled"
-                  :filter="true"
+                  :filter="filterTreeNode"
                   :checkStrictly="true"
                   @change="videoSelect"
                   multiple
