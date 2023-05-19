@@ -1,4 +1,4 @@
-import { postAsRequestBody, postAsFormData, get, del } from '@/common/js/httpMethods';
+import { postAsRequestBody, postAsFormData, del } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 
 const prefix = `${constant.systemCode.back}/testdetect/fieldplan`;
@@ -11,13 +11,13 @@ export default {
   save: obj => postAsRequestBody(`${prefix}/save`, obj, true),
 
   /** 查看 */
-  show: obj => get(`${prefix}/show`, obj, true),
+  show: obj => postAsFormData(`${prefix}/show`, obj, true),
 
   /** 添加 */
   add: obj => postAsFormData(`${prefix}/add`, obj, true),
 
   /** 编辑 */
-  edit: obj => get(`${prefix}/edit`, obj, true),
+  edit: obj => postAsFormData(`${prefix}/edit`, obj, true),
 
   /** 删除 */
   remove: obj => del(`${prefix}/remove`, obj, true),

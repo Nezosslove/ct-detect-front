@@ -80,9 +80,19 @@ export default {
     },
     fmtResult (result) {
       const { deptTree, entity } = result;
-
+      const { planStartDate, planEndDate, realStartDate, realEndDate } = entity;
       this.deptTree = deptTree;
       this.formData = entity;
+
+      if (planStartDate && planEndDate) {
+        this.$set(this.formData, 'planDate', [planStartDate, planEndDate] || '');
+        this.formData.planDate = [planStartDate, planEndDate];
+      }
+      if (realStartDate && realEndDate) {
+        this.$set(this.formData, 'realDate', [realStartDate, realEndDate] || '');
+        // this.formData.realDate = [realStartDate, realEndDate];
+      }
+      console.log('this.formData', this.formData);
     },
     fmtRespone (result) {
       const { planDate, realDate, ...others } = result;
