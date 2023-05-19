@@ -44,9 +44,8 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="作业地点定位：" prop="realPlace">
+            <el-form-item label="作业地点定位：" prop="longitude">
               <ProxyButton v-if="!disabled" @click="doPlace">选 择</ProxyButton>
-              {{ formData.realPlace }}
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -71,8 +70,8 @@
                 style="width:100%"
                 v-model="formData.realDate"
                 type="datetimerange"
-                value-format="yyyy-MM-dd HH:mm:ss"
-                format="yyyy-MM-dd HH:mm:ss"
+                value-format="yyyy-MM-dd HH:mm"
+                format="yyyy-MM-dd HH:mm"
                 range-separator="至"
                 start-placeholder="开始日期"
                 end-placeholder="结束日期">
@@ -81,7 +80,16 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="使用的监控：" prop="jiankon">
-              <el-input v-model="formData.jiankon" :disabled="disabled" maxlength="50"></el-input>
+              <ProxyTreeSelect
+                  v-model="formData.jiankon"
+                  :data-source="videoRecorderManagerList"
+                  labelPropName="name"
+                  :disabled="disabled"
+                  :filter="true"
+                  :checkStrictly="true"
+                  @change="videoSelect"
+                  multiple
+                />
             </el-form-item>
           </el-col>
         </el-row>
@@ -89,9 +97,9 @@
           <el-col :span="24">
             <el-form-item label="附件：" prop="sessionId">
               <ct-uploader
+                ref="ctUploader"
                 v-model="formData.sessionId"
                 :disabled="disabled"
-                :needToConfirm="false"
                 bucket="detectpublic"
               />
             </el-form-item>

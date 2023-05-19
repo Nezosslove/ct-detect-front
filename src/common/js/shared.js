@@ -62,11 +62,11 @@ function __required (rule, value, callback) {
   }
 }
 
-export function validateRequired (trigger = 'blur') {
+export function validateRequired (trigger = 'blur', messages = '* 非空选项') {
   return {
     required: true,
     validator: __required,
-    message: '* 非空选项',
+    message: messages,
     trigger
   };
 }
