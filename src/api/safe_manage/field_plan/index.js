@@ -1,4 +1,4 @@
-import { postAsRequestBody, postAsFormData, del } from '@/common/js/httpMethods';
+import { postAsRequestBody, postAsFormData } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 
 const prefix = `${constant.systemCode.back}/testdetect/fieldplan`;
@@ -20,7 +20,5 @@ export default {
   edit: obj => postAsFormData(`${prefix}/edit`, obj, true),
 
   /** 删除 */
-  remove: obj => del(`${prefix}/remove`, obj, true),
-  // 上传兑换码
-  batchUpload: obj => postAsRequestBody(`${prefix}/batchUpload`, obj, true)
+  remove: obj => postAsRequestBody(`${prefix}/remove`, obj, true)
 };
