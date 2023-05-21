@@ -21,8 +21,8 @@
           size="small"
           inline
         >
-          <el-form-item class="mb--0" prop="deptName">
-            <el-input v-model="searchForm.deptName" placeholder="场所名称" />
+          <el-form-item class="mb--0" prop="laboratoryManagerName">
+            <el-input v-model="searchForm.laboratoryManagerName" placeholder="场所名称" />
           </el-form-item>
           <el-form-item class="mb--0" prop="name">
             <el-input v-model="searchForm.name" placeholder="录像机名称" />
