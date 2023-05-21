@@ -12,14 +12,15 @@
       >
         <el-row>
           <el-col :span="12">
-            <el-form-item label="场所名称：" prop="deptId">
-              <ProxyTreeSelect
-                v-model="formData.deptId"
-                :dataSource="deptTree"
-                :disabled="disabled"
-                :filter="filterTreeNode"
-                @change="onTreeNodeChange"
-              />
+            <el-form-item label="场所名称：" prop="laboratoryManagerId">
+              <el-select v-model="formData.laboratoryManagerId" :disabled="disabled" filterable clearable @change="onTreeNodeChange">
+                <el-option
+                  v-for="type in deptTree"
+                  :label="type.deptName"
+                  :value="type.id"
+                  :key="type.id"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">

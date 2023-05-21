@@ -98,7 +98,10 @@ export default {
         case $ActionTypes.RESET:
           this.doReset();
           break;
-        case 'showVideo':
+        case 'broadcast':
+          this.openVideoDialog(record);
+          break;
+        case 'playback':
           this.openVideoDialog(record);
           break;
       }

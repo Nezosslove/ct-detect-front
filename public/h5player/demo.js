@@ -2,37 +2,23 @@
 
 // 全局保存当前选中窗口
 var g_iWndIndex = 0; //可以不用设置这个变量，有窗口参数的接口中，不用传值，开发包会默认使用当前选择窗口
-var g_oLocalConfig = null; //本地配置
-
-//错误码
-//通用错误
-var ERROR_CODE_UNKNOWN = 1000; //未知错误
-var ERROR_CODE_NETWORKERROR = 1001; //网络错误
-var ERROR_CODE_PARAMERROR = 1002; //缺少插件元素
-
-//登录模块
-var ERROR_CODE_LOGIN_NOLOGIN = 2000; // 未登录
-var ERROR_CODE_LOGIN_REPEATLOGIN = 2001; //设备已登录，重复登录
-var ERROR_CODE_LOGIN_NOSUPPORT = 2002; //当前设备不支持Digest登录
-
-//预览播放
-var ERROR_CODE_PLAY_PLUGININITFAIL = 3000; //插件初始化失败
-var ERROR_CODE_PLAY_NOREPEATPLAY = 3001; //当前窗口已经在预览
-var ERROR_CODE_PLAY_PLAYBACKABNORMAL = 3002; //回放异常
-var ERROR_CODE_PLAY_PLAYBACKSTOP = 3003; //回放停止
-var ERROR_CODE_PLAY_NOFREESPACE = 3004; //录像过程中，硬盘容量不足
-
-//对讲
-var ERROR_CODE_TALK_FAIL = 5000; //语音对讲失败
-
-
-var version="V3.3.0build20230322"
+var version="websdk3.220191023"
 $(function () {
-    WebVideoCtrl.I_InitPlugin({
-        bWndFull: true,
+    // 检查插件是否已经安装过
+    var iRet = window.WebVideoCtrl.I_CheckPluginInstall();
+    if (-1 == iRet) {
+        alert("您还未安装过插件，双击开发包目录里的WebComponentsKit.exe安装！");
+        return;
+    }
+
+    // 初始化插件参数及插入插件
+    WebVideoCtrl.I_InitPlugin(500, 300, {
+        bWndFull: true,     //是否支持单窗口双击全屏，默认支持 true:支持 false:不支持
+        iPackageType: 2,
+        //szColorProperty:"plugin-background:0000ff; sub-background:0000ff; sub-border:00ffff; sub-border-select:0000ff",   //2:PS 11:MP4
         iWndowType: 1,
+        bNoPlugin: true,
         cbSelWnd: function (xmlDoc) {
-          console.log(xmlDoc);
             g_iWndIndex = parseInt($(xmlDoc).find("SelectWnd").eq(0).text(), 10);
             var szInfo = "当前选择的窗口编号：" + g_iWndIndex;
             showCBInfo(szInfo);
@@ -53,24 +39,24 @@ $(function () {
                 clickStopRecord(g_szRecordType, iParam1);
             }
         },
+        cbRemoteConfig: function () {
+            showCBInfo("关闭远程配置库！");
+        },
         cbInitPluginComplete: function () {
-            WebVideoCtrl.I_InsertOBJECTPlugin("divPlugin").then(() => {
-                // 检查插件是否最新
-                WebVideoCtrl.I_CheckPluginVersion().then((bFlag) => {
-                    if (bFlag) {
-                        alert("检测到新的插件版本，双击开发包目录里的HCWebSDKPlugin.exe升级！");
-                    }
-                });
-            }, () => {
-                alert("插件初始化失败，请确认是否已安装插件；如果未安装，请双击开发包目录里的HCWebSDKPlugin.exe安装！");
-            });
+            WebVideoCtrl.I_InsertOBJECTPlugin("divPlugin");
+
+            // 检查插件是否最新
+            if (-1 == WebVideoCtrl.I_CheckPluginVersion()) {
+                alert("检测到新的插件版本，双击开发包目录里的WebComponentsKit.exe升级！");
+                return;
+            }
         }
     });
 
     // 窗口事件绑定
     $(window).bind({
         resize: function () {
-            WebVideoCtrl.I_Resize($("body").width(), $("body").height());
+            // WebVideoCtrl.I_Resize($("body").width(), $("body").height());
         }
     });
 
@@ -80,6 +66,17 @@ $(function () {
     $("#endtime").val(szCurTime + " 23:59:59");
     $("#downloadstarttime").val(szCurTime + " 00:00:00");
     $("#downloadendtime").val(szCurTime + " 23:59:59");
+    if(WebVideoCtrl.I_SupportNoPlugin()){
+       $(".localconfig").hide();
+       $(".ipparse").hide();
+       $("#checkVersion").hide();
+       $("#remoteconfig").hide();
+       $("#btnReverse").hide();
+       $("#btnReverse").show();
+    }
+    else{
+       // $("#fullbtn").hide();
+    }
 });
 
 // 显示操作信息
@@ -142,73 +139,71 @@ function getWindowSize() {
 
 // 打开选择框 0：文件夹  1：文件
 function clickOpenFileDlg(id, iType) {
-    WebVideoCtrl.I_OpenFileDlg(iType).then(function(szDirPath){
+    WebVideoCtrl.I2_OpenFileDlg(iType).then(function(szDirPath){
         if (szDirPath != -1 && szDirPath != "" && szDirPath != null) {
             $("#" + id).val(szDirPath);
         }
-    }, function() {
-        showOPInfo("打开文件路径失败");
     });
 }
 
 // 获取本地参数
 function clickGetLocalCfg() {
-    WebVideoCtrl.I_GetLocalCfg().then((oLocalConfig) => {
-        g_oLocalConfig = oLocalConfig;
-        $("#netsPreach").val(oLocalConfig.buffNumberType);
-        $("#wndSize").val(oLocalConfig.playWndType);
-        $("#rulesInfo").val(oLocalConfig.ivsMode);
-        $("#captureFileFormat").val(oLocalConfig.captureFileFormat);
-        $("#packSize").val(oLocalConfig.packgeSize);
-        $("#recordPath").val(oLocalConfig.recordPath);
-        $("#downloadPath").val(oLocalConfig.downloadPath);
-        $("#previewPicPath").val(oLocalConfig.capturePath);
-        $("#playbackPicPath").val(oLocalConfig.playbackPicPath);
-        $("#devicePicPath").val(oLocalConfig.deviceCapturePath);
-        $("#playbackFilePath").val(oLocalConfig.playbackFilePath);
-        $("#protocolType").val(oLocalConfig.protocolType);
-        $("#secretKey").val("\x7F\x7F\x7F\x7F\x7F\x7F\x7F\x7F");
+    var xmlDoc = WebVideoCtrl.I_GetLocalCfg();
+
+    if (xmlDoc != null) {
+        $("#netsPreach").val($(xmlDoc).find("BuffNumberType").eq(0).text());
+        $("#wndSize").val($(xmlDoc).find("PlayWndType").eq(0).text());
+        $("#rulesInfo").val($(xmlDoc).find("IVSMode").eq(0).text());
+        $("#captureFileFormat").val($(xmlDoc).find("CaptureFileFormat").eq(0).text());
+        $("#packSize").val($(xmlDoc).find("PackgeSize").eq(0).text());
+        $("#recordPath").val($(xmlDoc).find("RecordPath").eq(0).text());
+        $("#downloadPath").val($(xmlDoc).find("DownloadPath").eq(0).text());
+        $("#previewPicPath").val($(xmlDoc).find("CapturePath").eq(0).text());
+        $("#playbackPicPath").val($(xmlDoc).find("PlaybackPicPath").eq(0).text());
+        $("#devicePicPath").val($(xmlDoc).find("DeviceCapturePath").eq(0).text());
+        $("#playbackFilePath").val($(xmlDoc).find("PlaybackFilePath").eq(0).text());
+        $("#protocolType").val($(xmlDoc).find("ProtocolType").eq(0).text());
+
         showOPInfo("本地配置获取成功！");
-    }, (oError) => {
-        var szInfo = "本地配置获取失败！";
-        showOPInfo(szInfo, oError.errorCode, oError.errorMsg);
-    });
+    } else {
+        showOPInfo("本地配置获取失败！");
+    }
 }
 
 // 设置本地参数
-async function clickSetLocalCfg() {
-    g_oLocalConfig.buffNumberType = $("#netsPreach").val();
-    g_oLocalConfig.playWndType = $("#wndSize").val();
-    g_oLocalConfig.ivsMode = $("#rulesInfo").val();
-    g_oLocalConfig.captureFileFormat = $("#captureFileFormat").val();
-    g_oLocalConfig.packgeSize = $("#packSize").val();
-    g_oLocalConfig.recordPath = $("#recordPath").val();
-    g_oLocalConfig.downloadPath = $("#downloadPath").val();
-    g_oLocalConfig.capturePath = $("#previewPicPath").val();
-    g_oLocalConfig.playbackPicPath = $("#playbackPicPath").val();
-    g_oLocalConfig.deviceCapturePath = $("#devicePicPath").val();
-    g_oLocalConfig.playbackFilePath = $("#playbackFilePath").val();
-    g_oLocalConfig.protocolType = $("#protocolType").val();
-    if ("\x7F\x7F\x7F\x7F\x7F\x7F\x7F\x7F" !== $("#secretKey").val()) {
-        g_oLocalConfig.secretKey = await WebVideoCtrl.I_GetEncryptString($("#secretKey").val());
+function clickSetLocalCfg() {
+    var arrXml = [],
+        szInfo = "";
+
+    arrXml.push("<LocalConfigInfo>");
+    arrXml.push("<PackgeSize>" + $("#packSize").val() + "</PackgeSize>");
+    arrXml.push("<PlayWndType>" + $("#wndSize").val() + "</PlayWndType>");
+    arrXml.push("<BuffNumberType>" + $("#netsPreach").val() + "</BuffNumberType>");
+    arrXml.push("<RecordPath>" + $("#recordPath").val() + "</RecordPath>");
+    arrXml.push("<CapturePath>" + $("#previewPicPath").val() + "</CapturePath>");
+    arrXml.push("<PlaybackFilePath>" + $("#playbackFilePath").val() + "</PlaybackFilePath>");
+    arrXml.push("<PlaybackPicPath>" + $("#playbackPicPath").val() + "</PlaybackPicPath>");
+    arrXml.push("<DeviceCapturePath>" + $("#devicePicPath").val() + "</DeviceCapturePath>");
+    arrXml.push("<DownloadPath>" + $("#downloadPath").val() + "</DownloadPath>");
+    arrXml.push("<IVSMode>" + $("#rulesInfo").val() + "</IVSMode>");
+    arrXml.push("<CaptureFileFormat>" + $("#captureFileFormat").val() + "</CaptureFileFormat>");
+    arrXml.push("<ProtocolType>" + $("#protocolType").val() + "</ProtocolType>");
+    arrXml.push("</LocalConfigInfo>");
+
+    var iRet = WebVideoCtrl.I_SetLocalCfg(arrXml.join(""));
+
+    if (0 == iRet) {
+        szInfo = "本地配置设置成功！";
+    } else {
+        szInfo = "本地配置设置失败！";
     }
-    WebVideoCtrl.I_SetLocalCfg(g_oLocalConfig).then(() => {
-        showOPInfo("本地配置设置成功！");
-    }, (oError) => {
-        var szInfo = "本地配置设置失败！";
-        showOPInfo(szInfo, oError.errorCode, oError.errorMsg);
-    });
+    showOPInfo(szInfo);
 }
 
 // 窗口分割数
 function changeWndNum(iType) {
     iType = parseInt(iType, 10);
-    WebVideoCtrl.I_ChangeWndNum(iType).then(() => {
-        showOPInfo("窗口分割成功！");
-    }, (oError) => {
-        var szInfo = "窗口分割失败！";
-        showOPInfo(szInfo, oError.errorCode, oError.errorMsg);
-    });
+    WebVideoCtrl.I_ChangeWndNum(iType);
 }
 
 // 登录
@@ -224,42 +219,46 @@ function clickLogin() {
 
     var szDeviceIdentify = szIP + "_" + szPort;
 
-    WebVideoCtrl.I_Login(szIP, 1, szPort, szUsername, szPassword, {
-        timeout: 3000,
+    var iRet = WebVideoCtrl.I_Login(szIP, 1, szPort, szUsername, szPassword, {
         success: function (xmlDoc) {
             showOPInfo(szDeviceIdentify + " 登录成功！");
             $("#ip").prepend("<option value='" + szDeviceIdentify + "'>" + szDeviceIdentify + "</option>");
             setTimeout(function () {
                 $("#ip").val(szDeviceIdentify);
-                setTimeout(function() {
-                    getChannelInfo();
-                }, 1000);
+                getChannelInfo();
                 getDevicePort();
             }, 10);
         },
-        error: function (oError) {
-            if (ERROR_CODE_LOGIN_REPEATLOGIN === status) {
-                showOPInfo(szDeviceIdentify + " 已登录过！");
-            } else {
-                showOPInfo(szDeviceIdentify + " 登录失败！", oError.errorCode, oError.errorMsg);
-            }
+        error: function (status, xmlDoc) {
+            showOPInfo(szDeviceIdentify + " 登录失败！", status, xmlDoc);
         }
     });
+
+    if (-1 == iRet) {
+        showOPInfo(szDeviceIdentify + " 已登录过！");
+    }
 }
 
 // 退出
 function clickLogout() {
-    var szDeviceIdentify = $("#ip").val();
+    var szDeviceIdentify = $("#ip").val(),
+        szInfo = "";
 
     if (null == szDeviceIdentify) {
         return;
     }
 
-    WebVideoCtrl.I_Logout(szDeviceIdentify).then(() => {
-        showOPInfo(szDeviceIdentify + " " + "退出成功！");
-   }, () => {
-    showOPInfo(szDeviceIdentify + " " + "退出失败！");
-   });
+    var iRet = WebVideoCtrl.I_Logout(szDeviceIdentify);
+    if (0 == iRet) {
+        szInfo = "退出成功！";
+
+        $("#ip option[value='" + szDeviceIdentify + "']").remove();
+        getChannelInfo();
+        getDevicePort();
+    } else {
+        szInfo = "退出失败！";
+    }
+    showOPInfo(szDeviceIdentify + " " + szInfo);
 }
 
 // 获取设备信息
@@ -284,8 +283,8 @@ function clickGetDeviceInfo() {
             showOPInfo(szDeviceIdentify + " 获取设备信息成功！");
             alert(arrStr.join(""));
         },
-        error: function (oError) {
-            showOPInfo(szDeviceIdentify + " 获取设备信息失败！", oError.errorCode, oError.errorMsg);
+        error: function (status, xmlDoc) {
+            showOPInfo(szDeviceIdentify + " 获取设备信息失败！", status, xmlDoc);
         }
     });
 }
@@ -301,6 +300,7 @@ function getChannelInfo() {
 
     // 模拟通道
     WebVideoCtrl.I_GetAnalogChannelInfo(szDeviceIdentify, {
+        async: false,
         success: function (xmlDoc) {
             var oChannels = $(xmlDoc).find("VideoInputChannel");
 
@@ -314,12 +314,13 @@ function getChannelInfo() {
             });
             showOPInfo(szDeviceIdentify + " 获取模拟通道成功！");
         },
-        error: function (oError) {
-            showOPInfo(szDeviceIdentify + " 获取模拟通道失败！", oError.errorCode, oError.errorMsg);
+        error: function (status, xmlDoc) {
+            showOPInfo(szDeviceIdentify + " 获取模拟通道失败！", status, xmlDoc);
         }
     });
     // 数字通道
     WebVideoCtrl.I_GetDigitalChannelInfo(szDeviceIdentify, {
+        async: false,
         success: function (xmlDoc) {
             var oChannels = $(xmlDoc).find("InputProxyChannelStatus");
 
@@ -337,12 +338,13 @@ function getChannelInfo() {
             });
             showOPInfo(szDeviceIdentify + " 获取数字通道成功！");
         },
-        error: function (oError) {
-            showOPInfo(szDeviceIdentify + " 获取数字通道失败！", oError.errorCode, oError.errorMsg);
+        error: function (status, xmlDoc) {
+            showOPInfo(szDeviceIdentify + " 获取数字通道失败！", status, xmlDoc);
         }
     });
     // 零通道
     WebVideoCtrl.I_GetZeroChannelInfo(szDeviceIdentify, {
+        async: false,
         success: function (xmlDoc) {
             var oChannels = $(xmlDoc).find("ZeroVideoChannel");
 
@@ -358,8 +360,8 @@ function getChannelInfo() {
             });
             showOPInfo(szDeviceIdentify + " 获取零通道成功！");
         },
-        error: function (oError) {
-            showOPInfo(szDeviceIdentify + " 获取零通道失败！", oError.errorCode, oError.errorMsg);
+        error: function (status, xmlDoc) {
+            showOPInfo(szDeviceIdentify + " 获取零通道失败！", status, xmlDoc);
         }
     });
 }
@@ -372,19 +374,19 @@ function getDevicePort() {
         return;
     }
 
-    WebVideoCtrl.I_GetDevicePort(szDeviceIdentify).then((oPort) => {
+    var oPort = WebVideoCtrl.I_GetDevicePort(szDeviceIdentify);
+    if (oPort != null) {
         $("#deviceport").val(oPort.iDevicePort);
         $("#rtspport").val(oPort.iRtspPort);
 
         showOPInfo(szDeviceIdentify + " 获取端口成功！");
-    }, (oError) => {
-        var szInfo = "获取端口失败！";
-        showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
-    });
+    } else {
+        showOPInfo(szDeviceIdentify + " 获取端口失败！");
+    }
 }
 
 // 获取数字通道
-async function clickGetDigitalChannelInfo() {
+function clickGetDigitalChannelInfo() {
     var szDeviceIdentify = $("#ip").val(),
         iAnalogChannelNum = 0;
 
@@ -395,49 +397,55 @@ async function clickGetDigitalChannelInfo() {
     }
 
     // 模拟通道
-    try {
-        var oAnalogChannelInfo = await WebVideoCtrl.I_GetAnalogChannelInfo(szDeviceIdentify, {});
-        iAnalogChannelNum = $(oAnalogChannelInfo).find("VideoInputChannel").length;
-    } finally {
-        // 数字通道
-        WebVideoCtrl.I_GetDigitalChannelInfo(szDeviceIdentify, {
-            success: function (xmlDoc) {
-                var oChannels = $(xmlDoc).find("InputProxyChannelStatus");
+    WebVideoCtrl.I_GetAnalogChannelInfo(szDeviceIdentify, {
+        async: false,
+        success: function (xmlDoc) {
+            iAnalogChannelNum = $(xmlDoc).find("VideoInputChannel").length;
+        },
+        error: function () {
 
-                $.each(oChannels, function () {
-                    var id = parseInt($(this).find("id").eq(0).text(), 10),
-                        ipAddress = $(this).find("ipAddress").eq(0).text(),
-                        srcInputPort = $(this).find("srcInputPort").eq(0).text(),
-                        managePortNo = $(this).find("managePortNo").eq(0).text(),
-                        online = $(this).find("online").eq(0).text(),
-                        proxyProtocol = $(this).find("proxyProtocol").eq(0).text();
+        }
+    });
 
-                    var objTr = $("#digitalchannellist").get(0).insertRow(-1);
-                    var objTd = objTr.insertCell(0);
-                    objTd.innerHTML = (id - iAnalogChannelNum) < 10 ? "D0" + (id - iAnalogChannelNum) : "D" + (id - iAnalogChannelNum);
-                    objTd = objTr.insertCell(1);
-                    objTd.width = "25%";
-                    objTd.innerHTML = ipAddress;
-                    objTd = objTr.insertCell(2);
-                    objTd.width = "15%";
-                    objTd.innerHTML = srcInputPort;
-                    objTd = objTr.insertCell(3);
-                    objTd.width = "20%";
-                    objTd.innerHTML = managePortNo;
-                    objTd = objTr.insertCell(4);
-                    objTd.width = "15%";
-                    objTd.innerHTML = "true" == online ? "在线" : "离线";
-                    objTd = objTr.insertCell(5);
-                    objTd.width = "25%";
-                    objTd.innerHTML = proxyProtocol;
-                });
-                showOPInfo(szDeviceIdentify + " 获取数字通道成功！");
-            },
-            error: function (oError) {
-                showOPInfo(szDeviceIdentify + " 没有数字通道！", oError.errorCode, oError.errorMsg);
-            }
-        });
-    }
+    // 数字通道
+    WebVideoCtrl.I_GetDigitalChannelInfo(szDeviceIdentify, {
+        async: false,
+        success: function (xmlDoc) {
+            var oChannels = $(xmlDoc).find("InputProxyChannelStatus");
+
+            $.each(oChannels, function () {
+                var id = parseInt($(this).find("id").eq(0).text(), 10),
+                    ipAddress = $(this).find("ipAddress").eq(0).text(),
+                    srcInputPort = $(this).find("srcInputPort").eq(0).text(),
+                    managePortNo = $(this).find("managePortNo").eq(0).text(),
+                    online = $(this).find("online").eq(0).text(),
+                    proxyProtocol = $(this).find("proxyProtocol").eq(0).text();
+
+                var objTr = $("#digitalchannellist").get(0).insertRow(-1);
+                var objTd = objTr.insertCell(0);
+                objTd.innerHTML = (id - iAnalogChannelNum) < 10 ? "D0" + (id - iAnalogChannelNum) : "D" + (id - iAnalogChannelNum);
+                objTd = objTr.insertCell(1);
+                objTd.width = "25%";
+                objTd.innerHTML = ipAddress;
+                objTd = objTr.insertCell(2);
+                objTd.width = "15%";
+                objTd.innerHTML = srcInputPort;
+                objTd = objTr.insertCell(3);
+                objTd.width = "20%";
+                objTd.innerHTML = managePortNo;
+                objTd = objTr.insertCell(4);
+                objTd.width = "15%";
+                objTd.innerHTML = "true" == online ? "在线" : "离线";
+                objTd = objTr.insertCell(5);
+                objTd.width = "25%";
+                objTd.innerHTML = proxyProtocol;
+            });
+            showOPInfo(szDeviceIdentify + " 获取数字通道成功！");
+        },
+        error: function (status, xmlDoc) {
+            showOPInfo(szDeviceIdentify + " 没有数字通道！", status, xmlDoc);
+        }
+    });
 }
 // 开始预览
 function clickStartRealPlay(iStreamType) {
@@ -457,15 +465,22 @@ function clickStartRealPlay(iStreamType) {
     }
     var startRealPlay = function () {
         WebVideoCtrl.I_StartRealPlay(szDeviceIdentify, {
+            iRtspPort: iRtspPort,
             iStreamType: iStreamType,
             iChannelID: iChannelID,
             bZeroChannel: bZeroChannel,
             success: function () {
                 szInfo = "开始预览成功！";
                 showOPInfo(szDeviceIdentify + " " + szInfo);
+
             },
-            error: function (oError) {
-                showOPInfo(szDeviceIdentify + " 开始预览失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                if (403 === status) {
+                    szInfo = "设备不支持Websocket取流！";
+                } else {
+                    szInfo = "开始预览失败！";
+                }
+                showOPInfo(szDeviceIdentify + " " + szInfo);
             }
         });
     };
@@ -488,26 +503,29 @@ function setTextOverlay() {
     var szUrl = "ISAPI/System/Video/inputs/channels/" + iChannelID + "/overlays";
         WebVideoCtrl.I_GetTextOverlay(szUrl,szDeviceIdentify,{
             success:function(data){
-            $(data).find("TextOverlay").eq(0).find("displayText").eq(0).text("我tet");
+            $(data).find("TextOverlay").eq(0).find("displayText").eq(0).text("eee6444是66ee&lt;");
             $(data).find("TextOverlay").eq(0).find("positionX").eq(0).text("20");
             $(data).find("TextOverlay").eq(0).find("positionY").eq(0).text("30");
             var xmldoc = toXMLStr(data);
             var newOptions = {
+                async:true,
                 type: "PUT",
-                data: xmldoc,
-                success: function(){
+                data:xmldoc,
+                success:function(){
                     szInfo = "绘制osd信息成功";
                     showOPInfo(szDeviceIdentify + " " + szInfo);
                 },
-                error: function(oError){
-                    showOPInfo(szDeviceIdentify + " 设置osd信息失败！", oError.errorCode, oError.errorMsg);
+                error:function(){
+                    szInfo = "绘制osd信息失败";
+                showOPInfo(szDeviceIdentify + " " + szInfo);
                 }
             };
 
             WebVideoCtrl.I_SendHTTPRequest(szDeviceIdentify,szUrl,newOptions);
         },
-        error: function(oError){
-            showOPInfo(szDeviceIdentify + " 设置osd信息失败！", oError.errorCode, oError.errorMsg);
+        error:function(){
+            szInfo = "获取osd信息失败";
+                showOPInfo(szDeviceIdentify + " " + szInfo);
         }
     });
     }
@@ -522,8 +540,9 @@ function clickStopRealPlay() {
                 szInfo = "停止预览成功！";
                 showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             },
-            error: function (oError) {
-                showOPInfo(szDeviceIdentify + " 停止预览失败！", oError.errorCode, oError.errorMsg);
+            error: function () {
+                szInfo = "停止预览失败！";
+                showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             }
         });
     }
@@ -545,12 +564,14 @@ function clickOpenSound() {
             }
         }
 
-        WebVideoCtrl.I_OpenSound().then(() => {
-            showOPInfo(oWndInfo.szDeviceIdentify + " " + "打开声音成功！");
-        }, (oError) => {
-            var szInfo = " 打开声音失败！";
-            showOPInfo(oWndInfo.szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
-        });
+        var iRet = WebVideoCtrl.I_OpenSound();
+
+        if (0 == iRet) {
+            szInfo = "打开声音成功！";
+        } else {
+            szInfo = "打开声音失败！";
+        }
+        showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
     }
 }
 
@@ -560,12 +581,13 @@ function clickCloseSound() {
         szInfo = "";
 
     if (oWndInfo != null) {
-        WebVideoCtrl.I_CloseSound().then(() => {
-            showOPInfo(oWndInfo.szDeviceIdentify + " " + "关闭声音成功！");
-        }, (oError) => {
-            var szInfo = " 关闭声音失败！";
-            showOPInfo(oWndInfo.szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
-        });
+        var iRet = WebVideoCtrl.I_CloseSound();
+        if (0 == iRet) {
+            szInfo = "关闭声音成功！";
+        } else {
+            szInfo = "关闭声音失败！";
+        }
+        showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
     }
 }
 
@@ -576,44 +598,41 @@ function clickSetVolume() {
         szInfo = "";
 
     if (oWndInfo != null) {
-        WebVideoCtrl.I_SetVolume(iVolume).then(() => {
-            showOPInfo(oWndInfo.szDeviceIdentify + " " + "设置音量成功");
-        }, (oError) => {
-            var szInfo = " 设置音量失败！";
-            showOPInfo(oWndInfo.szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
-        });
+        var iRet = WebVideoCtrl.I_SetVolume(iVolume);
+        if (0 == iRet) {
+            szInfo = "音量设置成功！";
+        } else {
+            szInfo = "音量设置失败！";
+        }
+        showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
     }
 }
 
 // 抓图
-async function clickCapturePic(szType) {
+function clickCapturePic() {
     var oWndInfo = WebVideoCtrl.I_GetWindowStatus(g_iWndIndex),
         szInfo = "";
 
     if (oWndInfo != null) {
-        var oLocalConfig = await WebVideoCtrl.I_GetLocalCfg();
+        var xmlDoc = WebVideoCtrl.I_GetLocalCfg();
         var szCaptureFileFormat = "0";
-        if (oLocalConfig) {
-            szCaptureFileFormat = oLocalConfig.captureFileFormat;
+        if (xmlDoc != null) {
+            szCaptureFileFormat = $(xmlDoc).find("CaptureFileFormat").eq(0).text();
         }
 
         var szChannelID = $("#channels").val();
         var szPicName = oWndInfo.szDeviceIdentify + "_" + szChannelID + "_" + new Date().getTime();
-        //如果是回放抓图，需要增加如下前缀："playback_"
-        if ("playback" === szType) {
-            szPicName = "playback_" + oWndInfo.szDeviceIdentify + "_" + szChannelID + "_" + new Date().getTime();
-        }
 
         szPicName += ("0" === szCaptureFileFormat) ? ".jpg": ".bmp";
 
-        WebVideoCtrl.I_CapturePic(szPicName, {
+        WebVideoCtrl.I2_CapturePic(szPicName, {
             bDateDir: true  //是否生成日期文件
         }).then(function(){
             szInfo = "抓图成功！";
             showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
-        }, function(oError){
-            szInfo = " 抓图失败！";
-            showOPInfo(oWndInfo.szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
+        },function(){
+            szInfo = "抓图失败！";
+            showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
         });
     }
 }
@@ -622,9 +641,9 @@ function clickCapturePicData() {
     var oWndInfo = WebVideoCtrl.I_GetWindowStatus(g_iWndIndex),
         szInfo = "";
     if (oWndInfo != null) {
-        WebVideoCtrl.I_CapturePicData().then(function(data){
-            console.log(data);
+        WebVideoCtrl.I2_CapturePicData().then(function(data){
             szInfo = "抓图上传成功！";
+            console.log(data);
             showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
         },function(){
             szInfo = "抓图失败！";
@@ -655,13 +674,13 @@ function clickStartRecord(szType) {
                 }
                 showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             },
-            error: function (oError) {
+            error: function () {
                 if ('realplay' === szType) {
-                    szInfo = " 开始录像失败！";
+                    szInfo = "开始录像失败！";
                 } else if ('playback' === szType) {
-                    szInfo = " 开始剪辑失败！";
+                    szInfo = "开始剪辑失败！";
                 }
-                showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
+                showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             }
         });
     }
@@ -685,13 +704,13 @@ function clickStopRecord(szType, iWndIndex) {
                 }
                 showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             },
-            error: function (oError) {
+            error: function () {
                 if ('realplay' === szType) {
                     szInfo = "停止录像失败！";
                 } else if ('playback' === szType) {
                     szInfo = "停止剪辑失败！";
                 }
-                sshowOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
+                showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             }
         });
     }
@@ -716,8 +735,8 @@ function clickGetAudioInfo() {
             });
             showOPInfo(szDeviceIdentify + " 获取对讲通道成功！");
         },
-        error: function (oError) {
-            showOPInfo(szDeviceIdentify + " 获取对讲通道失败！", oError.errorCode, oError.errorMsg);
+        error: function (status, xmlDoc) {
+            showOPInfo(szDeviceIdentify + " 获取对讲通道失败！", status, xmlDoc);
         }
     });
 }
@@ -737,59 +756,63 @@ function clickStartVoiceTalk() {
         return;
     }
 
-    WebVideoCtrl.I_StartVoiceTalk(szDeviceIdentify, iAudioChannel).then(() => {
+    var iRet = WebVideoCtrl.I_StartVoiceTalk(szDeviceIdentify, iAudioChannel);
+
+    if (0 == iRet) {
         szInfo = "开始对讲成功！";
-        showOPInfo(szDeviceIdentify + " " + szInfo);
-    }, (oError) => {
-        var szInfo = " 开始对讲失败！";
-        showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
-    });
+    } else {
+        szInfo = "开始对讲失败！";
+    }
+    showOPInfo(szDeviceIdentify + " " + szInfo);
 }
 
 // 停止对讲
 function clickStopVoiceTalk() {
-    var szDeviceIdentify = $("#ip").val();
-    WebVideoCtrl.I_StopVoiceTalk().then(() => {
+    var szDeviceIdentify = $("#ip").val(),
+        iRet = WebVideoCtrl.I_StopVoiceTalk(),
+        szInfo = "";
+
+    if (null == szDeviceIdentify) {
+        return;
+    }
+
+    if (0 == iRet) {
         szInfo = "停止对讲成功！";
-        showOPInfo(szDeviceIdentify + " " + szInfo);
-    }, (oError) => {
-        var szInfo = " 停止对讲失败！";
-        showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
-    });
+    } else {
+        szInfo = "停止对讲失败！";
+    }
+    showOPInfo(szDeviceIdentify + " " + szInfo);
 }
 
 // 启用电子放大
 function clickEnableEZoom() {
-    var szDeviceIdentify = $("#ip").val();
     var oWndInfo = WebVideoCtrl.I_GetWindowStatus(g_iWndIndex),
         szInfo = "";
 
     if (oWndInfo != null) {
-            WebVideoCtrl.I_EnableEZoom().then(() => {
+        var iRet = WebVideoCtrl.I_EnableEZoom();
+        if (0 == iRet) {
             szInfo = "启用电子放大成功！";
-            showOPInfo(szDeviceIdentify + " " + szInfo);
-        }, (oError) => {
+        } else {
             szInfo = "启用电子放大失败！";
-            showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
-
-        });
+        }
+        showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
     }
 }
 
 // 禁用电子放大
 function clickDisableEZoom() {
-    var szDeviceIdentify = $("#ip").val();
     var oWndInfo = WebVideoCtrl.I_GetWindowStatus(g_iWndIndex),
         szInfo = "";
 
     if (oWndInfo != null) {
-        WebVideoCtrl.I_DisableEZoom().then(() => {
+        var iRet = WebVideoCtrl.I_DisableEZoom();
+        if (0 == iRet) {
             szInfo = "禁用电子放大成功！";
-            showOPInfo(szDeviceIdentify + " " + szInfo);
-        }, (oError) => {
+        } else {
             szInfo = "禁用电子放大失败！";
-            showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
-        });
+        }
+        showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
     }
 }
 
@@ -797,16 +820,15 @@ function clickDisableEZoom() {
 function clickEnable3DZoom() {
     var oWndInfo = WebVideoCtrl.I_GetWindowStatus(g_iWndIndex),
         szInfo = "";
-    var szDeviceIdentify = $("#ip").val();
 
     if (oWndInfo != null) {
-        WebVideoCtrl.I_Enable3DZoom().then(() => {
+        var iRet = WebVideoCtrl.I_Enable3DZoom();
+        if (0 == iRet) {
             szInfo = "启用3D放大成功！";
-            showOPInfo(szDeviceIdentify + " " + szInfo);
-        }, (oError) => {
+        } else {
             szInfo = "启用3D放大失败！";
-            showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
-        });
+        }
+        showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
     }
 }
 
@@ -814,26 +836,21 @@ function clickEnable3DZoom() {
 function clickDisable3DZoom() {
     var oWndInfo = WebVideoCtrl.I_GetWindowStatus(g_iWndIndex),
         szInfo = "";
-    var szDeviceIdentify = $("#ip").val();
 
     if (oWndInfo != null) {
-        WebVideoCtrl.I_Disable3DZoom().then(() => {
+        var iRet = WebVideoCtrl.I_Disable3DZoom();
+        if (0 == iRet) {
             szInfo = "禁用3D放大成功！";
-            showOPInfo(szDeviceIdentify + " " + szInfo);
-        }, (oError) => {
+        } else {
             szInfo = "禁用3D放大失败！";
-            showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
-        });
+        }
+        showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
     }
 }
 
 // 全屏
 function clickFullScreen() {
-    WebVideoCtrl.I_FullScreen(true).then(() => {
-        showOPInfo("全屏成功");
-    }, (oError) => {
-        showOPInfo("全屏失败！", oError.errorCode, oError.errorMsg);
-    });
+    WebVideoCtrl.I_FullScreen(true);
 }
 
 // PTZ控制 9为自动，1,2,3,4,5,6,7,8为方向PTZ
@@ -866,8 +883,8 @@ function mouseDownPTZControl(iPTZIndex) {
                     g_bPTZAuto = !g_bPTZAuto;
                 }
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + " 开启云台失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(oWndInfo.szDeviceIdentify + " 开启云台失败！", status, xmlDoc);
             }
         });
     }
@@ -882,8 +899,8 @@ function mouseUpPTZControl() {
             success: function (xmlDoc) {
                 showOPInfo(oWndInfo.szDeviceIdentify + " 停止云台成功！");
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + " 停止云台失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(oWndInfo.szDeviceIdentify + " 停止云台失败！", status, xmlDoc);
             }
         });
     }
@@ -899,8 +916,8 @@ function clickSetPreset() {
             success: function (xmlDoc) {
                 showOPInfo(oWndInfo.szDeviceIdentify + " 设置预置点成功！");
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + " 设置预置点失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(oWndInfo.szDeviceIdentify + " 设置预置点失败！", status, xmlDoc);
             }
         });
     }
@@ -916,8 +933,8 @@ function clickGoPreset() {
             success: function (xmlDoc) {
                 showOPInfo(oWndInfo.szDeviceIdentify + " 调用预置点成功！");
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + " 调用预置点失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(oWndInfo.szDeviceIdentify + " 调用预置点失败！", status, xmlDoc);
             }
         });
     }
@@ -949,12 +966,12 @@ function clickRecordSearch(iType) {
         g_iSearchTimes = 0;
     }
 
-    //如果是前端设备，需要将搜索时间转换为UTC时间
     WebVideoCtrl.I_RecordSearch(szDeviceIdentify, iChannelID, szStartTime, szEndTime, {
         iStreamType: iStreamType,
-        iSearchPos: g_iSearchTimes,
+        iSearchPos: g_iSearchTimes * 40,
         success: function (xmlDoc) {
             if ("MORE" === $(xmlDoc).find("responseStatusStrg").eq(0).text()) {
+
                 for(var i = 0, nLen = $(xmlDoc).find("searchMatchItem").length; i < nLen; i++) {
                     var szPlaybackURI = $(xmlDoc).find("playbackURI").eq(i).text();
                     if(szPlaybackURI.indexOf("name=") < 0) {
@@ -967,7 +984,7 @@ function clickRecordSearch(iType) {
                     var objTr = $("#searchlist").get(0).insertRow(-1);
                     var objTd = objTr.insertCell(0);
                     objTd.id = "downloadTd" + i;
-                    objTd.innerHTML = g_iSearchTimes + 1;
+                    objTd.innerHTML = g_iSearchTimes * 40 + (i + 1);
                     objTd = objTr.insertCell(1);
                     objTd.width = "30%";
                     objTd.innerHTML = szFileName;
@@ -979,12 +996,12 @@ function clickRecordSearch(iType) {
                     objTd.innerHTML = (szEndTime.replace("T", " ")).replace("Z", "");
                     objTd = objTr.insertCell(4);
                     objTd.width = "10%";
-                    objTd.innerHTML = "<a href='javascript:;' onclick='clickStartDownloadRecord(" + g_iSearchTimes + ");'>下载</a>";
-                    $("#downloadTd" + g_iSearchTimes).data("fileName", szFileName);
-                    $("#downloadTd" + g_iSearchTimes).data("playbackURI", szPlaybackURI);
-                    ++g_iSearchTimes;
+                    objTd.innerHTML = "<a href='javascript:;' onclick='clickStartDownloadRecord(" + (i + g_iSearchTimes * 40) + ");'>下载</a>";
+                    $("#downloadTd" + (i + g_iSearchTimes * 40)).data("fileName", szFileName);
+                    $("#downloadTd" + (i + g_iSearchTimes * 40)).data("playbackURI", szPlaybackURI);
                 }
 
+                g_iSearchTimes++;
                 clickRecordSearch(1);// 继续搜索
             } else if ("OK" === $(xmlDoc).find("responseStatusStrg").eq(0).text()) {
                 var iLength = $(xmlDoc).find("searchMatchItem").length;
@@ -1000,7 +1017,7 @@ function clickRecordSearch(iType) {
                     var objTr = $("#searchlist").get(0).insertRow(-1);
                     var objTd = objTr.insertCell(0);
                     objTd.id = "downloadTd" + i;
-                    objTd.innerHTML = g_iSearchTimes + 1;
+                    objTd.innerHTML = g_iSearchTimes * 40 + (i + 1);
                     objTd = objTr.insertCell(1);
                     objTd.width = "30%";
                     objTd.innerHTML = szFileName;
@@ -1012,22 +1029,19 @@ function clickRecordSearch(iType) {
                     objTd.innerHTML = (szEndTime.replace("T", " ")).replace("Z", "");
                     objTd = objTr.insertCell(4);
                     objTd.width = "10%";
-                    objTd.innerHTML = "<a href='javascript:;' onclick='clickStartDownloadRecord(" + g_iSearchTimes + ");'>下载</a>";
-                    $("#downloadTd" + g_iSearchTimes).data("fileName", szFileName);
-                    $("#downloadTd" + g_iSearchTimes).data("playbackURI", szPlaybackURI);
-                    ++g_iSearchTimes;
+                    objTd.innerHTML = "<a href='javascript:;' onclick='clickStartDownloadRecord(" + (i + g_iSearchTimes * 40) + ");'>下载</a>";
+                    $("#downloadTd" + (i + g_iSearchTimes * 40)).data("fileName", szFileName);
+                    $("#downloadTd" + (i + g_iSearchTimes * 40)).data("playbackURI", szPlaybackURI);
                 }
                 showOPInfo(szDeviceIdentify + " 搜索录像文件成功！");
             } else if("NO MATCHES" === $(xmlDoc).find("responseStatusStrg").eq(0).text()) {
                 setTimeout(function() {
-                    g_iSearchTimes = 0;
                     showOPInfo(szDeviceIdentify + " 没有录像文件！");
                 }, 50);
             }
         },
-        error: function (oError) {
-            g_iSearchTimes = 0;
-            showOPInfo(szDeviceIdentify + " 搜索录像文件失败！", oError.errorCode, oError.errorMsg);
+        error: function (status, xmlDoc) {
+            showOPInfo(szDeviceIdentify + " 搜索录像文件失败！", status, xmlDoc);
         }
     });
 }
@@ -1072,9 +1086,13 @@ function clickStartPlayback() {
                     szInfo = "开始回放成功！";
                     showOPInfo(szDeviceIdentify + " " + szInfo);
                 },
-                error: function (oError) {
-                    szInfo = "开始回放失败！";
-                    showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
+                error: function (status, xmlDoc) {
+                    if (403 === status) {
+                        szInfo = "设备不支持Websocket取流！";
+                    } else {
+                        szInfo = "开始回放失败！";
+                    }
+                    showOPInfo(szDeviceIdentify + " " + szInfo);
                 }
             });
         } else {
@@ -1088,9 +1106,13 @@ function clickStartPlayback() {
                     szInfo = "开始回放成功！";
                     showOPInfo(szDeviceIdentify + " " + szInfo);
                 },
-                error: function (oError) {
-                    szInfo = "开始回放失败！";
-                    showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
+                error: function (status, xmlDoc) {
+                    if (403 === status) {
+                        szInfo = "设备不支持Websocket取流！";
+                    } else {
+                        szInfo = "开始回放失败！";
+                    }
+                    showOPInfo(szDeviceIdentify + " " + szInfo);
                 }
             });
         }
@@ -1118,9 +1140,9 @@ function clickStopPlayback() {
                 szInfo = "停止回放成功！";
                 showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             },
-            error: function (oError) {
+            error: function () {
                 szInfo = "停止回放失败！";
-                showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
+                showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             }
         });
     }
@@ -1147,19 +1169,20 @@ function clickReversePlayback() {
     }
 
     var reversePlayback = function () {
-        WebVideoCtrl.I_ReversePlayback(szDeviceIdentify, {
+        var iRet = WebVideoCtrl.I_ReversePlayback(szDeviceIdentify, {
             iRtspPort: iRtspPort,
             iStreamType: iStreamType,
             iChannelID: iChannelID,
             szStartTime: szStartTime,
             szEndTime: szEndTime
-        }).then(() => {
-            szInfo = "开始倒放成功！";
-            showOPInfo(szDeviceIdentify + " " + szInfo);
-        }, (oError) => {
-            szInfo = "开始倒放失败！";
-            showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
         });
+
+        if (0 == iRet) {
+            szInfo = "开始倒放成功！";
+        } else {
+            szInfo = "开始倒放失败！";
+        }
+        showOPInfo(szDeviceIdentify + " " + szInfo);
     };
 
     if (oWndInfo != null) {// 已经在播放了，先停止
@@ -1184,9 +1207,9 @@ function clickFrame() {
                 szInfo = "单帧播放成功！";
                 showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             },
-            error: function (oError) {
+            error: function () {
                 szInfo = "单帧播放失败！";
-                showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
+                showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             }
         });
     }
@@ -1203,9 +1226,9 @@ function clickPause() {
                 szInfo = "暂停成功！";
                 showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             },
-            error: function (oError) {
+            error: function () {
                 szInfo = "暂停失败！";
-                showOPInfo(oWndInfo.szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
+                showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             }
         });
     }
@@ -1222,9 +1245,9 @@ function clickResume() {
                 szInfo = "恢复成功！";
                 showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             },
-            error: function (oError) {
+            error: function () {
                 szInfo = "恢复失败！";
-                showOPInfo(oWndInfo.szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
+                showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             }
         });
     }
@@ -1241,9 +1264,9 @@ function clickPlaySlow() {
                 szInfo = "慢放成功！";
                 showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             },
-            error: function (oError) {
+            error: function () {
                 szInfo = "慢放失败！";
-                showOPInfo(oWndInfo.szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
+                showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             }
         });
     }
@@ -1260,9 +1283,9 @@ function clickPlayFast() {
                 szInfo = "快放成功！";
                 showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             },
-            error: function (oError) {
+            error: function () {
                 szInfo = "快放失败！";
-                showOPInfo(oWndInfo.szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
+                showOPInfo(oWndInfo.szDeviceIdentify + " " + szInfo);
             }
         });
     }
@@ -1273,13 +1296,13 @@ function clickGetOSDTime() {
     var oWndInfo = WebVideoCtrl.I_GetWindowStatus(g_iWndIndex);
 
     if (oWndInfo != null) {
-        WebVideoCtrl.I_GetOSDTime({
+        var szTime = WebVideoCtrl.I_GetOSDTime({
             success: function (szOSDTime) {
                 $("#osdtime").val(szOSDTime);
                 showOPInfo(oWndInfo.szDeviceIdentify + " 获取OSD时间成功！");
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + " 获取OSD时间失败！", oError.errorCode, oError.errorMsg);
+            error: function () {
+                showOPInfo(oWndInfo.szDeviceIdentify + " 获取OSD时间失败！");
             }
         });
     }
@@ -1298,23 +1321,23 @@ function clickStartDownloadRecord(i) {
         return;
     }
 
-    WebVideoCtrl.I_StartDownloadRecord(szDeviceIdentify, szPlaybackURI, szFileName, {
+    g_iDownloadID = WebVideoCtrl.I_StartDownloadRecord(szDeviceIdentify, szPlaybackURI, szFileName, {
         bDateDir: true  //是否生成日期文件
-    }).then((iDownloadID) => {
-        g_iDownloadID = iDownloadID;
+    });
+
+    if (g_iDownloadID < 0) {
+        var iErrorValue = WebVideoCtrl.I_GetLastError();
+        if (34 == iErrorValue) {
+            showOPInfo(szDeviceIdentify + " 已下载！");
+        } else if (33 == iErrorValue) {
+            showOPInfo(szDeviceIdentify + " 空间不足！");
+        } else {
+            showOPInfo(szDeviceIdentify + " 下载失败！");
+        }
+    } else {
         $("<div id='downProcess' class='freeze'></div>").appendTo("body");
         g_tDownloadProcess = setInterval("downProcess(" + i + ")", 1000);
-    }, (oError) => {
-        WebVideoCtrl.I_GetLastError().then((iErrorValue) => {
-            if (34 == iErrorValue) {
-                showOPInfo(szDeviceIdentify + " 已下载！");
-            } else if (33 == iErrorValue) {
-                showOPInfo(szDeviceIdentify + " 空间不足！");
-            } else {
-                showOPInfo(szDeviceIdentify + " 下载失败！");
-            }
-        });
-    });
+    }
 }
 function clickStartDownloadRecordByTime() {
     var szDeviceIdentify = $("#ip").val(),
@@ -1330,31 +1353,27 @@ function clickStartDownloadRecordByTime() {
         alert("开始时间大于结束时间");
         return;
     }
-    WebVideoCtrl.I_StartDownloadRecordByTime(szDeviceIdentify, szPlaybackURI, szFileName, szStartTime,szEndTime,{
+    g_iDownloadID = WebVideoCtrl.I_StartDownloadRecordByTime(szDeviceIdentify, szPlaybackURI, szFileName, szStartTime,szEndTime,{
         bDateDir: true  //是否生成日期文件
-    }).then((iDownloadID) => {
-        g_iDownloadID = iDownloadID;
+    });
+
+    if (g_iDownloadID < 0) {
+        var iErrorValue = WebVideoCtrl.I_GetLastError();
+        if (34 == iErrorValue) {
+            showOPInfo(szDeviceIdentify + " 已下载！");
+        } else if (33 == iErrorValue) {
+            showOPInfo(szDeviceIdentify + " 空间不足！");
+        } else {
+            showOPInfo(szDeviceIdentify + " 下载失败！");
+        }
+    } else {
         $("<div id='downProcess' class='freeze'></div>").appendTo("body");
         g_tDownloadProcess = setInterval("downProcess(" + 0 + ")", 1000);
-    }, (oError) => {
-        showOPInfo(szDeviceIdentify + " 下载失败！");
-    });
-}
-
-function clickStopDownload() {
-    WebVideoCtrl.I_StopDownloadRecord(g_iDownloadID).then(() => {
-        showOPInfo("停止下载成功！");
-        clearInterval(g_tDownloadProcess);
-        g_tDownloadProcess = 0;
-        g_iDownloadID = -1;
-        $("#downProcess").remove();
-    }, (oError) => {
-        showOPInfo(szDeviceIdentify + " 停止下载失败！", oError.errorCode, oError.errorMsg);
-    });
+    }
 }
 // 下载进度
-async function downProcess() {
-    var iStatus = await WebVideoCtrl.I_GetDownloadStatus(g_iDownloadID);
+function downProcess() {
+    var iStatus = WebVideoCtrl.I_GetDownloadStatus(g_iDownloadID);
     if (0 == iStatus) {
         $("#downProcess").css({
             width: $("#searchlist").width() + "px",
@@ -1363,7 +1382,7 @@ async function downProcess() {
             left: $("#searchdiv").offset().left + "px",
             top: $("#searchdiv").offset().top + "px"
         });
-        var iProcess = await WebVideoCtrl.I_GetDownloadProgress(g_iDownloadID);
+        var iProcess = WebVideoCtrl.I_GetDownloadProgress(g_iDownloadID);
         if (iProcess < 0) {
             clearInterval(g_tDownloadProcess);
             g_tDownloadProcess = 0;
@@ -1376,7 +1395,7 @@ async function downProcess() {
                 $("#downProcess").remove();
             }, 1000);
 
-            await WebVideoCtrl.I_StopDownloadRecord(g_iDownloadID);
+            WebVideoCtrl.I_StopDownloadRecord(g_iDownloadID);
 
             showOPInfo("录像下载完成！");
             clearInterval(g_tDownloadProcess);
@@ -1384,7 +1403,7 @@ async function downProcess() {
             g_iDownloadID = -1;
         }
     } else {
-        await WebVideoCtrl.I_StopDownloadRecord(g_iDownloadID);
+        WebVideoCtrl.I_StopDownloadRecord(g_iDownloadID);
 
         clearInterval(g_tDownloadProcess);
         g_tDownloadProcess = 0;
@@ -1402,21 +1421,21 @@ function clickExportDeviceConfig() {
     }
     var szDevicePassWord = $("#edfpassword").val();
 
-    WebVideoCtrl.I_ExportDeviceConfig(szDeviceIdentify,szDevicePassWord).then(() => {
+    var iRet = WebVideoCtrl.I_ExportDeviceConfig(szDeviceIdentify,szDevicePassWord);
+
+    if (0 == iRet) {
         szInfo = "导出配置文件成功！";
-        showOPInfo(szDeviceIdentify + " " + szInfo);
-    }, (oError) => {
+    } else {
         szInfo = "导出配置文件失败！";
-        showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
-    });
+    }
+    showOPInfo(szDeviceIdentify + " " + szInfo);
 }
 
 // 导入配置文件
 function clickImportDeviceConfig() {
     var szDeviceIdentify = $("#ip").val(),
         szFileName = $("#configFile").val(),
-        szDevicePassWord = $("#edfpassword").val(),
-        szInfo = "";
+        szDevicePassWord= $("#edfpassword").val();
     if (null == szDeviceIdentify) {
         return;
     }
@@ -1426,9 +1445,9 @@ function clickImportDeviceConfig() {
         return;
     }
 
-    WebVideoCtrl.I_ImportDeviceConfig(szDeviceIdentify, szFileName,szDevicePassWord).then(() => {
-        szInfo = "导入成功！";
-        showOPInfo(szDeviceIdentify + " " + szInfo);
+    var iRet = WebVideoCtrl.I_ImportDeviceConfig(szDeviceIdentify, szFileName,szDevicePassWord);
+
+    if (0 == iRet) {
         WebVideoCtrl.I_Restart(szDeviceIdentify, {
             success: function (xmlDoc) {
                 $("<div id='restartDiv' class='freeze'>重启中...</div>").appendTo("body");
@@ -1442,25 +1461,28 @@ function clickImportDeviceConfig() {
                 });
                 setTimeout("reconnect('" + szDeviceIdentify + "')", 20000);
             },
-            error: function (oError) {
-                showOPInfo(szDeviceIdentify + " 重启失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(szDeviceIdentify + " 重启失败！", status, xmlDoc);
             }
         });
-    }, (oError) => {
-        szInfo = "导入失败！";
-        showOPInfo(szDeviceIdentify + szInfo, oError.errorCode, oError.errorMsg);
-    });
+    } else {
+        showOPInfo(szDeviceIdentify + " 导入失败！");
+    }
 }
 
 // 重连
 function reconnect(szDeviceIdentify) {
     WebVideoCtrl.I_Reconnect(szDeviceIdentify, {
-        timeout: 3000,
         success: function (xmlDoc) {
             $("#restartDiv").remove();
         },
-        error: function () {
-            setTimeout(function () {reconnect(szDeviceIdentify);}, 5000);
+        error: function (status, xmlDoc) {
+            if (401 == status) {// 无插件方案，重启后session已失效，程序执行登出，从已登录设备中删除
+                $("#restartDiv").remove();
+                clickLogout();
+            } else {
+                setTimeout(function () {reconnect(szDeviceIdentify);}, 5000);
+            }
         }
     });
 }
@@ -1479,19 +1501,21 @@ function clickStartUpgrade(szDeviceIdentify) {
         alert("请选择升级文件！");
         return;
     }
-    WebVideoCtrl.I_StartUpgrade(szDeviceIdentify, szFileName).then(function(){
+    WebVideoCtrl.I2_StartUpgrade(szDeviceIdentify, szFileName).then(function(){
         g_tUpgrade = setInterval("getUpgradeStatus('" + szDeviceIdentify + "')", 1000);
     },function(){
         clearInterval(g_tUpgrade);
         showOPInfo(szDeviceIdentify + " 升级失败！");
-    });
+    })
+    // var iRet = WebVideoCtrl.I2_StartUpgrade(szDeviceIdentify, szFileName);
+
 }
 
 // 获取升级状态
-async function getUpgradeStatus(szDeviceIdentify) {
-    var bUpdating = await WebVideoCtrl.I_UpgradeStatus(szDeviceIdentify);
-    if (bUpdating) {
-        var iProcess = await WebVideoCtrl.I_UpgradeProgress(szDeviceIdentify);
+function getUpgradeStatus(szDeviceIdentify) {
+    var iStatus = WebVideoCtrl.I_UpgradeStatus();
+    if (iStatus == 0) {
+        var iProcess = WebVideoCtrl.I_UpgradeProgress();
         if (iProcess < 0) {
             clearInterval(g_tUpgrade);
             g_tUpgrade = 0;
@@ -1511,7 +1535,7 @@ async function getUpgradeStatus(szDeviceIdentify) {
             }
             $("#restartDiv").text(iProcess + "%");
         } else {
-            await WebVideoCtrl.I_StopUpgrade();
+            WebVideoCtrl.I_StopUpgrade();
             clearInterval(g_tUpgrade);
             g_tUpgrade = 0;
 
@@ -1530,60 +1554,92 @@ async function getUpgradeStatus(szDeviceIdentify) {
                     });
                     setTimeout("reconnect('" + szDeviceIdentify + "')", 20000);
                 },
-                error: function (oError) {
-                    showOPInfo(szDeviceIdentify + " 重启失败！", oError.errorCode, oError.errorMsg);
+                error: function (status, xmlDoc) {
+                    showOPInfo(szDeviceIdentify + " 重启失败！", status, xmlDoc);
                 }
             });
         }
-    } else {
-        await WebVideoCtrl.I_StopUpgrade();
+    } else if (iStatus == 1) {
+        WebVideoCtrl.I_StopUpgrade();
+        showOPInfo(szDeviceIdentify + " 升级失败！");
         clearInterval(g_tUpgrade);
         g_tUpgrade = 0;
-
-        $("#restartDiv").remove();
-
-        WebVideoCtrl.I_Restart(szDeviceIdentify, {
-            success: function () {
-                $("<div id='restartDiv' class='freeze'>重启中...</div>").appendTo("body");
-                var oSize = getWindowSize();
-                $("#restartDiv").css({
-                    width: oSize.width + "px",
-                    height: oSize.height + "px",
-                    lineHeight: oSize.height + "px",
-                    left: 0,
-                    top: 0
-                });
-                setTimeout("reconnect('" + szDeviceIdentify + "')", 20000);
-            },
-            error: function (oError) {
-                showOPInfo(szDeviceIdentify + " 重启失败！", oError.errorCode, oError.errorMsg);
-            }
-        });
+    } else if (iStatus == 2) {
+        mWebVideoCtrl.I_StopUpgrade();
+        showOPInfo(szDeviceIdentify + " 语言不匹配！");
+        clearInterval(g_tUpgrade);
+        g_tUpgrade = 0;
+    } else {
+        mWebVideoCtrl.I_StopUpgrade();
+        showOPInfo(szDeviceIdentify + " 获取状态失败！");
+        clearInterval(g_tUpgrade);
+        g_tUpgrade = 0;
     }
 }
 
 // 检查插件版本
 function clickCheckPluginVersion() {
-    var szDeviceIdentify = $("#ip").val();
-    WebVideoCtrl.I_CheckPluginVersion().then((bNeedUpdate) => {
-        if (bNeedUpdate) {
-            alert("检测到新的插件版本！");
-        } else {
-            alert("您的插件版本已经是最新的！");
-        }
-    }, () => {
-        showOPInfo(szDeviceIdentify + " 检测插件新版本失败");
+    var iRet = WebVideoCtrl.I_CheckPluginVersion();
+    if (0 == iRet) {
+        alert("您的插件版本已经是最新的！");
+    } else {
+        alert("检测到新的插件版本！");
+    }
+}
+
+// 远程配置库
+function clickRemoteConfig() {
+    var szDeviceIdentify = $("#ip").val(),
+        iDevicePort = parseInt($("#deviceport").val(), 10) || "",
+        szInfo = "";
+
+    if (null == szDeviceIdentify) {
+        return;
+    }
+
+    var iRet = WebVideoCtrl.I_RemoteConfig(szDeviceIdentify, {
+        iDevicePort: iDevicePort,
+        iLan: 1
     });
+
+    if (-1 == iRet) {
+        szInfo = "调用远程配置库失败！";
+    } else {
+        szInfo = "调用远程配置库成功！";
+    }
+    showOPInfo(szDeviceIdentify + " " + szInfo);
 }
 
 function clickRestoreDefault() {
     var szDeviceIdentify = $("#ip").val(),
         szMode = "basic";
-    WebVideoCtrl.I_RestoreDefault(szDeviceIdentify, szMode).then(() => {
-        $("#restartDiv").remove();
-        showOPInfo(szDeviceIdentify + " 恢复默认参数成功！");
-    }, (oError) => {
-        showOPInfo(szDeviceIdentify + " 恢复默认参数失败！", oError.errorCode, oError.errorMsg);
+    WebVideoCtrl.I_RestoreDefault(szDeviceIdentify, szMode, {
+        timeout: 30000,
+        success: function (xmlDoc) {
+            $("#restartDiv").remove();
+            showOPInfo(szDeviceIdentify + " 恢复默认参数成功！");
+            //恢复完成后需要重启
+            WebVideoCtrl.I_Restart(szDeviceIdentify, {
+                success: function (xmlDoc) {
+                    $("<div id='restartDiv' class='freeze'>重启中...</div>").appendTo("body");
+                    var oSize = getWindowSize();
+                    $("#restartDiv").css({
+                        width: oSize.width + "px",
+                        height: oSize.height + "px",
+                        lineHeight: oSize.height + "px",
+                        left: 0,
+                        top: 0
+                    });
+                    setTimeout("reconnect('" + szDeviceIdentify + "')", 20000);
+                },
+                error: function (status, xmlDoc) {
+                    showOPInfo(szDeviceIdentify + " 重启失败！", status, xmlDoc);
+                }
+            });
+        },
+        error: function (status, xmlDoc) {
+            showOPInfo(szDeviceIdentify + " 恢复默认参数失败！", status, xmlDoc);
+        }
     });
 }
 
@@ -1596,8 +1652,8 @@ function PTZZoomIn() {
             success: function (xmlDoc) {
                 showOPInfo(oWndInfo.szDeviceIdentify + " 调焦+成功！");
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + "  调焦+失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(oWndInfo.szDeviceIdentify + "  调焦+失败！", status, xmlDoc);
             }
         });
     }
@@ -1612,8 +1668,8 @@ function PTZZoomout() {
             success: function (xmlDoc) {
                 showOPInfo(oWndInfo.szDeviceIdentify + " 调焦-成功！");
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + "  调焦-失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(oWndInfo.szDeviceIdentify + "  调焦-失败！", status, xmlDoc);
             }
         });
     }
@@ -1628,8 +1684,8 @@ function PTZZoomStop() {
             success: function (xmlDoc) {
                 showOPInfo(oWndInfo.szDeviceIdentify + " 调焦停止成功！");
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + "  调焦停止失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(oWndInfo.szDeviceIdentify + "  调焦停止失败！", status, xmlDoc);
             }
         });
     }
@@ -1644,8 +1700,8 @@ function PTZFocusIn() {
             success: function (xmlDoc) {
                 showOPInfo(oWndInfo.szDeviceIdentify + " 聚焦+成功！");
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + "  聚焦+失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(oWndInfo.szDeviceIdentify + "  聚焦+失败！", status, xmlDoc);
             }
         });
     }
@@ -1660,8 +1716,8 @@ function PTZFoucusOut() {
             success: function (xmlDoc) {
                 showOPInfo(oWndInfo.szDeviceIdentify + " 聚焦-成功！");
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + "  聚焦-失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(oWndInfo.szDeviceIdentify + "  聚焦-失败！", status, xmlDoc);
             }
         });
     }
@@ -1676,8 +1732,8 @@ function PTZFoucusStop() {
             success: function (xmlDoc) {
                 showOPInfo(oWndInfo.szDeviceIdentify + " 聚焦停止成功！");
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + "  聚焦停止失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(oWndInfo.szDeviceIdentify + "  聚焦停止失败！", status, xmlDoc);
             }
         });
     }
@@ -1692,8 +1748,8 @@ function PTZIrisIn() {
             success: function (xmlDoc) {
                 showOPInfo(oWndInfo.szDeviceIdentify + " 光圈+成功！");
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + "  光圈+失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(oWndInfo.szDeviceIdentify + "  光圈+失败！", status, xmlDoc);
             }
         });
     }
@@ -1708,8 +1764,8 @@ function PTZIrisOut() {
             success: function (xmlDoc) {
                 showOPInfo(oWndInfo.szDeviceIdentify + " 光圈-成功！");
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + "  光圈-失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(oWndInfo.szDeviceIdentify + "  光圈-失败！", status, xmlDoc);
             }
         });
     }
@@ -1724,8 +1780,8 @@ function PTZIrisStop() {
             success: function (xmlDoc) {
                 showOPInfo(oWndInfo.szDeviceIdentify + " 光圈停止成功！");
             },
-            error: function (oError) {
-                showOPInfo(oWndInfo.szDeviceIdentify + "  光圈停止失败！", oError.errorCode, oError.errorMsg);
+            error: function (status, xmlDoc) {
+                showOPInfo(oWndInfo.szDeviceIdentify + "  光圈停止失败！", status, xmlDoc);
             }
         });
     }
@@ -1738,49 +1794,54 @@ function changeIPMode(iType) {
     $("#serverport").val(arrPort[iType]);
 }
 
-// 获取设备IP，B1暂不支持
-// function clickGetDeviceIP() {
-//     var iDeviceMode = parseInt($("#devicemode").val(), 10),
-//         szAddress = $("#serveraddress").val(),
-//         iPort = parseInt($("#serverport").val(), 10) || 0,
-//         szDeviceID = $("#deviceid").val(),
-//         szDeviceInfo = "";
+// 获取设备IP
+function clickGetDeviceIP() {
+    var iDeviceMode = parseInt($("#devicemode").val(), 10),
+        szAddress = $("#serveraddress").val(),
+        iPort = parseInt($("#serverport").val(), 10) || 0,
+        szDeviceID = $("#deviceid").val(),
+        szDeviceInfo = "";
 
-//     szDeviceInfo = WebVideoCtrl.I_GetIPInfoByMode(iDeviceMode, szAddress, iPort, szDeviceID);
+    szDeviceInfo = WebVideoCtrl.I_GetIPInfoByMode(iDeviceMode, szAddress, iPort, szDeviceID);
 
-//     if ("" == szDeviceInfo) {
-//         showOPInfo("设备IP和端口解析失败！");
-//     } else {
-//         showOPInfo("设备IP和端口解析成功！");
+    if ("" == szDeviceInfo) {
+        showOPInfo("设备IP和端口解析失败！");
+    } else {
+        showOPInfo("设备IP和端口解析成功！");
 
-//         var arrTemp = szDeviceInfo.split("-");
-//         $("#loginip").val(arrTemp[0]);
-//         $("#deviceport").val(arrTemp[1]);
-//     }
-// }
+        var arrTemp = szDeviceInfo.split("-");
+        $("#loginip").val(arrTemp[0]);
+        $("#deviceport").val(arrTemp[1]);
+    }
+}
 
 // 启用多边形绘制
 var g_bEnableDraw = false;
 function clickEnableDraw() {
-    WebVideoCtrl.I_SetPlayModeType(6).then(() => {
+    var iRet = WebVideoCtrl.I_SetPlayModeType(6);// 多边形模式
+
+    if (0 === iRet) {
         g_bEnableDraw = true;
+
         showOPInfo("启用绘制成功！");
-    }, (oError) => {
-        showOPInfo("启用绘制失败！", oError.errorCode, oError.errorMsg);
-    });
+    } else {
+        showOPInfo("启用绘制失败！");
+    }
 }
 
 // 禁用多边形绘制
 function clickDisableDraw() {
-    WebVideoCtrl.I_SetSnapDrawMode(0, -1).then(() => {
+    var iRet = WebVideoCtrl.I_SetPlayModeType(0);// 预览模式
+    if (0 === iRet) {
         g_bEnableDraw = false;
+
         showOPInfo("禁用绘制成功！");
-    }, (oError) => {
-        showOPInfo("禁用绘制失败！", oError.errorCode, oError.errorMsg);
-    });
+    } else {
+        showOPInfo("禁用绘制失败！");
+    }
 }
 
-// 添加图形，最多不超过16个图形
+// 添加图形
 function clickAddSnapPolygon() {
     if (!g_bEnableDraw) {
         return;
@@ -1793,7 +1854,7 @@ function clickAddSnapPolygon() {
     szInfo += "<SnapPolygonList>";
     szInfo += "<SnapPolygon>";
     szInfo += "<id>" + szId + "</id>";          // [1, 32]
-    szInfo += "<polygonType>0</polygonType>"; //如果想绘制多边形，polygonType指需要改为1
+    szInfo += "<polygonType>1</polygonType>";
     szInfo += "<PointNumMax>17</PointNumMax>";  // [MinClosed, 17]
     szInfo += "<MinClosed>4</MinClosed>";       // [4, 17]
     szInfo += "<tips>#" + szId + "#" + szName + "</tips>";
@@ -1803,9 +1864,18 @@ function clickAddSnapPolygon() {
     szInfo += "</SnapPolygon>";
     szInfo += "</SnapPolygonList>";
 
-    WebVideoCtrl.I_SetSnapPolygonInfo(g_iWndIndex, szInfo).then(() => {
-        showOPInfo("添加图形成功！");
-    });
+    var iRet = WebVideoCtrl.I_SetSnapPolygonInfo(g_iWndIndex, szInfo);
+    if (0 === iRet) {
+        showOPInfo("窗口" + g_iWndIndex + "添加图形成功！");
+    } else if (-1 === iRet) {
+        showOPInfo("窗口" + g_iWndIndex + "添加图形失败！");
+    } else if (-2 === iRet) {
+        alert("参数错误！");
+    } else if (-3 === iRet) {
+        alert("图形个数达到上限！");
+    } else if (-4 === iRet) {
+        alert("图形ID已存在！");
+    }
     WebVideoCtrl.I_SetSnapDrawMode(g_iWndIndex, 2);
 }
 
@@ -1816,20 +1886,81 @@ function clickDelSnapPolygon() {
     }
 
     var szId = $("#snapId").val();
-    var aShapes = [];
-    aShapes.push({
-        polygonType: 0,
-        id: szId
-    });
 
-    WebVideoCtrl.I_ClearSnapInfo(g_iWndIndex, aShapes);
+    var iIndex = getSnapPolygon(szId);
+    if (iIndex != -1) {
+        var oXML = getSnapPolygon();
+        $(oXML).find("SnapPolygon").eq(iIndex).remove();
+
+        var szInfo = toXMLStr(oXML);
+
+        WebVideoCtrl.I_ClearSnapInfo(g_iWndIndex);
+        WebVideoCtrl.I2_SetSnapPolygonInfo(g_iWndIndex, szInfo);
+        WebVideoCtrl.I_SetSnapDrawMode(g_iWndIndex, 3);
+    } else {
+        alert("图形ID不存在！");
+    }
+}
+
+// 编辑图形
+function clickEditSnapPolygon() {
+    if (!g_bEnableDraw) {
+        return;
+    }
+
+    var iRet = WebVideoCtrl.I_SetSnapDrawMode(g_iWndIndex, 3);
+    if (0 === iRet) {
+        showOPInfo("窗口" + g_iWndIndex + "编辑图形成功！");
+    } else {
+        showOPInfo("窗口" + g_iWndIndex + "编辑图形失败！");
+    }
+}
+
+// 停止编辑
+function clickStopSnapPolygon() {
+    if (!g_bEnableDraw) {
+        return;
+    }
+
+    var iRet = WebVideoCtrl.I_SetSnapDrawMode(g_iWndIndex, -1);
+    if (0 === iRet) {
+        showOPInfo("窗口" + g_iWndIndex + "停止编辑成功！");
+    } else {
+        showOPInfo("窗口" + g_iWndIndex + "停止编辑失败！");
+    }
+}
+
+function getSnapPolygon(szId) {
+    var szInfo = WebVideoCtrl.I_GetSnapPolygonInfo(g_iWndIndex);
+    var oXML = loadXML(szInfo);
+    if (typeof szId === "undefined") {
+        return oXML;
+    } else {
+        var iIndex = -1;
+
+        var aNodeList = $(oXML).find("SnapPolygon");
+        if (aNodeList.length > 0) {
+            $.each(aNodeList, function (i) {
+                if ($(this).find("id").text() === szId) {
+                    iIndex = i;
+                    return false;
+                }
+            });
+        }
+
+        return iIndex;
+    }
 }
 
 // 获取图形，保存到自己数据库中
 function clickGetSnapPolygon() {
-    WebVideoCtrl.I_GetSnapPolygonInfo(g_iWndIndex).then((szXml) => {
-        alert(szXml);
-    });
+    if (!g_bEnableDraw) {
+        return;
+    }
+
+    var szInfo = WebVideoCtrl.I_GetSnapPolygonInfo(g_iWndIndex);
+
+    alert(szInfo);
 }
 
 // 设置图形，页面打开时可以设置以前设置过的图形
@@ -1856,24 +1987,30 @@ function clickSetSnapPolygon() {
     szInfo += "</SnapPolygon>";
     szInfo += "<SnapPolygon>";
     szInfo += "<id>2</id>";
-    szInfo += "<polygonType>0</polygonType>";
+    szInfo += "<polygonType>1</polygonType>";
     szInfo += "<tips>#2#设置2</tips>";
     szInfo += "<isClosed>true</isClosed>";
-    szInfo += "<color><r>255</r><g>255</g><b>0</b></color>";
+    szInfo += "<color><r>0</r><g>255</g><b>0</b></color>";
     szInfo += "<pointList>";
-    szInfo += "<point><x>0.2</x><y>0.2</y></point>";
-    szInfo += "<point><x>0.8</x><y>0.2</y></point>";
-    szInfo += "<point><x>0.8</x><y>0.8</y></point>";
-    szInfo += "<point><x>0.2</x><y>0.8</y></point>";
+    szInfo += "<point><x>0.451613</x><y>0.216216</y></point>";
+    szInfo += "<point><x>0.447581</x><y>0.729730</y></point>";
+    szInfo += "<point><x>0.116935</x><y>0.554054</y></point>";
     szInfo += "</pointList>";
     szInfo += "</SnapPolygon>";
     szInfo += "</SnapPolygonList>";
 
-    WebVideoCtrl.I_SetSnapPolygonInfo(g_iWndIndex, szInfo).then(() => {
-        showOPInfo("设置图形成功！");
-    }, (oError) => {
-        showOPInfo("设置图形失败！", oError.errorCode, oError.errorMsg);
-    });
+    var iRet = WebVideoCtrl.I2_SetSnapPolygonInfo(g_iWndIndex, szInfo);
+    if (0 === iRet) {
+        showOPInfo("窗口" + g_iWndIndex + "设置图形成功！");
+    } else if (-1 === iRet) {
+        showOPInfo("窗口" + g_iWndIndex + "设置图形失败！");
+    } else if (-2 === iRet) {
+        alert("参数错误！");
+    } else if (-3 === iRet) {
+        alert("图形个数达到上限！");
+    } else if (-4 === iRet) {
+        alert("图形ID已存在！");
+    }
 }
 
 // 清空图形
@@ -1882,11 +2019,12 @@ function clickDelAllSnapPolygon() {
         return;
     }
 
-    WebVideoCtrl.I_ClearSnapInfo(g_iWndIndex).then(() => {
-        showOPInfo("清空图形成功！");
-    }, (oError) => {
-        showOPInfo("清空图形失败！", oError.errorCode, oError.errorMsg);
-    });
+    var iRet = WebVideoCtrl.I_ClearSnapInfo(g_iWndIndex);
+    if (0 === iRet) {
+        showOPInfo("窗口" + g_iWndIndex + "清空图形成功！");
+    } else {
+        showOPInfo("窗口" + g_iWndIndex + "清空图形失败！");
+    }
 }
 
 // 设备抓图
