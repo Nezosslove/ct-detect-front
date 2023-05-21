@@ -15,6 +15,7 @@ export default {
       formData: {},
       isLoading: false,
       deptTree: [],
+      videoRecorderManagerList: [],
 
       showDialog: false,
       dialogTitle: '地图选点'
@@ -38,8 +39,8 @@ export default {
         place: [
           validateRequired()
         ],
-        realPlace: [
-          validateRequired(['change', 'blur'])
+        longitude: [
+          validateRequired(['change', 'blur'], '* 请选择地点经纬度')
         ],
         planDate: [
           validateRequired('change')
@@ -79,10 +80,11 @@ export default {
       }
     },
     fmtResult (result) {
-      const { deptTree, entity } = result;
-      const { planStartDate, planEndDate, realStartDate, realEndDate } = entity;
+      const { deptTree, videoRecorderManagerList, entity } = result;
+      const { planStartDate, planEndDate, realStartDate, realEndDate, channelIdList } = entity;
       this.deptTree = deptTree;
       this.formData = entity;
+      this.videoRecorderManagerList = videoRecorderManagerList || [];
 
       if (planStartDate && planEndDate) {
         this.$set(this.formData, 'planDate', [planStartDate, planEndDate] || '');
@@ -92,10 +94,13 @@ export default {
         this.$set(this.formData, 'realDate', [realStartDate, realEndDate] || '');
         // this.formData.realDate = [realStartDate, realEndDate];
       }
+      if (channelIdList && channelIdList.length > 0) {
+        this.formData.jiankon = channelIdList.join(',');
+      }
       console.log('this.formData', this.formData);
     },
     fmtRespone (result) {
-      const { planDate, realDate, ...others } = result;
+      const { planDate, realDate, jiankon, ...others } = result;
 
       let planStartDate;
       let planEndDate;
@@ -151,6 +156,7 @@ export default {
     async doSave () {
       this.$refs.elForm.validate(async (valid) => {
         if (valid) {
+          this.$refs.ctUploader.handleConfirm();
           this.isLoading = true;
 
           const { data } = await api.save(this.fmtRespone(this.formData));
@@ -176,6 +182,14 @@ export default {
         this.formData.deptName = obj.label;
       }
     },
+    videoSelect (obj) {
+      console.log('value', obj);
+      // const { channelManagerList, channelIdList } = obj;
+      if (obj && obj.label) {
+        this.formData.channelIdList = obj.value.split(',');
+        this.formData.channelName = obj.label;
+      }
+    },
 
     doPlace () {
       this.showDialog = true;
@@ -183,10 +197,11 @@ export default {
     doSaveMap () {
       this.$refs.mapSearch.validate((data) => {
         console.log('data', data);
-        const { address, latitude, longitude } = data;
-        this.$set(this.formData, 'realPlace', address || '');
-        this.$set(this.formData, 'latitude', latitude || '');
-        this.$set(this.formData, 'longitude', longitude || '');
+        const { latitude, longitude } = data;
+        // this.$set(this.formData, 'realPlace', address || '');
+        this.$set(this.formData, 'latitude', String(latitude) || '');
+        this.$set(this.formData, 'longitude', String(longitude) || '');
+        this.$refs.elForm.validateField('longitude');
         // this.formData.realPlace = address || '';
         // this.formData.latitude = latitude || '';
         // this.formData.longitude = longitude || '';
