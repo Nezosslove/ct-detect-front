@@ -120,9 +120,9 @@ export default {
       } catch (e) {}
     },
 
-    async getVideoRecorderManager (deptId) {
+    async getVideoRecorderManager (laboratoryManagerId) {
       try {
-        const { data } = await MonitoringPlanSettingService.getVideoRecorderManager({ deptId });
+        const { data } = await MonitoringPlanSettingService.getVideoRecorderManager({ laboratoryManagerId });
 
         if (data.code === 200) {
           this.cameraTypeList = Object.freeze(data.data.list || []);
@@ -165,13 +165,11 @@ export default {
 
     onNodeClick (evt, treeId, treeNode) {
       if (treeNode.type === 'FloorAreaSetting') {
-        const parent = treeNode.getParentNode();
-
         this.floorAreaSettingId = treeNode.id;
-        this.laboratoryManagerId = parent.sourceId;
+        this.laboratoryManagerId = treeNode.parentId;
         this.sessionId = treeNode.sourceId;
         this.getCameraChannelListSet(this.floorAreaSettingId);
-        parent && this.getVideoRecorderManager(this.laboratoryManagerId);
+        this.getVideoRecorderManager(this.laboratoryManagerId);
       }
     },
 

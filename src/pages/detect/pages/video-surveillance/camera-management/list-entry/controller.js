@@ -13,7 +13,7 @@ export default {
           type: 'index'
         },
         {
-          prop: 'deptName',
+          prop: 'laboratoryManagerName',
           label: '场所名称',
           minWidth: 160
         },
@@ -96,7 +96,7 @@ export default {
       actionButtons: [],
       record: {},
       searchForm: {
-        deptName: '',
+        laboratoryManagerName: '',
         name: '',
         ip: '',
         brandModel: ''

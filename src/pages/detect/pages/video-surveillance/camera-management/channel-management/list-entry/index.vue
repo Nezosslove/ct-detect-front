@@ -38,19 +38,19 @@
       height="650px"
       @close="onDialogClose"
     >
-      <FlvPlayer :url="videoURL" style="height: 100%;" />
+      <Player :url="videoURL" style="height: 100%;" />
     </ct-dialog>
   </div>
 </template>
 
 <script>
 import controller from './controller';
-import FlvPlayer from '@/components/flv-player';
+import Player from '@/components/player';
 
 export default {
   name: 'index',
   components: {
-    FlvPlayer
+    Player
   },
   mixins: [controller]
 };
