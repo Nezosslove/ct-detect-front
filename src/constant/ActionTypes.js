@@ -79,6 +79,11 @@ const genActions = (function genActions () {
       code: 'playback',
       chinese: '回放',
       icon: ''
+    },
+    DOWNLOAD: {
+      code: 'download',
+      chinese: '下载',
+      icon: ''
     }
   };
 
