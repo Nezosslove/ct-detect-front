@@ -139,8 +139,35 @@ export function validateNonNegativeFn (rule, value, callback) {
     }
   }, 500);
 }
-
-export function validateVersionNameFn (rule, value, callback) {
+// android
+export function validateVersionNumAndroidFn (rule, value, callback) {
+  function validate (num) {
+    const reg = /^(\d{8})$/;
+    return reg.test(num);
+  }
+  setTimeout(() => {
+    if (!validate(value) && value !== '' && value) {
+      callback(new Error('请输入8位数字的版本号!'));
+    } else {
+      callback();
+    }
+  }, 500);
+}
+export function validateVersionNameAndroidFn (rule, value, callback) {
+  function validate (num) {
+    const reg = /^(\d+\.\d+\.\d+)$/;
+    return reg.test(num);
+  }
+  setTimeout(() => {
+    if (!validate(value) && value !== '' && value) {
+      callback(new Error('请输入版本名称!'));
+    } else {
+      callback();
+    }
+  }, 500);
+}
+// ios
+export function validateVersionNumIOSFn (rule, value, callback) {
   function validate (num) {
     const reg = /^(\d+\.\d+\.\d+)$/;
     return reg.test(num);
@@ -153,20 +180,6 @@ export function validateVersionNameFn (rule, value, callback) {
     }
   }, 500);
 }
-export function validateVersionNumFn (rule, value, callback) {
-  function validate (num) {
-    const reg = /^(\d{8})$/;
-    return reg.test(num);
-  }
-  setTimeout(() => {
-    if (!validate(value) && value !== '' && value) {
-      callback(new Error('请输入8位数字的版本名称!'));
-    } else {
-      callback();
-    }
-  }, 500);
-}
-
 export function guid (prefix) {
   let uid = 0;
 
