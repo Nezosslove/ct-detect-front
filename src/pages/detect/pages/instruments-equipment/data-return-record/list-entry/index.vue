@@ -26,6 +26,7 @@
           </el-form-item>
           <el-form-item class="mb--0" prop="startDate">
             <el-date-picker
+              style="width:100%"
               v-model="searchForm.startDate"
               type="date"
               placeholder="开始日期"
@@ -34,6 +35,7 @@
           </el-form-item>
           <el-form-item class="mb--0" prop="endDate">
             <el-date-picker
+              style="width:100%"
               v-model="searchForm.endDate"
               type="date"
               placeholder="结束日期"
@@ -46,6 +48,16 @@
           </el-form-item>
         </el-form>
       </template>
+
+      <!-- <template v-slot:fileName="{ row }">
+        <ct-uploader
+          ref="ctUploader"
+          :listShow="true"
+          v-model="row.sessionId"
+          disabled
+          bucket="detectpublic"
+        />
+      </template> -->
 
       <template v-slot:actions="{ row }">
         <Authorized include="download" :canIAccess="actionButtons">
