@@ -49,7 +49,7 @@
         <el-row :gutter="24">
           <el-col :span="24">
             <el-form-item label="下载链接：" prop="downloadLink">
-              <el-input v-model="formData.downloadLink" maxlength="100" :disabled="disabled"></el-input>
+              <el-input v-model="formData.downloadLink" maxlength="100" disabled></el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -62,6 +62,7 @@
                 :disabled="disabled"
                 :numberLimit="1"
                 bucket="detectpublic"
+                @item-upload-success="onUploadSuccess"
               />
             </el-form-item>
           </el-col>
