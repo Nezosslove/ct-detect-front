@@ -25,7 +25,7 @@ export default {
           const iosDownloadLink = data.data;
           console.log('data', data, iosDownloadLink);
           await this.removeCode(iosDownloadLink.split('code=')[1]);
-          // window.location.href = iosDownloadLink;
+          window.location.href = iosDownloadLink;
         }
       } else {
         const { data } = await api.androidDownloadLink({ dt: this.token }, true);
