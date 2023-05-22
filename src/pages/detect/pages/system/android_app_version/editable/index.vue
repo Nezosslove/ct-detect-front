@@ -18,7 +18,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="版本号：" prop="versionNum">
-              <el-input v-model="formData.versionNum" maxlength="50" :disabled="disabled"></el-input>
+              <el-input v-model="formData.versionNum" maxlength="8" :disabled="disabled"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
