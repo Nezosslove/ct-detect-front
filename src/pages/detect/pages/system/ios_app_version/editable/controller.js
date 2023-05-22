@@ -1,5 +1,5 @@
 import api from '@/api/back/ios_app_version';
-import { validateRequired, validateVersionNameFn } from '@/common/js/shared';
+import { validateRequired, validateVersionNumIOSFn } from '@/common/js/shared';
 
 export default {
   props: {
@@ -39,7 +39,7 @@ export default {
         ],
         versionNum: [
           validateRequired(),
-          { validator: validateVersionNameFn, trigger: 'blur' }
+          { validator: validateVersionNumIOSFn, trigger: 'blur' }
         ],
         versionName: [
           validateRequired()
