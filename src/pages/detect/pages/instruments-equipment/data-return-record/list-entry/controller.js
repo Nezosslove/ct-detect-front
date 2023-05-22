@@ -98,7 +98,7 @@ export default {
           this.doReset();
           break;
         case $ActionTypes.DOWNLOAD:
-          this.getPlanURL(record);
+          this.getFileDownload(record);
           break;
         case $ActionTypes.PLAYBACK:
           this.openVideoDialog(record);
@@ -118,7 +118,7 @@ export default {
         const { data } = await api.listJson({
           pageSize,
           pageNum,
-          sort: sortColumn || 'createDate',
+          sort: sortColumn || 'testDate',
           direction: sortOrder || 'desc',
           ...this.searchForm
         });
@@ -167,7 +167,7 @@ export default {
       }).catch((e) => {});
     },
 
-    getPlanURL ({ sessionId }) {
+    getFileDownload ({ sessionId }) {
       sessionId && UploadAPI.findBySessionId({ sessionId }).then(({ data }) => {
         if (data.code === 200) {
           const item = (data.data || [])[0];

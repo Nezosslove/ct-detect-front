@@ -1,5 +1,5 @@
 import api from '@/api/back/android_app_version';
-import { validateRequired, validateVersionNameFn } from '@/common/js/shared';
+import { validateRequired, validateVersionNumFn, validateVersionNameFn } from '@/common/js/shared';
 
 export default {
   props: {
@@ -34,10 +34,11 @@ export default {
         ],
         versionNum: [
           validateRequired(),
-          { validator: validateVersionNameFn, trigger: 'blur' }
+          { validator: validateVersionNumFn, trigger: 'blur' }
         ],
         versionName: [
-          validateRequired()
+          validateRequired(),
+          { validator: validateVersionNameFn, trigger: 'blur' }
         ],
         updateContent: [
           validateRequired()

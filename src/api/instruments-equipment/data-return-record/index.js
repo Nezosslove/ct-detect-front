@@ -1,4 +1,4 @@
-import { postAsFormData, get } from '@/common/js/httpMethods';
+import { postAsRequestBody, get } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 
 const prefix = `${constant.systemCode.back}/testdetect/datareturnrecord`;
@@ -11,5 +11,5 @@ export default {
   playback: obj => get(`${prefix}/playback`, obj, true),
 
   /** 查看 */
-  remove: obj => postAsFormData(`${prefix}/remove`, obj, true)
+  remove: obj => postAsRequestBody(`${prefix}/remove`, obj, true)
 };

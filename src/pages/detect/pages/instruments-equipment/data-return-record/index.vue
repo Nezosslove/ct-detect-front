@@ -4,19 +4,18 @@
       ref="listEntry"
       @dispatch="onDispatch"
     />
-    <ct-dialog
+    <!-- <ct-dialog
       :title="dialogTitle"
       :visible.sync="showDialog"
       :close-on-click-modal="false"
       width="70%"
       height="70%"
     >
-      <!-- <Editable
+      <Editable
         :params="params"
         @after-save="afterSave"
-      /> -->
-      监控回放
-    </ct-dialog>
+      />
+    </ct-dialog> -->
   </section>
 </template>
 
@@ -39,24 +38,24 @@ export default {
   },
   methods: {
     onDispatch ({ action, record }) {
-      const { $ActionTypes } = this;
+      // const { $ActionTypes } = this;
 
-      this.params = { action, record };
+      // this.params = { action, record };
 
-      switch (action) {
-        case $ActionTypes.ADD:
-          this.dialogTitle = '新增';
-          this.showDialog = true;
-          break;
-        case $ActionTypes.SHOW:
-          this.dialogTitle = '查看';
-          this.showDialog = true;
-          break;
-        case $ActionTypes.EDIT:
-          this.dialogTitle = '编辑';
-          this.showDialog = true;
-          break;
-      }
+      // switch (action) {
+      //   case $ActionTypes.ADD:
+      //     this.dialogTitle = '新增';
+      //     this.showDialog = true;
+      //     break;
+      //   case $ActionTypes.SHOW:
+      //     this.dialogTitle = '查看';
+      //     this.showDialog = true;
+      //     break;
+      //   case $ActionTypes.EDIT:
+      //     this.dialogTitle = '编辑';
+      //     this.showDialog = true;
+      //     break;
+      // }
     },
     afterSave () {
       this.showDialog = false;
