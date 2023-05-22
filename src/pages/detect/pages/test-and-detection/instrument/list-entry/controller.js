@@ -76,6 +76,7 @@ export default {
       searchForm: {
         name: '',
         code: '',
+        brandModel: '',
         deptName: ''
       },
       selection: [],
