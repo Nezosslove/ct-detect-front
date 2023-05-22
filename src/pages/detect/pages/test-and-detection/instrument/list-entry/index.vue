@@ -33,7 +33,7 @@
           <el-form-item class="mb--0" prop="name">
             <el-input v-model="searchForm.name" placeholder="设备名称" clearable/>
           </el-form-item>
-          <el-form-item class="mb--0" prop="code">
+          <el-form-item class="mb--0" prop="brandModel">
             <el-input v-model="searchForm.brandModel" placeholder="品牌类型" clearable/>
           </el-form-item>
           <el-form-item class="mb--0" prop="deptName">
