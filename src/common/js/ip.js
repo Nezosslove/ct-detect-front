@@ -18,6 +18,6 @@ function getURL (user) {
   return process.env.VUE_APP_BASE_URL;
 }
 
-export const baseURL = getURL();
+export const baseURL = getURL('肖强');
 
 export default baseURL;

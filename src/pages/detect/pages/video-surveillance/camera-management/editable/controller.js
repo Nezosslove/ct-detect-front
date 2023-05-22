@@ -23,7 +23,7 @@ export default {
     },
     rules () {
       return {
-        deptId: [
+        laboratoryManagerId: [
           validateRequired('change')
         ],
         name: [
@@ -136,11 +136,10 @@ export default {
         }
       });
     },
-    filterTreeNode () {
-      return true;
-    },
     onTreeNodeChange (value, treeNodes) {
-      this.formData.deptName = treeNodes[0] ? treeNodes[0].text : '';
+      const result = this.deptTree.find(item => item.id === value);
+
+      this.formData.laboratoryManagerName = result ? result.deptName : '';
     }
   }
 };
