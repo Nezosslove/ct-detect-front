@@ -18,14 +18,14 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="版本号：" prop="versionNum">
-              <el-input v-model="formData.versionNum" maxlength="50" :disabled="disabled"></el-input>
+              <el-input v-model="formData.versionNum" maxlength="8" :disabled="disabled"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="24">
           <el-col :span="12">
-            <el-form-item label="更新内容：" prop="updateContent">
-              <el-input v-model="formData.updateContent" maxlength="100" :disabled="disabled"></el-input>
+            <el-form-item label="版本名称：" prop="versionName">
+              <el-input v-model="formData.versionName" maxlength="50" :disabled="disabled"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -41,8 +41,15 @@
         </el-row>
         <el-row :gutter="24">
           <el-col :span="24">
+            <el-form-item label="更新内容：" prop="updateContent">
+              <el-input type="textarea" v-model="formData.updateContent" maxlength="100" :disabled="disabled"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="24">
+          <el-col :span="24">
             <el-form-item label="下载链接：" prop="downloadLink">
-              <el-input v-model="formData.downloadLink" maxlength="100" :disabled="disabled"></el-input>
+              <el-input v-model="formData.downloadLink" maxlength="100" disabled></el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -50,10 +57,12 @@
           <el-col :span="24">
             <el-form-item label="安装包：" prop="sessionId">
               <ct-uploader
+                ref="ctUploader"
                 v-model="formData.sessionId"
                 :disabled="disabled"
-                :needToConfirm="false"
+                :numberLimit="1"
                 bucket="detectpublic"
+                @item-upload-success="onUploadSuccess"
               />
             </el-form-item>
           </el-col>

@@ -1,5 +1,5 @@
 import api from '@/api/back/android_app_version';
-import { validateRequired, validateVersionNameFn } from '@/common/js/shared';
+import { validateRequired, validateVersionNumAndroidFn, validateVersionNameAndroidFn } from '@/common/js/shared';
 
 export default {
   props: {
@@ -21,7 +21,9 @@ export default {
         label: 'text'
       },
       userTree: [],
-      roleTree: []
+      roleTree: [],
+
+      token: null
     };
   },
   computed: {
@@ -32,7 +34,11 @@ export default {
         ],
         versionNum: [
           validateRequired(),
-          { validator: validateVersionNameFn, trigger: 'blur' }
+          { validator: validateVersionNumAndroidFn, trigger: 'blur' }
+        ],
+        versionName: [
+          validateRequired(),
+          { validator: validateVersionNameAndroidFn, trigger: 'blur' }
         ],
         updateContent: [
           validateRequired()
@@ -62,6 +68,7 @@ export default {
   },
   async created () {
     this.init(this.params);
+    await this.getToken();
   },
   methods: {
     init ({ action, record } = {}) {
@@ -82,8 +89,10 @@ export default {
     fmtResult (result) {
       const { operateBtn, entity, userTree, roleTree } = result;
       this.operateBtn = operateBtn;
-      this.userTree = userTree || [];
-      this.roleTree = roleTree || [];
+      // this.userTree = userTree || [];
+      // this.roleTree = roleTree || [];
+      this.userTree = userTree ? userTree.sort((a, b) => a.text.localeCompare(b.text)) : [];
+      this.roleTree = roleTree ? roleTree.sort((a, b) => a.text.localeCompare(b.text)) : [];
       this.formData = entity;
 
       const { scopeType, userIds, roleIds } = entity;
@@ -94,7 +103,6 @@ export default {
         if (userIds) {
           this.treeType = 'user';
           checkNodes = userIds.split(',');
-          console.log('checkNodes', checkNodes);
         }
 
         if (roleIds) {
@@ -170,6 +178,7 @@ export default {
     doSave () {
       this.$refs.elForm.validate(async valid => {
         if (valid) {
+          this.$refs.ctUploader.handleConfirm();
           const { data } = await api.save(this.fmtRequest(this.formData, this.treeType));
 
           if (data.code === 200) {
@@ -180,6 +189,28 @@ export default {
           }
         }
       });
+    },
+
+    onUploadSuccess (data) {
+      // 成功回调比更新 sessionId 的早，需要延迟
+      setTimeout(async () => {
+        await this.getPreviewUrl(this.formData.sessionId);
+      }, 0);
+    },
+    // 获取链接需要的
+    async getToken () {
+      const { data } = await api.token();
+      if (data.code === 200) {
+        this.token = data.data;
+      }
+    },
+    async getPreviewUrl (sessionId) {
+      if (sessionId) {
+        const { data } = await api.getPreviewUrl({ dt: this.token, sessionId }, true);
+        if (data.code === 200) {
+          this.formData.downloadLink = data.data.url || '';
+        }
+      }
     },
 
     // 权限

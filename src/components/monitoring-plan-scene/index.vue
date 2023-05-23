@@ -1,4 +1,6 @@
 <script>
+import UploadAPI from '@/api/upload';
+
 const CameraStatus = {
   2: 'camera_online',
   3: 'camera_offline'
@@ -7,37 +9,40 @@ const CameraStatus = {
 export default {
   name: 'MonitoringPlanScene',
   props: {
-    imageURL: String,
+    sessionId: String,
     editable: {
       type: Boolean,
       default: false
     },
-    cameras: {
+    defaultCameras: {
       type: Array,
       default: () => ([])
     }
   },
   data () {
-    this.imageOriginSize = {
+    this.imageOriginInfo = {
       width: 0,
       height: 0,
-      ratio: 1,
       loaded: false
     };
 
+    this.rendererCount = 1;
+
     return {
-      cameraElements: []
+      planURL: '',
+      localCameras: []
     };
   },
   watch: {
-    imageURL: {
+    sessionId: {
       handler (val) {
-        this.getImageSize(val);
+        this.getPlanURL(val);
       },
       immediate: true
     },
-    cameras (val) {
-      this.initCameras(val);
+    defaultCameras (val) {
+      this.rendererCount = 1;
+      this.initDefaultCameras(val);
     }
   },
   mounted () {
@@ -47,21 +52,55 @@ export default {
     window.removeEventListener('resize', this.resize, false);
   },
   methods: {
-    initCameras (cameras) {
-      if (!this.imageOriginSize.loaded) {
+    initDefaultCameras (cameras) {
+      if (!this.imageOriginInfo.loaded || this.rendererCount > 1) {
         return;
       }
 
-      this.cameraElements = cameras.map(item => {
-        return this.setCameraSize(item, {
-          x: item.x,
-          y: item.y
-        }, this.imageOriginSize);
+      this.rendererCount++;
+
+      this.$nextTick(() => {
+        const { imageOriginInfo } = this;
+        const rect = this.$refs.image.getBoundingClientRect();
+
+        this.localCameras = cameras.map(item => {
+          const ratioX = item.x / imageOriginInfo.width;
+          const ratioY = item.y / imageOriginInfo.height;
+
+          return {
+            ...item,
+            ratioX,
+            ratioY,
+            x: ratioX * rect.width,
+            y: ratioY * rect.height
+          };
+        });
+      });
+    },
+
+    getPlanURL (sessionId) {
+      sessionId && UploadAPI.findBySessionId({ sessionId }).then(({ data }) => {
+        if (data.code === 200) {
+          const item = (data.data || [])[0];
+
+          if (item) {
+            UploadAPI.getPreviewUrl({ attachmentId: item.id }).then(({ data }) => {
+              if (data.code === this.$constant.responseCode.OK) {
+                this.planURL = data.data.url;
+                this.getImageSize(this.planURL);
+              }
+            }).finally(() => {
+              if (!this.planURL) {
+                this.$message.info('平面图不存在');
+              }
+            });
+          }
+        }
       });
     },
 
     getImageSize (url) {
-      this.imageOriginSize.loaded = false;
+      this.imageOriginInfo.loaded = false;
 
       if (!url) {
         return;
@@ -75,19 +114,19 @@ export default {
         const imgEl = data.path ? data.path[0] : data.target;
 
         if (imgEl.naturalWidth) {
-          this.imageOriginSize = {
+          this.imageOriginInfo = {
             width: imgEl.naturalWidth,
             height: imgEl.naturalHeight,
-            ratio: imgEl.naturalWidth / imgEl.naturalHeight,
             loaded: true
           };
-          this.initCameras(this.cameras);
+          this.initDefaultCameras(this.defaultCameras);
           this.resize();
         }
       };
     },
+
     onDrag (data, evt) {
-      if (!this.editable || !this.imageOriginSize.loaded) {
+      if (!this.editable || !this.imageOriginInfo.loaded) {
         return;
       }
 
@@ -114,6 +153,12 @@ export default {
         body.removeEventListener('mousemove', mousemove, false);
         body.removeEventListener('mouseup', mouseup, false);
         flag = false;
+
+        this.$emit('move', {
+          ...data,
+          x: data.ratioX * this.imageOriginInfo.width,
+          y: data.ratioY * this.imageOriginInfo.height
+        });
       };
 
       body.addEventListener('mousemove', mousemove, false);
@@ -159,7 +204,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(async () => {
-        this.cameraElements.splice(this.cameraElements.indexOf(data), 1);
+        this.localCameras.splice(this.localCameras.indexOf(data), 1);
         this.$emit('remove', data);
       }).catch((e) => {});
     },
@@ -167,12 +212,12 @@ export default {
     resize () {
       const image = this.$refs.image;
 
-      if (!image) {
+      if (!this.imageOriginInfo.loaded || !image) {
         return;
       }
       const rect = image.getBoundingClientRect();
 
-      this.cameraElements.forEach(item => {
+      this.localCameras.forEach(item => {
         this.adjustCamera(item, rect);
       });
     },
@@ -183,7 +228,7 @@ export default {
     },
 
     onDrop (evt) {
-      if (!this.editable || !this.imageOriginSize.loaded) {
+      if (!this.editable || !this.imageOriginInfo.loaded) {
         return;
       }
 
@@ -198,27 +243,30 @@ export default {
 
       const rect = image.getBoundingClientRect();
       const camera = {
-        id: cameraInfo.id,
-        name: cameraInfo.name,
+        ...cameraInfo,
         x: 0,
         y: 0,
         cameraIcon: CameraStatus[cameraInfo.status]
       };
 
-      this.cameraElements.push(camera);
+      this.localCameras.push(camera);
 
       this.setCameraSize(camera, {
         x: evt.clientX - rect.left,
         y: evt.clientY - rect.top
       }, rect);
 
-      this.$emit('drop');
+      this.$emit('drop', {
+        ...cameraInfo,
+        x: camera.ratioX * this.imageOriginInfo.width,
+        y: camera.ratioY * this.imageOriginInfo.height
+      });
     }
   },
 
   render (h) {
-    const { editable, imageURL } = this;
-    const cameraRenderer = this.cameraElements.map(item => {
+    const { editable, planURL } = this;
+    const cameraRenderer = this.localCameras.map(item => {
       return (
         <span
           key={item.id}
@@ -229,7 +277,10 @@ export default {
         >
           <svg-icon size={40} icon-class={CameraStatus[item.status] || 'camera_default'} onMousedown={evt => this.onDrag(item, evt)}/>
           {editable && <i class="camera-element__remove el-icon-circle-close" title="删除" onClick={evt => this.remove(item, evt)}></i>}
-          <span class="camera-element__title" title={item.name}>{item.name}</span>
+          <span class="camera-element__title" title={`${item.videoRecorderManagerName} ${item.channelName}`}>
+            {item.videoRecorderManagerName} <br/>
+            {item.channelName}
+          </span>
         </span>
       );
     });
@@ -241,7 +292,7 @@ export default {
         onDrop={this.onDrop}
       >
         <div class="plan-scene__cameras">{cameraRenderer}</div>
-        <img ref="image" src={imageURL} alt="平面图" draggable="false" />
+        {planURL && <img ref="image" src={planURL} alt="平面图" draggable="false" />}
       </div>
     );
   }
@@ -252,7 +303,6 @@ export default {
 .plan-scene {
   position: relative;
   width: 100%;
-  box-shadow: 0 0 1px 1px #000000;
   overflow: hidden;
 
   &__cameras {
@@ -268,6 +318,7 @@ export default {
     display: block;
     border: 0;
     width: 100%;
+    background-color: hsl(0, 0%, 90%);
     user-select: none;
     pointer-events: none;
   }

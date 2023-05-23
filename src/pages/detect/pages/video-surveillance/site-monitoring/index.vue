@@ -1,10 +1,25 @@
 <template>
-  <div class="flex">
-    <div class="shrink-0" style="width: 240px;"></div>
-    <div class="grow">
+  <div class="flex" style="height: 100%;">
+    <div class="flex flex-col shrink-0" style="width: 240px;">
+      <div class="shrink-0 tree-collapse-button-group mb-16">
+        <span class="el-icon-folder" @click="onExpandAll(true, 2)"> 展开</span>
+        <span class="el-icon-folder-opened" @click="onExpandAll(false, 2)"> 收起</span>
+      </div>
+      <div class="grow" style="overflow: auto;">
+        <ProxyTree
+          ref="proxyTree"
+          :setting="setting"
+          :dataSource="dataSource"
+          transform
+          @click="onNodeClick"
+          @register="onRegister"
+        />
+      </div>
+    </div>
+    <div class="grow ml-16" style="background-color: #858585;">
       <MonitoringPlanScene
-        :cameras="cameras"
-        imageURL="https://prd-opba.oss-cn-beijing.aliyuncs.com/sjj/1521025617709ja9m8yew5gmw3um.png?x-oss-process=image/resize,w_1780,limit_0"
+        :sessionId="sessionId"
+        :defaultCameras="cameras"
       />
     </div>
   </div>
@@ -12,6 +27,7 @@
 
 <script>
 import MonitoringPlanScene from '@/components/monitoring-plan-scene';
+import { MonitoringPlanSettingService } from '@/api/video-surveillance/monitoring-plan-settings';
 
 export default {
   name: 'index',
@@ -20,29 +36,96 @@ export default {
   },
   data () {
     return {
-      cameras: [{
-        id: 1,
-        name: '元下田录像机力学室',
-        x: 100,
-        y: 20,
-        status: 1
-      }, {
-        id: 2,
-        name: '元下田实验室材料室门口',
-        x: 400,
-        y: 300,
-        status: 2
-      }, {
-        id: 3,
-        name: '元下田实验室材料室门口',
-        x: 800,
-        y: 450,
-        status: 3
-      }]
+      sessionId: '',
+      dataSource: [],
+      cameras: [],
+      setting: {},
+      cameraId: '',
+      cameraTypeList: [],
+      channelList: []
     };
   },
+  mounted () {
+    this.getTree();
+  },
   methods: {
-    //
+    async getTree (treeNodeId) {
+      try {
+        const { data } = await MonitoringPlanSettingService.getTree();
+
+        if (data.code === 200) {
+          this.dataSource = Object.freeze((data.data.list || []).map(item => {
+            if (item.type === 'FloorAreaSetting') {
+              item._text = item.text;
+              item.text = `${item._text}（${item.flag}）`;
+            } else {
+              item._text = item.text;
+            }
+            return item;
+          }));
+
+          setTimeout(() => {
+            const zTreeObj = this.zTreeObj;
+
+            if (zTreeObj && treeNodeId) {
+              const node = zTreeObj.getNodeByParam('id', treeNodeId);
+
+              if (node) {
+                zTreeObj.selectNode(node);
+                this.onNodeClick(null, null, node);
+              }
+            }
+          }, 300);
+        }
+      } catch (e) {}
+    },
+
+    onCameraSelect (val) {
+      const result = this.cameraTypeList.find(item => item.id === val);
+
+      if (result) {
+        this.videoRecorderManagerId = val;
+        this.videoRecorderManagerName = result.name;
+        this.channelList = result.channelManagerList || [];
+      }
+    },
+
+    async getCameraChannelListSet (floorAreaSettingId) {
+      try {
+        const { data } = await MonitoringPlanSettingService.getCameraChannelListSet({ floorAreaSettingId });
+
+        if (data.code === 200) {
+          this.cameras = data.data.tableList || [];
+        }
+      } catch (e) {}
+    },
+
+    onExpandAll (expand, flag) {
+      if (!this.zTreeObj) {
+        return;
+      }
+
+      if (flag === 1) {
+        this.zTreeObj.expandAll(expand);
+      } else {
+        this.zTreeObj.expandAll(expand);
+      }
+    },
+
+    onNodeClick (evt, treeId, treeNode) {
+      if (treeNode.type === 'FloorAreaSetting') {
+        const parent = treeNode.getParentNode();
+
+        this.floorAreaSettingId = treeNode.id;
+        this.laboratoryManagerId = parent.sourceId;
+        this.sessionId = treeNode.sourceId;
+        this.getCameraChannelListSet(this.floorAreaSettingId);
+      }
+    },
+
+    onRegister (zTreeObj) {
+      this.zTreeObj = zTreeObj;
+    }
   }
 };
 </script>
