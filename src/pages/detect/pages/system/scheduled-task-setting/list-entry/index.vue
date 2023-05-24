@@ -12,26 +12,26 @@
           <div class="t-layout-inline">
             <div class="t-layout--auto">
               <Authorized include="add" :canIAccess="actionButtons">
-                <el-button type="primary" @click="() => execute('add', {})">新增</el-button>
+                <ProxyButton :code="$ActionTypes.ADD" @click="(action) => execute(action, {})" />
               </Authorized>
               <Authorized include="remove" :canIAccess="actionButtons">
-                <el-button class="ml--16" :disabled="disabledRemoveButton" @click="() => execute('remove', null)">删除</el-button>
+                <ProxyButton :code="$ActionTypes.REMOVE" :disabled="disabledRemoveButton" @click="(action) => execute(action, null)" />
               </Authorized>
             </div>
           </div>
         </template>
         <template v-slot:actions="{ row }">
           <Authorized
-            v-for="item of row.showTableBtns"
-            :key="item"
-            :include="item"
+            v-for="btn of row.showTableBtns"
+            :key="btn"
+            :include="btn"
             :canIAccess="true"
           >
             <el-button
               type="text"
-              @click="() => execute(item, { jobId: row.jobId })"
+              @click="() => execute(btn, { jobId: row.jobId })"
             >
-              {{ buttonNames[item] }}
+              {{ buttonNames[btn] }}
             </el-button>
           </Authorized>
         </template>
@@ -41,7 +41,7 @@
 </template>
 
 <script>
-import ScheduledTaskSettingAPI from '@/api/back/scheduledTaskSetting';
+import ScheduledTaskSettingAPI from '@/api/back/scheduled-task-setting';
 import { transformArrayToMap } from '@/common/js/shared';
 
 export default {
@@ -87,21 +87,17 @@ export default {
           label: '备注'
         },
         {
-          prop: 'action',
+          prop: 'actions',
           label: '操作',
           width: 200,
           align: 'right',
           useSlot: true
         }
       ]),
+      selection: [],
       disabledRemoveButton: true,
-      permissionList: []
+      actionButtons: []
     };
-  },
-  computed: {
-    hasSelection ({ selection }) {
-      return selection.length === 0;
-    }
   },
   mounted () {
     this.init();
@@ -111,13 +107,11 @@ export default {
       if (this.isUpdate && !params) {
         params = { currentPage: 1 };
       }
-
       this.isUpdate = false;
-
       this.$refs.proxyTable.fetch(params);
     },
 
-    async fetchList (query = {}, resolve) {
+    async fetchData (query = {}, resolve) {
       const {
         currentPage: pageNum,
         pageSize,
@@ -139,33 +133,33 @@ export default {
           const statusMap = transformArrayToMap(statusList, v => v.displayValue, v => v.displayName);
           const beanNameMap = transformArrayToMap(beanNameList, v => v.displayValue, v => v.displayName);
 
-          this.permissionList = Object.freeze(operateBtn);
+          this.actionButtons = Object.freeze(operateBtn);
 
           tableList.forEach(row => {
             row._status = statusMap[row.status];
             row._beanName = beanNameMap[row.beanName];
           });
-
+          console.log(tableList);
           resolve({ data: Object.freeze(tableList), total: data.total });
         }
       } catch (e) {}
     },
 
-    execute (command, data) {
-      this.isUpdate = command === 'add';
+    execute (action, record) {
+      this.isUpdate = action === 'add';
 
-      switch (command) {
+      switch (action) {
         case 'remove':
           this.remove();
           break;
         case 'pause':
-          this.pause(data);
+          this.pause(record);
           break;
         case 'resume':
-          this.resume(data);
+          this.resume(record);
           break;
         default:
-          this.$emit('execute', command, data);
+          this.$emit('dispatch', { action, record });
       }
     },
 

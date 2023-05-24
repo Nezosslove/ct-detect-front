@@ -7,7 +7,6 @@
         :model="formData"
         :rules="rules"
         label-position="right"
-        label-width="140px"
         size="small"
       >
         <el-row type="flex" justify="center">
@@ -59,7 +58,7 @@
 </template>
 
 <script>
-import ScheduledTaskSettingAPI from '@/api/back/scheduledTaskSetting';
+import ScheduledTaskSettingAPI from '@/api/back/scheduled-task-setting';
 
 export default {
   name: 'PageDetail',
@@ -95,9 +94,9 @@ export default {
     }
   },
   methods: {
-    init (command, data) {
-      this.disabled = command === 'show';
-      this.fetchDetail(command, data);
+    init ({ action, record }) {
+      this.disabled = action === 'show';
+      this.fetchDetail(action, record);
     },
 
     _fmtData (data) {
@@ -114,7 +113,6 @@ export default {
     async fetchDetail (command, params) {
       try {
         const { data } = await ScheduledTaskSettingAPI[command](params);
-
         if (data.code === 200) {
           this._fmtData(data.data);
         }
@@ -125,7 +123,7 @@ export default {
       this.$emit('back');
     },
 
-    save () {
+    doSave () {
       this.loading = true;
 
       this.$refs.elForm.validate(async valid => {

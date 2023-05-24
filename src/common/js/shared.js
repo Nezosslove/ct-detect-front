@@ -212,3 +212,20 @@ export function transformArrayToMap (array, key = null, value = null) {
 
   return obj;
 }
+
+export function forEach (array, iteratee = noop) {
+  if (!isArray(array)) {
+    return [];
+  }
+
+  const length = array.length;
+  let index = -1;
+
+  while (++index < length) {
+    if (iteratee(array[index], index, array) === false) {
+      break;
+    }
+  }
+
+  return array;
+}
