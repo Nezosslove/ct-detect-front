@@ -200,3 +200,32 @@ const camelizeRE = /_(\w)/g;
 export const camelize = cached((str) => {
   return str.replace(camelizeRE, (_, c) => c ? c.toUpperCase() : '');
 });
+
+export function transformArrayToMap (array, key = null, value = null) {
+  const obj = Object.create(null);
+  const setKey = isFunction(key) ? key : v => (key || v);
+  const setValue = isFunction(value) ? value : v => (value || v);
+
+  forEach(array || [], v => {
+    obj[setKey(v)] = setValue(v);
+  });
+
+  return obj;
+}
+
+export function forEach (array, iteratee = noop) {
+  if (!isArray(array)) {
+    return [];
+  }
+
+  const length = array.length;
+  let index = -1;
+
+  while (++index < length) {
+    if (iteratee(array[index], index, array) === false) {
+      break;
+    }
+  }
+
+  return array;
+}
