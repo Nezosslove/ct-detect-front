@@ -2,8 +2,14 @@
   <div class="flex" style="height: 100%;">
     <div class="flex flex-col shrink-0" style="width: 240px;">
       <div class="shrink-0 tree-collapse-button-group mb-16">
-        <span class="el-icon-folder" @click="onExpandAll(true, 2)"> 展开</span>
-        <span class="el-icon-folder-opened" @click="onExpandAll(false, 2)"> 收起</span>
+        <el-dropdown @command="handleExpandLevel">
+          <span class="el-icon-folder"> 展开</span>
+          <el-dropdown-menu slot="dropdown">
+            <el-dropdown-item :command="0">第一级</el-dropdown-item>
+            <el-dropdown-item :command="1">第二级</el-dropdown-item>
+          </el-dropdown-menu>
+        </el-dropdown>
+        <span class="el-icon-folder-opened ml-16" @click="onExpandAll(false, 2)"> 收起</span>
       </div>
       <div class="grow" style="overflow: auto;">
         <ProxyTree
@@ -50,7 +56,8 @@
           <li
             v-for="item of channelList"
             :key="item.id"
-            :draggable="canSave"
+            :draggable="canSave && !item.disabled"
+            :class="{ disabled: item.disabled }"
             @dragstart.stop="evt => onDragStart(item, evt)"
           >{{ item.channelName }}</li>
         </ul>
@@ -126,6 +133,13 @@ export default {
 
         if (data.code === 200) {
           this.cameraTypeList = Object.freeze(data.data.list || []);
+
+          const idx = this.cameraTypeList.map(item => item.id);
+
+          if (!this.cameraId || !idx.includes(this.cameraId)) {
+            this.cameraId = idx[0] || '';
+          }
+          this.onCameraSelect(this.cameraId);
         }
       } catch (e) {}
     },
@@ -136,7 +150,14 @@ export default {
       if (result) {
         this.videoRecorderManagerId = val;
         this.videoRecorderManagerName = result.name;
-        this.channelList = result.channelManagerList || [];
+        this.channelList = (result.channelManagerList || []).map(item => {
+          item.disabled = +item.isUsed === 1;
+          return item;
+        });
+      } else {
+        this.videoRecorderManagerId = '';
+        this.videoRecorderManagerName = '';
+        this.channelList = [];
       }
     },
 
@@ -149,6 +170,26 @@ export default {
           this.cameras = data.data.tableList || [];
         }
       } catch (e) {}
+    },
+
+    handleExpandLevel (val) {
+      if (!this.zTreeObj) {
+        return;
+      }
+
+      const nodes = this.zTreeObj.getNodes();
+
+      this.zTreeObj.expandAll(false);
+
+      nodes.forEach(item => {
+        this.zTreeObj.expandNode(item);
+
+        if (val === 1) {
+          (item.children || []).forEach(item => {
+            this.zTreeObj.expandNode(item, true);
+          });
+        }
+      });
     },
 
     onExpandAll (expand, flag) {
@@ -222,6 +263,10 @@ export default {
     },
 
     onDragStart (data, evt) {
+      if (data.disabled) {
+        return;
+      }
+
       evt.dataTransfer.setData('camera-info', JSON.stringify(data));
     },
 
@@ -272,6 +317,11 @@ export default {
     cursor: pointer;
     margin-right: 16px;
     margin-bottom: 16px;
+
+    &.disabled {
+      cursor: not-allowed;
+      opacity: .3;
+    }
   }
 }
 </style>
