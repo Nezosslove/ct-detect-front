@@ -37,6 +37,9 @@ export default {
             }
           }
         ],
+        ipAddress: [
+          validateRequired()
+        ],
         channelName: [
           validateRequired()
         ]
