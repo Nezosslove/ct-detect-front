@@ -8,6 +8,7 @@ const constants = {
     'back/sys/bs/version/ios/open/token',
     'back/sys/bs/version/android/open/androidDownloadLink',
     'back/sys/bs/version/ios/open/getErWeiMa',
+    'back/sys/bs/version/ios/removeCode',
     'upload/file/open/getPreviewUrl'
   ],
   systemCode: { // 系统编码 也是请求前缀

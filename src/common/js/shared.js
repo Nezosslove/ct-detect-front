@@ -139,8 +139,35 @@ export function validateNonNegativeFn (rule, value, callback) {
     }
   }, 500);
 }
-
-export function validateVersionNameFn (rule, value, callback) {
+// android
+export function validateVersionNumAndroidFn (rule, value, callback) {
+  function validate (num) {
+    const reg = /^(\d{8})$/;
+    return reg.test(num);
+  }
+  setTimeout(() => {
+    if (!validate(value) && value !== '' && value) {
+      callback(new Error('请输入8位数字的版本号!'));
+    } else {
+      callback();
+    }
+  }, 500);
+}
+export function validateVersionNameAndroidFn (rule, value, callback) {
+  function validate (num) {
+    const reg = /^(\d+\.\d+\.\d+)$/;
+    return reg.test(num);
+  }
+  setTimeout(() => {
+    if (!validate(value) && value !== '' && value) {
+      callback(new Error('请输入版本名称!'));
+    } else {
+      callback();
+    }
+  }, 500);
+}
+// ios
+export function validateVersionNumIOSFn (rule, value, callback) {
   function validate (num) {
     const reg = /^(\d+\.\d+\.\d+)$/;
     return reg.test(num);
@@ -153,7 +180,6 @@ export function validateVersionNameFn (rule, value, callback) {
     }
   }, 500);
 }
-
 export function guid (prefix) {
   let uid = 0;
 
@@ -174,3 +200,32 @@ const camelizeRE = /_(\w)/g;
 export const camelize = cached((str) => {
   return str.replace(camelizeRE, (_, c) => c ? c.toUpperCase() : '');
 });
+
+export function transformArrayToMap (array, key = null, value = null) {
+  const obj = Object.create(null);
+  const setKey = isFunction(key) ? key : v => (key || v);
+  const setValue = isFunction(value) ? value : v => (value || v);
+
+  forEach(array || [], v => {
+    obj[setKey(v)] = setValue(v);
+  });
+
+  return obj;
+}
+
+export function forEach (array, iteratee = noop) {
+  if (!isArray(array)) {
+    return [];
+  }
+
+  const length = array.length;
+  let index = -1;
+
+  while (++index < length) {
+    if (iteratee(array[index], index, array) === false) {
+      break;
+    }
+  }
+
+  return array;
+}
