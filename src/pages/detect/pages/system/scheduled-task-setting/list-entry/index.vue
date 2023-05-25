@@ -139,7 +139,6 @@ export default {
             row._status = statusMap[row.status];
             row._beanName = beanNameMap[row.beanName];
           });
-          console.log(tableList);
           resolve({ data: Object.freeze(tableList), total: data.total });
         }
       } catch (e) {}
