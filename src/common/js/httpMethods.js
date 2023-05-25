@@ -65,6 +65,13 @@ export const postAsFormData = (url, params, permissionFlag) => {
   const config = permissionFlag ? setPermissionFlag(permissionFlag) : {};
   return request.post(url, Qs.stringify(params), config);
 };
+// 自定义 headers
+export const postHeaderAsFormData = (url, params, permissionFlag, headers) => {
+  params = params !== undefined ? params : {};
+  const config = permissionFlag ? setPermissionFlag(permissionFlag) : {};
+  const obj = permissionFlag ? { ...headers, ...config.headers } : { ...headers };
+  return request.post(url, Qs.stringify(params), { headers: obj });
+};
 /**
  *上传文件(分片文件上传专用)
  *@author chenguang

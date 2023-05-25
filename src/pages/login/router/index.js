@@ -2,7 +2,6 @@ import Vue from 'vue';
 import VueRouter from 'vue-router';
 
 Vue.use(VueRouter);
-
 const routes = [
   {
     path: '/',
@@ -19,6 +18,11 @@ const routes = [
         path: '/login/index',
         name: 'loginPage',
         component: () => import('@/pages/login/pages/login/index.vue')
+      },
+      {
+        path: '/login/appDownload',
+        name: 'appDownload',
+        component: () => import('@/pages/detect/pages/system/ios_code/index')
       }
     ]
   }

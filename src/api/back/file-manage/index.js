@@ -8,7 +8,7 @@ export default {
   listJson: obj => get(`${prefix}/listJson`, obj, true),
 
   /** 模块列表 */
-  listJsonByModular: obj => get(`${prefix}/listJsonByModular`, obj, true),
+  listJsonBackByModular: obj => get(`${prefix}/listJsonBackByModular`, obj, true),
 
   /** 查看角色信息 */
   show: obj => get(`${prefix}/show`, obj, true),
