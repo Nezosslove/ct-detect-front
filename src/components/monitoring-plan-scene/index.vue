@@ -53,11 +53,9 @@ export default {
   },
   methods: {
     initDefaultCameras (cameras) {
-      if (!this.imageOriginInfo.loaded || this.rendererCount > 1) {
+      if (!this.imageOriginInfo.loaded) {
         return;
       }
-
-      this.rendererCount++;
 
       this.$nextTick(() => {
         const { imageOriginInfo } = this;
@@ -303,6 +301,7 @@ export default {
 .plan-scene {
   position: relative;
   width: 100%;
+  min-width: 600px;
   overflow: hidden;
 
   &__cameras {

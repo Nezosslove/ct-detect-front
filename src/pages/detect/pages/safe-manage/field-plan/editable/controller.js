@@ -44,10 +44,10 @@ export default {
         ],
         planDate: [
           validateRequired('change')
-        ],
-        jiankon: [
-          validateRequired()
         ]
+        // jiankon: [
+        //   validateRequired()
+        // ]
       };
     },
     enableCancelButton ({ currentStep }) {
@@ -198,13 +198,14 @@ export default {
       this.$refs.mapSearch.validate((data) => {
         console.log('data', data);
         const { latitude, longitude } = data;
+        if (latitude && longitude) {
+          this.$set(this.formData, 'latitude', String(latitude) || '');
+          this.$set(this.formData, 'longitude', String(longitude) || '');
+        }
         // this.$set(this.formData, 'realPlace', address || '');
-        this.$set(this.formData, 'latitude', String(latitude) || '');
-        this.$set(this.formData, 'longitude', String(longitude) || '');
+        // this.$set(this.formData, 'latitude', String(latitude) || '');
+        // this.$set(this.formData, 'longitude', String(longitude) || '');
         this.$refs.elForm.validateField('longitude');
-        // this.formData.realPlace = address || '';
-        // this.formData.latitude = latitude || '';
-        // this.formData.longitude = longitude || '';
         this.showDialog = false;
       });
     }
