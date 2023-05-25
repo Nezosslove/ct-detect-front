@@ -11,9 +11,16 @@
         size="small"
       >
         <el-row type="flex" justify="center">
-          <el-col :span="24">
-            <el-form-item label="设备编号" prop="beanName">
-              <el-select class="w-full" v-model="formData.code" clearable :disabled="disabled" placeholder="请选择" filterable>
+          <el-col :span="12">
+            <el-form-item label="设备编号" prop="code">
+              <el-select
+                class="w-full"
+                v-model="formData.code"
+                clearable
+                :disabled="disabledCode"
+                placeholder="请选择"
+                filterable
+              >
                 <el-option
                   v-for="item in codeList"
                   :key="item.id"
@@ -23,15 +30,16 @@
               </el-select>
             </el-form-item>
           </el-col>
+          <el-col :span="12" />
         </el-row>
         <el-row type="flex" justify="center">
           <el-col :span="24">
-            <el-form-item label="密码" prop="cronExpression">
+            <el-form-item label="密码" prop="instrumentPasswordList">
               <el-table
-                :data="instrumentPasswordList"
+                :data="formData.instrumentPasswordList"
                 border
                 size="small"
-                style="width: 500px;"
+                style="width: 500px"
               >
                 <el-table-column
                   label="序号"
@@ -39,15 +47,45 @@
                   width="50"
                   align="center"
                 />
-                <el-table-column prop="action" label="操作" width="120" align="center">
+                <el-table-column
+                  v-if="!disabled"
+                  prop="action"
+                  label="操作"
+                  width="120"
+                  align="center"
+                >
                   <template v-slot="{ row, $index }">
-                    <el-button v-if="row.isAddAction" type="text" @click="insertRow">新 增</el-button>
-                    <el-button v-else type="text" style="color: #f56c6c;" @click="removeRow($index)">删 除</el-button>
+                    <el-button
+                      v-if="row.isAddAction"
+                      type="text"
+                      @click="insertRow"
+                      >新 增</el-button
+                    >
+                    <el-button
+                      v-else
+                      type="text"
+                      style="color: #f56c6c"
+                      @click="removeRow($index)"
+                      >删 除</el-button
+                    >
                   </template>
                 </el-table-column>
-                <el-table-column prop="password" label="值" align="center">
-                  <template v-slot="{ row }">
-                    <el-input v-if="!row.isAddAction" v-model="row.password" maxlength="20" :disabled="disabled"/>
+                <el-table-column label="值" align="center">
+                  <template v-slot="{ row, $index }">
+                    <el-form-item
+                      v-if="!row.isAddAction"
+                      :prop="'instrumentPasswordList.' + $index + '.password'"
+                      style="margin-bottom: 18px"
+                      :rules="[
+                        { required: true, message: '密码不能为空', trigger: 'blur' },
+                      ]"
+                    >
+                      <el-input
+                        v-model="row.password"
+                        maxlength="20"
+                        :disabled="disabled"
+                      />
+                    </el-form-item>
                   </template>
                 </el-table-column>
               </el-table>
@@ -69,10 +107,18 @@
 
 <script>
 import InstrumentPasswordAPI from '@/api/test-and-detection/instrument-passwaord';
+import { validateRequired } from '@/common/js/shared';
 
 export default {
   name: 'PageDetail',
   data () {
+    const validatePass = (rule, value, callback) => {
+      if (value.length === 1) {
+        callback(new Error('请输入密码'));
+      } else {
+        callback();
+      }
+    };
     return {
       loading: false,
       disabled: false,
@@ -80,14 +126,26 @@ export default {
       formData: {},
       codeList: [],
 
-      instrumentPasswordList: []
+      instrumentPasswordList: [],
+      validatePass
     };
+  },
+  props: {
+    params: {
+      type: Object,
+      default: () => ({})
+    }
   },
   computed: {
     rules () {
       return {
-
+        code: [validateRequired()],
+        instrumentPasswordList: [{ required: true, validator: this.validatePass }]
       };
+    },
+    disabledCode () {
+      // 编辑时设备编号不可编辑
+      return this.disabled || this.params.action === 'edit';
     }
   },
   methods: {
@@ -134,11 +192,12 @@ export default {
     doSave () {
       this.loading = true;
 
-      this.$refs.elForm.validate(async valid => {
+      this.$refs.elForm.validate(async (valid) => {
         if (valid) {
+          await this.removeRow(this.instrumentPasswordList.length - 1);
           const { data } = await InstrumentPasswordAPI.save(this.formData);
 
-          if (data.code === 201) {
+          if (data.code === 200) {
             this.$message.success('保存成功');
             this.$emit('after-save');
           } else {
@@ -155,8 +214,28 @@ export default {
       const len = this.instrumentPasswordList.length;
       this.instrumentPasswordList.splice(len - 1, 0, { password: '' });
     },
-    removeRow (index) {
-      this.instrumentPasswordList.splice(index, 1);
+    async removeRow (index) {
+      if (this.instrumentPasswordList[index].id) {
+        this.$confirm('此操作将永久删除该密码, 是否继续?', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(async () => {
+          await this.removePassApi(this.instrumentPasswordList[index].id);
+          this.instrumentPasswordList.splice(index, 1);
+        }).catch((e) => {});
+      } else {
+        this.instrumentPasswordList.splice(index, 1);
+      }
+    },
+
+    async removePassApi (id) {
+      const { data } = await InstrumentPasswordAPI.removePassword({ id });
+      if (data.code === 200) {
+        this.$message.success('删除成功!');
+      } else {
+        this.$message.error(data.msg);
+      }
     }
   }
 };

@@ -24,7 +24,7 @@
               size="small"
               inline
             >
-              <el-form-item class="mb--0" prop="instrumentCode">
+              <el-form-item class="mb--0" prop="code">
                 <el-input v-model="searchForm.code" placeholder="设备编号" />
               </el-form-item>
               <el-form-item class="mb--0" prop="deptName">
@@ -53,8 +53,6 @@
 <script>
 import InstrumentPasswordAPI from '@/api/test-and-detection/instrument-passwaord';
 
-import { transformArrayToMap } from '@/common/js/shared';
-
 export default {
   name: 'index',
   data () {
@@ -69,7 +67,8 @@ export default {
         },
         {
           prop: 'code',
-          label: '设备编号'
+          label: '设备编号',
+          sortable: true
         },
         {
           prop: 'name',
@@ -77,7 +76,7 @@ export default {
         },
         {
           prop: 'brandModel',
-          label: 'cron表达式'
+          label: '品牌型号'
         },
         {
           prop: 'deptName',
@@ -89,30 +88,26 @@ export default {
         },
         {
           prop: 'createBy',
-          label: '创建人',
-          minWidth: 160
+          label: '创建人'
         },
         {
           prop: 'createDate',
           label: '创建时间',
-          minWidth: 180,
           sortable: true
         },
         {
           prop: 'updateBy',
-          label: '更新人',
-          minWidth: 160
+          label: '更新人'
         },
         {
           prop: 'updateDate',
           label: '更新时间',
-          minWidth: 180,
           sortable: true
         },
         {
           prop: 'actions',
           label: '操作',
-          width: 200,
+          width: 100,
           align: 'right',
           useSlot: true
         }
@@ -126,12 +121,6 @@ export default {
         deptName: ''
       }
     };
-  },
-  props: {
-    params: {
-      type: Object,
-      default: () => ({})
-    }
   },
   mounted () {
     this.init();
@@ -161,16 +150,10 @@ export default {
           ...this.searchForm
         });
         if (data.code === 200) {
-          const { operateBtn, statusList, beanNameList, tableList } = data.data;
-          const statusMap = transformArrayToMap(statusList, v => v.displayValue, v => v.displayName);
-          const beanNameMap = transformArrayToMap(beanNameList, v => v.displayValue, v => v.displayName);
+          const { operateBtn, tableList } = data.data;
 
           this.actionButtons = Object.freeze(operateBtn);
 
-          tableList.forEach(row => {
-            row._status = statusMap[row.status];
-            row._beanName = beanNameMap[row.beanName];
-          });
           resolve({ data: Object.freeze(tableList), total: data.total });
         }
       } catch (e) {}
@@ -178,16 +161,32 @@ export default {
 
     handleActions (action, record) {
       this.isUpdate = action === 'add';
+      const { $ActionTypes } = this;
 
       switch (action) {
         case 'remove':
           this.remove();
           break;
+        case $ActionTypes.SEARCH:
+          this.doSearch();
+          break;
+        case $ActionTypes.RESET:
+          this.doReset();
+          break;
         default:
           this.$emit('dispatch', { action, record });
       }
     },
-
+    doQuery () {
+      this.init();
+    },
+    doSearch () {
+      this.doQuery();
+    },
+    doReset () {
+      this.$refs.search.resetFields();
+      this.doQuery();
+    },
     onSelectionChange (data) {
       this.selection = data;
       this.disabledRemoveButton = data.length === 0;

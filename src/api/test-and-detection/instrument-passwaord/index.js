@@ -1,4 +1,4 @@
-import { get, postAsRequestBody } from '@/common/js/httpMethods';
+import { get, postAsFormData, postAsRequestBody } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 
 const prefix = `${constant.systemCode.back}/testdetect/instrumentpassword`;
@@ -20,7 +20,7 @@ export default {
   remove: obj => postAsRequestBody(`${prefix}/remove`, obj, true),
 
   /** 删除设备密码信息 */
-  removePassword: obj => postAsRequestBody(`${prefix}/removePassword`, obj, true),
+  removePassword: obj => postAsFormData(`${prefix}/removePassword`, obj, true),
 
   /** 保存设备密码信息 */
   save: obj => postAsRequestBody(`${prefix}/save`, obj, true)
