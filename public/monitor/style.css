@@ -1,0 +1,243 @@
+@charset "utf-8";
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    width: 100%;
+    height: 100%;
+    font-size: 12px;
+    font-family: Arial, Helvetica, sans-serif;
+    -webkit-text-size-adjust: none;
+    background: #FFFFFF;
+}
+
+.iPlayer-svg-icon {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.15em;
+    fill: currentColor;
+    color: red;
+    overflow: hidden;
+}
+
+#iPlayer_unsupported {
+    display: none;
+}
+
+#iPlayer_unsupported span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 14px;
+    color: #fff;
+    background-color: #000;
+}
+
+.iPlayer-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    display: none;
+}
+
+.iPlayer-ctrl-wrapper {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+}
+
+.iPlayer-ctrl .iPlayer-svg-icon {
+    font-size: 18px;
+}
+
+.iPlayer-ctrl__controls {
+    display: flex;
+    justify-content: space-between;
+    height: 40px;
+    padding: 4px;
+    background-image: linear-gradient(180deg, transparent, rgba(0, 0, 0, .6));
+    box-sizing: border-box;
+}
+
+.iPlayer-ctrl__left {
+    display: flex;
+}
+
+.iPlayer-ctrl__right {
+    display: flex;
+}
+
+.iPlayer-ctrl-btn {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    background-repeat: no-repeat;
+    background-size: 18px 18px;
+    background-position: center center;
+    position: relative;
+}
+
+.iPlayer-ctrl-btn__result {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+}
+
+.iPlayer-ctrl-btn__layer {
+    position: absolute;
+    left: 50%;
+    bottom: 50px;
+    transform: translateX(-50%);
+    display: none;
+    background-color: rgba(0, 0, 0, .8);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.iPlayer-ctrl-btn__layer__volume {
+    padding: 0 12px 20px;
+}
+
+.iPlayer-ctrl-btn__result .iPlayer-svg-icon {
+    color: #ffffff;
+    transition: color .3s;
+}
+
+.iPlayer-ctrl-btn__result.is-active .iPlayer-svg-icon,
+.iPlayer-ctrl-btn__result:hover .iPlayer-svg-icon {
+    color: #1788F1;
+}
+
+.iPlayer-ctrl__volume__box {
+    display: flex;
+    flex-direction: column;
+    width: 16px;
+    height: 100px;
+}
+
+.iPlayer-ctrl__volume__text {
+    flex-shrink: 0;
+    color: #e5e9ef;
+    font-size: 12px;
+    height: 28px;
+    line-height: 28px;
+    margin-bottom: 2px;
+    text-align: center;
+    width: 100%;
+    user-select: none;
+}
+
+.iPlayer-ctrl__volume__level {
+    display: flex;
+    justify-content: center;
+    flex-grow: 1;
+    position: relative;
+}
+
+.iPlayer-ctrl__volume__track {
+    display: block;
+    position: relative;
+    width: 2px;
+    height: 100%;
+    background-color: #e7e7e7;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.iPlayer-ctrl__volume__bar {
+    display: block;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    background-color: #1788F1;
+}
+
+.iPlayer-ctrl__volume__thumb {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    margin-left: -7px;
+    margin-top: 6px;
+    display: block;
+    width: 12px;
+    height: 12px;
+    background-color: #1788F1;
+    border-radius: 50%;
+    z-index: 20;
+}
+
+.iPlayer-ctrl-btn__record__box {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+}
+
+.iPlayer-ctrl-btn__record__stop {
+    display: block;
+    width: 16px;
+    height: 16px;
+    background-color: red;
+    border-radius: 50%;
+    margin-right: 12px;
+    cursor: pointer;
+}
+
+.iPlayer-ctrl-btn__record__duration {
+    font-size: 14px;
+    color: #fff;
+    user-select: none;
+    pointer-events: none;
+}
+
+.iPlayer-ctrl-ptz-wrapper {
+    position: absolute;
+    z-index: 20;
+    display: none;
+}
+
+.iPlayer-ctrl-ptz-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    width: 144px;
+    background-color: rgba(0, 0, 0, .8);
+    box-sizing: border-box;
+    user-select: none;
+}
+
+.iPlayer-ctrl-ptz-btn-group .iPlayer-ctrl-ptz-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 48px;
+    color: #fff;
+    box-shadow: inset 0 0 1px 1px rgba(255, 255, 255, .2);
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: all .3s;
+}
+
+.iPlayer-ctrl-ptz-btn-group .iPlayer-ctrl-ptz-btn:hover {
+    color: #fff;
+    background-color: #1788F1;
+}
