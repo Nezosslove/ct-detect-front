@@ -29,5 +29,5 @@ spec:
       paths:
       - path: /webSocketVideoCtrlProxy
         backend:
-          serviceName: ct-monitor-front-monitor
+          serviceName: ct-detect-front-detect
           servicePort: 31090
