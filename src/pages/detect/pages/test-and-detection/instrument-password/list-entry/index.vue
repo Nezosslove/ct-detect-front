@@ -54,7 +54,7 @@
 import InstrumentPasswordAPI from '@/api/test-and-detection/instrument-passwaord';
 
 export default {
-  name: 'index',
+  name: 'list',
   data () {
     return {
       columns: Object.freeze([
@@ -198,7 +198,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(async () => {
-        const ids = this.selection.map(v => v.jobId).join(',');
+        const ids = this.selection.map(v => v.id).join(',');
         const { data } = await InstrumentPasswordAPI.remove({ ids });
 
         if (data.code === 201) {

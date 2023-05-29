@@ -110,7 +110,7 @@ import InstrumentPasswordAPI from '@/api/test-and-detection/instrument-passwaord
 import { validateRequired } from '@/common/js/shared';
 
 export default {
-  name: 'PageDetail',
+  name: 'editable',
   data () {
     const validatePass = (rule, value, callback) => {
       if (value.length === 1) {
