@@ -198,10 +198,10 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(async () => {
-        const ids = this.selection.map(v => v.id).join(',');
-        const { data } = await InstrumentPasswordAPI.remove({ ids });
+        const ids = this.selection.map(v => v.id);
+        const { data } = await InstrumentPasswordAPI.remove(ids);
 
-        if (data.code === 201) {
+        if (data.code === 200) {
           this.$message.success('删除成功!');
           this.isUpdate = true;
           this.init();
