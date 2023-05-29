@@ -33,7 +33,7 @@
       :visible.sync="showDialog"
       :close-on-click-modal="false"
       :resizable="false"
-      class="video-dialog"
+      class="iPlayer-dialog"
       width="960px"
       height="650px"
       @close="onDialogClose"
@@ -57,9 +57,15 @@ export default {
 </script>
 
 <style lang="scss">
-.video-dialog {
+.iPlayer-dialog {
+  .dialog-wrapper {
+    padding: 0 !important;
+  }
+
   .content-container {
+    padding: 0 !important;
     border: 0 !important;
+    overflow: hidden !important;
   }
 
   .dialog-wrapper {
