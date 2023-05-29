@@ -107,8 +107,8 @@ export default {
         {
           prop: 'actions',
           label: '操作',
-          width: 100,
-          align: 'right',
+          width: 150,
+          align: 'center',
           useSlot: true
         }
       ]),
