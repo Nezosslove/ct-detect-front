@@ -112,13 +112,13 @@ import { validateRequired } from '@/common/js/shared';
 export default {
   name: 'editable',
   data () {
-    const validatePass = (rule, value, callback) => {
-      if (value.length === 1) {
-        callback(new Error('请输入密码'));
-      } else {
-        callback();
-      }
-    };
+    // const validatePass = (rule, value, callback) => {
+    //   if (value.length === 1) {
+    //     callback(new Error('请输入密码'));
+    //   } else {
+    //     callback();
+    //   }
+    // };
     return {
       loading: false,
       disabled: false,
@@ -126,8 +126,8 @@ export default {
       formData: {},
       codeList: [],
 
-      instrumentPasswordList: [],
-      validatePass
+      instrumentPasswordList: []
+      // validatePass
     };
   },
   props: {
@@ -139,8 +139,8 @@ export default {
   computed: {
     rules () {
       return {
-        code: [validateRequired()],
-        instrumentPasswordList: [{ required: true, validator: this.validatePass }]
+        code: [validateRequired()]
+        // instrumentPasswordList: [{ required: true, validator: this.validatePass }]
       };
     },
     disabledCode () {
