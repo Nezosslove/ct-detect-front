@@ -20,6 +20,7 @@
                 :disabled="disabledCode"
                 placeholder="请选择"
                 filterable
+                @change="handleCodeChange"
               >
                 <el-option
                   v-for="item in codeList"
@@ -256,6 +257,11 @@ export default {
       } else {
         this.$message.error(data.msg);
       }
+    },
+
+    handleCodeChange (val) {
+      const type = this.codeList.find(code => code.displayValue === val).type;
+      this.$set(this.formData, 'instrumentType', type ?? '');
     }
   }
 };
