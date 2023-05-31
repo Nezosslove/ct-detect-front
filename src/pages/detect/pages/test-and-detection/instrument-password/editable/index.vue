@@ -145,8 +145,10 @@ export default {
       formData: {},
       codeList: [],
       instrumentTypeList: [],
-      instrumentPasswordList: []
+      instrumentPasswordList: [],
       // validatePass
+
+      removeIds: []
     };
   },
   props: {
@@ -216,7 +218,7 @@ export default {
       this.$refs.elForm.validate(async (valid) => {
         if (valid) {
           await this.removeRow(this.instrumentPasswordList.length - 1);
-          const { data } = await InstrumentPasswordAPI.save(this.formData);
+          const { data } = await InstrumentPasswordAPI.save({ ...this.formData, removeIds: this.removeIds });
 
           if (data.code === 200) {
             this.$message.success('保存成功');
@@ -237,14 +239,16 @@ export default {
     },
     async removeRow (index) {
       if (this.instrumentPasswordList[index].id) {
-        this.$confirm('此操作将永久删除该密码, 是否继续?', '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }).then(async () => {
-          await this.removePassApi(this.instrumentPasswordList[index].id);
-          this.instrumentPasswordList.splice(index, 1);
-        }).catch((e) => {});
+        // this.$confirm('此操作将永久删除该密码, 是否继续?', '提示', {
+        //   confirmButtonText: '确定',
+        //   cancelButtonText: '取消',
+        //   type: 'warning'
+        // }).then(async () => {
+        //   await this.removePassApi(this.instrumentPasswordList[index].id);
+        //   this.instrumentPasswordList.splice(index, 1);
+        // }).catch((e) => {});
+        this.removeIds.push(this.instrumentPasswordList[index].id);
+        this.instrumentPasswordList.splice(index, 1);
       } else {
         this.instrumentPasswordList.splice(index, 1);
       }
