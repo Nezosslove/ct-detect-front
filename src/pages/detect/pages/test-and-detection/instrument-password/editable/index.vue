@@ -30,7 +30,25 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12" />
+          <el-col :span="12">
+            <el-form-item label="型号字典" prop="instrumentType">
+              <el-select
+                class="w-full"
+                v-model="formData.instrumentType"
+                clearable
+                :disabled="disabled"
+                placeholder="请选择"
+                filterable
+              >
+                <el-option
+                  v-for="item in instrumentTypeList"
+                  :key="item.id"
+                  :label="item.displayName"
+                  :value="item.displayValue"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
         </el-row>
         <el-row type="flex" justify="center">
           <el-col :span="24">
@@ -125,7 +143,7 @@ export default {
       initialization: false,
       formData: {},
       codeList: [],
-
+      instrumentTypeList: [],
       instrumentPasswordList: []
       // validatePass
     };
@@ -139,7 +157,8 @@ export default {
   computed: {
     rules () {
       return {
-        code: [validateRequired()]
+        code: [validateRequired()],
+        instrumentType: [validateRequired()]
         // instrumentPasswordList: [{ required: true, validator: this.validatePass }]
       };
     },
@@ -155,10 +174,11 @@ export default {
     },
 
     _fmtData (data) {
-      const { codeList, entity } = data;
+      const { codeList, instrumentTypeList, entity } = data;
       const { instrumentPasswordList } = entity;
 
       this.codeList = Object.freeze(codeList);
+      this.instrumentTypeList = Object.freeze(instrumentTypeList);
       this.formData = entity;
       this.instrumentPasswordList = instrumentPasswordList || [];
 
