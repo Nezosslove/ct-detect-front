@@ -1,5 +1,6 @@
 // import { MonitoringEquipmentService } from '@/api/video-surveillance/monitoring-equipment-management';
 import api from '@/api/instruments-equipment/data-return-record/index.js';
+import { downloadFile } from '@/common/js/utils.js';
 import UploadAPI from '@/api/upload';
 
 export default {
@@ -113,14 +114,16 @@ export default {
         sortColumn,
         sortOrder
       } = query;
-
+      const { startDate, endDate, other } = this.searchForm;
       try {
         const { data } = await api.listJson({
           pageSize,
           pageNum,
           sort: sortColumn || 'testDate',
           direction: sortOrder || 'desc',
-          ...this.searchForm
+          startDate: startDate || '',
+          endDate: endDate || '',
+          ...other
         });
 
         if (data.code === 200) {
@@ -175,8 +178,10 @@ export default {
           if (item) {
             UploadAPI.getPreviewUrl({ attachmentId: item.id }).then(({ data }) => {
               if (data.code === this.$constant.responseCode.OK) {
-                const iosDownloadLink = data.data.url;
-                window.location.href = iosDownloadLink;
+                console.log('data.data.item', data.data.item);
+                downloadFile(data.data.item);
+                // const iosDownloadLink = data.data.url;
+                // window.location.href = iosDownloadLink;
               }
             });
           }

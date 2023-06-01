@@ -19,10 +19,10 @@
           inline
         >
           <el-form-item class="mb--0" prop="instrumentCode">
-            <el-input v-model="searchForm.instrumentCode" placeholder="设备编号" />
+            <el-input v-model="searchForm.instrumentCode" clearable placeholder="设备编号" />
           </el-form-item>
           <el-form-item class="mb--0" prop="deptName">
-            <el-input v-model="searchForm.deptName" placeholder="所属机构" />
+            <el-input v-model="searchForm.deptName" clearable placeholder="所属机构" />
           </el-form-item>
           <el-form-item class="mb--0" prop="startDate">
             <el-date-picker
