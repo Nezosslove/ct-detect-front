@@ -20,6 +20,7 @@
                 :disabled="disabledCode"
                 placeholder="请选择"
                 filterable
+                @change="handleCodeChange"
               >
                 <el-option
                   v-for="item in codeList"
@@ -30,7 +31,25 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12" />
+          <el-col :span="12">
+            <el-form-item label="型号字典" prop="instrumentType">
+              <el-select
+                class="w-full"
+                v-model="formData.instrumentType"
+                clearable
+                :disabled="disabled"
+                placeholder="请选择"
+                filterable
+              >
+                <el-option
+                  v-for="item in instrumentTypeList"
+                  :key="item.id"
+                  :label="item.displayName"
+                  :value="item.displayValue"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
         </el-row>
         <el-row type="flex" justify="center">
           <el-col :span="24">
@@ -110,24 +129,26 @@ import InstrumentPasswordAPI from '@/api/test-and-detection/instrument-passwaord
 import { validateRequired } from '@/common/js/shared';
 
 export default {
-  name: 'PageDetail',
+  name: 'editable',
   data () {
-    const validatePass = (rule, value, callback) => {
-      if (value.length === 1) {
-        callback(new Error('请输入密码'));
-      } else {
-        callback();
-      }
-    };
+    // const validatePass = (rule, value, callback) => {
+    //   if (value.length === 1) {
+    //     callback(new Error('请输入密码'));
+    //   } else {
+    //     callback();
+    //   }
+    // };
     return {
       loading: false,
       disabled: false,
       initialization: false,
       formData: {},
       codeList: [],
-
+      instrumentTypeList: [],
       instrumentPasswordList: [],
-      validatePass
+      // validatePass
+
+      removeIds: []
     };
   },
   props: {
@@ -140,7 +161,8 @@ export default {
     rules () {
       return {
         code: [validateRequired()],
-        instrumentPasswordList: [{ required: true, validator: this.validatePass }]
+        instrumentType: [validateRequired()]
+        // instrumentPasswordList: [{ required: true, validator: this.validatePass }]
       };
     },
     disabledCode () {
@@ -155,10 +177,11 @@ export default {
     },
 
     _fmtData (data) {
-      const { codeList, entity } = data;
+      const { codeList, instrumentTypeList, entity } = data;
       const { instrumentPasswordList } = entity;
 
       this.codeList = Object.freeze(codeList);
+      this.instrumentTypeList = Object.freeze(instrumentTypeList);
       this.formData = entity;
       this.instrumentPasswordList = instrumentPasswordList || [];
 
@@ -195,7 +218,7 @@ export default {
       this.$refs.elForm.validate(async (valid) => {
         if (valid) {
           await this.removeRow(this.instrumentPasswordList.length - 1);
-          const { data } = await InstrumentPasswordAPI.save(this.formData);
+          const { data } = await InstrumentPasswordAPI.save({ ...this.formData, removeIds: this.removeIds });
 
           if (data.code === 200) {
             this.$message.success('保存成功');
@@ -216,14 +239,16 @@ export default {
     },
     async removeRow (index) {
       if (this.instrumentPasswordList[index].id) {
-        this.$confirm('此操作将永久删除该密码, 是否继续?', '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }).then(async () => {
-          await this.removePassApi(this.instrumentPasswordList[index].id);
-          this.instrumentPasswordList.splice(index, 1);
-        }).catch((e) => {});
+        // this.$confirm('此操作将永久删除该密码, 是否继续?', '提示', {
+        //   confirmButtonText: '确定',
+        //   cancelButtonText: '取消',
+        //   type: 'warning'
+        // }).then(async () => {
+        //   await this.removePassApi(this.instrumentPasswordList[index].id);
+        //   this.instrumentPasswordList.splice(index, 1);
+        // }).catch((e) => {});
+        this.removeIds.push(this.instrumentPasswordList[index].id);
+        this.instrumentPasswordList.splice(index, 1);
       } else {
         this.instrumentPasswordList.splice(index, 1);
       }
@@ -236,6 +261,11 @@ export default {
       } else {
         this.$message.error(data.msg);
       }
+    },
+
+    handleCodeChange (val) {
+      const type = this.codeList.find(code => code.displayValue === val).type;
+      this.$set(this.formData, 'instrumentType', type ?? '');
     }
   }
 };
