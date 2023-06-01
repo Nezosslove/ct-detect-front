@@ -25,10 +25,25 @@
               inline
             >
               <el-form-item class="mb--0" prop="code">
-                <el-input v-model="searchForm.code" placeholder="设备编号" />
+                <el-input v-model="searchForm.code" placeholder="设备编号" clearable/>
               </el-form-item>
               <el-form-item class="mb--0" prop="deptName">
-                <el-input v-model="searchForm.deptName" placeholder="所属机构" />
+                <el-input v-model="searchForm.deptName" placeholder="所属机构" clearable/>
+              </el-form-item>
+              <el-form-item class="mb--0" prop="instrumentType">
+                <el-select
+                  v-model="searchForm.instrumentType"
+                  clearable
+                  placeholder="型号字典"
+                  filterable
+                >
+                  <el-option
+                    v-for="item in instrumentTypeList"
+                    :key="item.id"
+                    :label="item.displayName"
+                    :value="item.displayValue"
+                  />
+                </el-select>
               </el-form-item>
               <el-form-item class="mb--0">
                 <ProxyButton :code="$ActionTypes.RESET" @click="handleActions" />
@@ -54,7 +69,7 @@
 import InstrumentPasswordAPI from '@/api/test-and-detection/instrument-passwaord';
 
 export default {
-  name: 'index',
+  name: 'list',
   data () {
     return {
       columns: Object.freeze([
@@ -74,13 +89,17 @@ export default {
           prop: 'name',
           label: '设备名称'
         },
-        {
-          prop: 'brandModel',
-          label: '品牌型号'
-        },
+        // {
+        //   prop: 'brandModel',
+        //   label: '品牌型号'
+        // },
         {
           prop: 'deptName',
           label: '所属机构'
+        },
+        {
+          prop: 'instrumentType',
+          label: '型号字典'
         },
         {
           prop: 'passwordNumber',
@@ -107,8 +126,8 @@ export default {
         {
           prop: 'actions',
           label: '操作',
-          width: 100,
-          align: 'right',
+          width: 150,
+          align: 'center',
           useSlot: true
         }
       ]),
@@ -118,8 +137,10 @@ export default {
 
       searchForm: {
         code: '',
-        deptName: ''
-      }
+        deptName: '',
+        instrumentType: ''
+      },
+      instrumentTypeList: []
     };
   },
   mounted () {
@@ -150,10 +171,10 @@ export default {
           ...this.searchForm
         });
         if (data.code === 200) {
-          const { operateBtn, tableList } = data.data;
+          const { operateBtn, tableList, instrumentTypeList } = data.data;
 
           this.actionButtons = Object.freeze(operateBtn);
-
+          this.instrumentTypeList = Object.freeze(instrumentTypeList);
           resolve({ data: Object.freeze(tableList), total: data.total });
         }
       } catch (e) {}
@@ -198,10 +219,10 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(async () => {
-        const ids = this.selection.map(v => v.jobId).join(',');
-        const { data } = await InstrumentPasswordAPI.remove({ ids });
+        const ids = this.selection.map(v => v.id);
+        const { data } = await InstrumentPasswordAPI.remove(ids);
 
-        if (data.code === 201) {
+        if (data.code === 200) {
           this.$message.success('删除成功!');
           this.isUpdate = true;
           this.init();
