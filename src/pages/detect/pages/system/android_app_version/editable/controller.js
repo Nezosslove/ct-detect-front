@@ -195,7 +195,7 @@ export default {
       // 成功回调比更新 sessionId 的早，需要延迟
       setTimeout(async () => {
         await this.getPreviewUrl(this.formData.sessionId);
-      }, 0);
+      }, 100);
     },
     // 获取链接需要的
     async getToken () {
@@ -208,7 +208,9 @@ export default {
       if (sessionId) {
         const { data } = await api.getPreviewUrl({ dt: this.token, sessionId }, true);
         if (data.code === 200) {
-          this.formData.downloadLink = data.data.url || '';
+          this.$set(this.formData, 'downloadLink', data.data.url || '');
+          // this.formData.downloadLink = data.data.url || '';
+          console.log('this.formData.downloadLink', this.formData.downloadLink);
         }
       }
     },
