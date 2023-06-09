@@ -826,7 +826,7 @@ export default {
 
       showTip(dataIndex);
 
-      if (!length) {
+      if (length > 1) {
         this.tooltipTimer = setInterval(() => {
           dataIndex = (dataIndex + 1) % length;
           showTip(dataIndex);

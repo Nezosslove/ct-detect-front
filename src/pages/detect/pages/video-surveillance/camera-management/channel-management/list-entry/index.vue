@@ -38,7 +38,7 @@
       height="650px"
       @close="onDialogClose"
     >
-      <Player :url="videoURL" style="height: 100%;" />
+      <Player ref="iPlayer" :live="live" style="height: 100%;" />
     </ct-dialog>
   </div>
 </template>

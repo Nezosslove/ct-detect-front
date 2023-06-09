@@ -6,7 +6,26 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Expires" content="0" />
-	<link type="text/css" rel="stylesheet" href="./style.css" />
+    <link type="text/css" rel="stylesheet" href="./style.css" />
+    <script>
+        ;(function () {
+            const __LOCAL_CACHE__ = window.__LOCAL_CACHE__ = {
+                playList: []
+            }
+
+            window.addEventListener('message', function (e) {
+                const data = e.data || {}
+
+                switch (data.command) {
+                    case 'play':
+                        if ((__LOCAL_CACHE__.playList = data.params || []).length) {
+                            window.initControls && window.initControls(__LOCAL_CACHE__.playList)
+                        }
+                        break
+                }
+            })
+        })()
+    </script>
 </head>
 <body>
 <svg style="position: absolute; width: 0; height: 0;">
