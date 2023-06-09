@@ -137,8 +137,13 @@
                 </div>
               </div>
               <div class="vs-tb__bd">
-                <div class="vs-tb__row" v-for="row of detectTasks" :key="row.id">
-                  <div class="vs-tb__cell" v-for="col of detectTaskColumns" :key="col.prop">
+                <div
+                  v-for="(row, index) of dataReturnRecordList"
+                  :key="row.id"
+                  :class="['vs-tb__row', index === activeRowIndex && 'is-active']"
+                  @click="handleShowDetectMdbData(row.id, index)"
+                >
+                  <div class="vs-tb__cell" v-for="col of detectTaskColumns" :key="col.prop" :title="row[col.prop]">
                     {{ row[col.prop] }}
                   </div>
                 </div>
@@ -286,29 +291,20 @@ export default {
       detectTaskColumns: [
         {
           label: '试验类型',
-          prop: 'a'
+          prop: 'testType'
         },
         {
           label: '设备',
-          prop: 'b'
-        },
-        {
-          label: '人员',
-          prop: 'c'
+          prop: 'instrumentName'
         },
         {
           label: '试验时间',
-          prop: 'd'
+          prop: 'testDate'
         }
       ],
-      detectTasks: Array.from({ length: 10 }).map((_, i) => ({
-        id: i,
-        a: '混凝土抗压试验',
-        b: '万能压力机1',
-        c: '张三、李四',
-        d: '2022-15-22 15:55:55'
-      })),
-      videoList: []
+      activeRowIndex: 0,
+      videoList: [],
+      dataReturnRecordList: []
     };
   },
 
@@ -336,8 +332,6 @@ export default {
         this.getWeather();
         this.getMaternal();
         this.getLaboratoryInfo();
-        this.renderTaskNumberChart();
-        this.renderDetectDataChart();
       };
 
       this.getDashboardConfig().finally(() => {
@@ -412,9 +406,8 @@ export default {
     /** 母体信息总览 */
     async getLaboratoryInfo () {
       try {
-        const { data } = await DashboardAPI.getLaboratoryInfo({
-          pageSize: 300,
-          pageNum: 1
+        const { data } = await DashboardAPI.getLaboratoryManager({
+          type: '实验室'
         });
 
         if (data.code === 200) {
@@ -445,10 +438,8 @@ export default {
       }
 
       try {
-        const { data } = await DashboardAPI.getVideoList({
-          pageSize: 300,
-          pageNum: 1,
-          id: lab.id
+        const { data } = await DashboardAPI.getVideoRecorderManager({
+          laboratoryManagerId: lab.id
         });
 
         if (data.code === 200) {
@@ -458,6 +449,36 @@ export default {
           if (this.videoList.length) {
             this.getVideo(this.videoList[0]);
           }
+        }
+      } catch (e) {}
+    },
+
+    handleShowDetectMdbData (dataReturnRecordId, index) {
+      this.activeRowIndex = index;
+      this.getDetectMdbData(dataReturnRecordId);
+    },
+
+    async getDataReturnRecord (deptId) {
+      try {
+        const { data } = await DashboardAPI.getDataReturnRecord({ deptId });
+
+        if (data.code === 200) {
+          const { dataReturnRecordNum, dataReturnRecordList } = data.data.entity;
+          const _dataReturnRecordList = dataReturnRecordList || [];
+
+          this.renderTaskNumberChart(dataReturnRecordNum);
+          this.dataReturnRecordList = _dataReturnRecordList;
+          this.handleShowDetectMdbData(_dataReturnRecordList[0] ? _dataReturnRecordList[0].id : '', 0);
+        }
+      } catch (e) {}
+    },
+
+    async getDetectMdbData (dataReturnRecordId) {
+      try {
+        const { data } = await DashboardAPI.getDetectMdbData({ dataReturnRecordId });
+
+        if (data.code === 200) {
+          this.renderDetectMdbDataChart(data.data.entity);
         }
       } catch (e) {}
     },
@@ -604,21 +625,24 @@ export default {
       this.percentChart.setOption(options);
     },
 
-    renderTaskNumberChart () {
+    renderTaskNumberChart (data) {
       if (!this.taskNumberChart) {
         this.taskNumberChart = echarts.init(this.$refs.taskNumber);
       }
+
+      data = data || {};
+
       const options = {
         grid: {
           containLabel: true,
           top: 30,
           right: 0,
           bottom: 0,
-          left: 0
+          left: 10
         },
         xAxis: {
           type: 'category',
-          data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          data: Object.keys(data),
           axisLine: {
             show: true,
             lineStyle: { color: '#CAE8EA', type: 'solid' }
@@ -668,7 +692,7 @@ export default {
                 { offset: 1, color: '#058FE7' }
               ])
             },
-            data: [132, 66, 54, 37, 88, 136, 12]
+            data: Object.values(data)
           }
         ]
       };
@@ -676,21 +700,43 @@ export default {
       this.taskNumberChart.setOption(options);
     },
 
-    renderDetectDataChart () {
+    renderDetectMdbDataChart ({ xData, detectMdbData, xDataType, yDataType }) {
       if (!this.detectDataChart) {
         this.detectDataChart = echarts.init(this.$refs.detectData);
       }
+
+      const series = [];
+
+      Object.values(detectMdbData).forEach((item) => {
+        series.push({
+          type: 'line',
+          symbol: 'none',
+          smooth: true,
+          lineStyle: {
+            width: 1,
+            color: '#fff'
+          },
+          connectNulls: true,
+          data: item.yData
+        });
+      });
+
       const options = {
         grid: {
           containLabel: true,
           top: 30,
-          right: 0,
-          bottom: 10,
-          left: 0
+          right: 20,
+          bottom: 30,
+          left: 10
         },
         xAxis: {
+          name: xDataType,
+          nameTextStyle: {
+            fontSize: 12,
+            color: '#E6F7FFB2'
+          },
+          nameLocation: 'center',
           type: 'category',
-          data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
           axisLine: {
             show: true,
             lineStyle: { color: '#CAE8EA', type: 'solid' }
@@ -700,15 +746,15 @@ export default {
           },
           axisLabel: {
             show: false
-          }
+          },
+          data: xData
         },
         yAxis: {
-          name: '力学钢绞线试验曲线',
+          name: yDataType,
           nameTextStyle: {
             fontSize: 12,
             color: '#E6F7FFB2'
           },
-          minInterval: 1,
           axisLine: {
             show: false
           },
@@ -728,17 +774,7 @@ export default {
             }
           }
         },
-        series: [
-          {
-            type: 'line',
-            symbolSize: 0,
-            smooth: true,
-            lineStyle: {
-              color: '#fff'
-            },
-            data: [132, 66, 54, 37, 88, 136, 12]
-          }
-        ]
+        series
       };
 
       this.detectDataChart.setOption(options);
@@ -785,11 +821,12 @@ export default {
         this.curLaboratoryName = lab.deptName;
         this.setLaboratoryCountInfo(lab);
         this.getVideoList(lab);
+        this.getDataReturnRecord(lab.deptId);
       };
 
       showTip(dataIndex);
 
-      if (length) {
+      if (!length) {
         this.tooltipTimer = setInterval(() => {
           dataIndex = (dataIndex + 1) % length;
           showTip(dataIndex);
