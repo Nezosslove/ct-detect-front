@@ -1,4 +1,5 @@
 ;(function ($, WebVideoCtrl) {
+  const topWindow = window.top
   const noop = function () {}
 
   const isDef = function (val) {
@@ -260,7 +261,7 @@
 
       /** 窗口分割数 */
       changeWndNum (type) {
-        WebVideoCtrl.I_ChangeWndNum(parseInt(type, 10))
+        WebVideoCtrl.I_ChangeWndNum(parseInt(Math.ceil(Math.sqrt(type)), 10))
       },
 
       canHandle () {
@@ -280,6 +281,9 @@
 
         const that = this
 
+        _$windowInfoList = []
+        _$iWndIndex = 0
+
         WebVideoCtrl.I_InitPlugin(options.szWidth, options.szHeight, {
           iPackageType: 2,
           iWndowType: 1,
@@ -294,50 +298,25 @@
 
             setTimeout(function () {
               options.cbInitPluginComplete()
-            }, 30)
+            }, 200)
           }
         })
       },
 
-      initImmediatePlay (playList) {
-        const that = this,
-          obj = {}
-
-        _$szDeviceIdentifyList.clear()
-
-        _$windowInfoList = (playList || []).filter(item => (item.szIP && item.iPort)).map(item => ({ ...item }))
-
-        _$windowInfoList.forEach((item, index) => {
-          const szDeviceIdentify = item.szDeviceIdentify = `${item.szIP}_${item.iPort}`
-
-          item.iWndIndex = index
-          item.iAudioChannels = []
-
-          if (obj[szDeviceIdentify]) {
-            obj[szDeviceIdentify].push(item)
-          } else {
-            obj[szDeviceIdentify] = [item]
-          }
-        })
-
-        this.changeWndNum(Math.ceil(Math.sqrt(_$windowInfoList.length)))
-
-        let index = 0
-
-        _$iWndIndex = 0
-
-        const autoStartPlay = function (data) {
-          setTimeout(function () {
-            that._startRealPlay(data)
-          }, ++index * 300)
+      initWindowInfo (options, callback) {
+        if (!options) {
+          return
         }
 
-        Object.values(obj).forEach(function (item) {
-          that.login(item[0], function () {
-            if (isLive) {
-              item.forEach(autoStartPlay)
-            }
-          })
+        _$windowInfoList.push({
+          ...options,
+          szDeviceIdentify: `${options.szIP}_${options.iPort}`,
+          iWndIndex: _$windowInfoList.length,
+          iAudioChannels: []
+        })
+
+        this.login(_$windowInfoList[_$windowInfoList.length - 1], function () {
+          callback && callback()
         })
       },
 
@@ -361,6 +340,10 @@
             })
           }
         })
+
+        if (-1 === +iRet) {
+          callback && callback()
+        }
 
         print(function () {
           if (-1 === +iRet) {
@@ -990,8 +973,14 @@
       },
 
       /** 全屏 */
-      fullScreen (status) {
-        WebVideoCtrl.I_FullScreen(status)
+      fullScreen () {
+        if (topWindow && topWindow.iPlayerCtrl && window.URL_PARAMS) {
+          topWindow.iPlayerCtrl.fullScreen(window.URL_PARAMS.iframeId).then(function () {
+            WebVideoCtrl.I_FullScreen()
+          })
+        } else {
+          WebVideoCtrl.I_FullScreen()
+        }
       },
 
       /** 录像搜索 */
@@ -1252,7 +1241,7 @@
     return Date.parse(new Date(value.replace(/-/g, '/')))
   }
 
-  function usePlayerControl (iPlayerUtils, { container, template, isLive }) {
+  function usePlayerControl (iPlayerUtils, { container, template, isLive, videoOptions }) {
     const $iPlayerControl = $(template),
       $ptzButton = getPlayerButton('PTZ'),
       $PTZBox = $iPlayerControl.find('.iPlayer-ctrl-ptz-wrapper'),
@@ -1723,16 +1712,24 @@
       }
     })
 
-    $fullscreenButton.click(function () {
-      doPlayerMethod('fullScreen', true)
-      $(this).hide()
+    function requestFullScreen (isExec) {
+      $fullscreenButton.hide()
       $exitFullscreenButton.show()
+      isExec && doPlayerMethod('fullScreen', true)
+    }
+
+    function exitFullscreen (isExec) {
+      $exitFullscreenButton.hide()
+      $fullscreenButton.show()
+      isExec && doPlayerMethod('fullScreen', false)
+    }
+
+    $fullscreenButton.click(function () {
+      requestFullScreen(true)
     })
 
     $exitFullscreenButton.click(function () {
-      doPlayerMethod('fullScreen', false)
-      $(this).hide()
-      $fullscreenButton.show()
+      exitFullscreen(true)
     })
 
     function bookPlayBackRealTime (fn) {
@@ -2020,8 +2017,23 @@
 
     // $iPlayerControl.hide()
 
+    doPlayerMethod('initWindowInfo', videoOptions, function () {
+      setTimeout(() => {
+        if (isLive) {
+          playVideo(true)
+        } else {
+          const date = new Date()
+          const start = `${date.getFullYear()}-${toEven(date.getMonth() + 1)}-${toEven(date.getDate())} 00:00:00`
+          const end = `${date.getFullYear()}-${toEven(date.getMonth() + 1)}-${toEven(date.getDate())} ${toEven(date.getHours())}:${toEven(date.getMinutes())}:00`
+
+          setPlayBackTime(start, end, true)
+        }
+      }, 200)
+    })
+
     return {
-      setPlayBackTime,
+      requestFullScreen,
+      exitFullscreen,
       play () {
         playVideo(true)
       },
@@ -2031,7 +2043,8 @@
     }
   }
 
-  const LIVE = getURLParams().live !== '0'
+  const URL_PARAMS =  window.URL_PARAMS = getURLParams()
+  const LIVE = URL_PARAMS.live !== '0'
   let iPlayerUtils = null
 
   function getURLParams () {
@@ -2051,49 +2064,6 @@
     }
 
     return obj
-  }
-
-  const playList = [{
-    szIP: '192.1.80.121',
-    iPort: 80,
-    szUserName: 'admin',
-    szPassword: 'abc123456',
-    iStreamType: 2,
-    iChannelID: 1,
-    iChannelName: '解放桥上游02',
-    bZeroChannel: false,
-    iRtspPort: 554,
-    iDevicePort: 8000
-  },{
-    szIP: '192.1.80.121',
-    iPort: 80,
-    szUserName: 'admin',
-    szPassword: 'abc123456',
-    iStreamType: 2,
-    iChannelID: 2,
-    iChannelName: '解放桥上游04',
-    bZeroChannel: false,
-    iRtspPort: 554,
-    iDevicePort: 8000
-  },{
-    szIP: '192.1.80.121',
-    iPort: 80,
-    szUserName: 'admin',
-    szPassword: 'abc123456',
-    iStreamType: 2,
-    iChannelID: 3,
-    iChannelName: '解放桥上游05',
-    bZeroChannel: false,
-    iRtspPort: 554,
-    iDevicePort: 8000
-  }]
-
-  function play (playList) {
-    if (!iPlayerUtils) {
-      return
-    }
-
-    iPlayerUtils.initImmediatePlay(playList)
   }
 
   $(function () {
@@ -2118,28 +2088,48 @@
         $('#iPlayer_unsupported').html(`<span>${msg}</span>`).show()
       },
       cbInitPluginComplete: function () {
-        const template = $('#iPlayer_template').html()
-        const $videoWindows = $('.parent-wnd > div')
-
-        $videoWindows.each(function (index) {
-          usePlayerControl(iPlayerUtils, {
-            iWndIndex: index,
-            container: $(this),
-            template,
-            isLive: LIVE
-          })
-        })
-
-        play(playList)
-
-        $videoWindows.each(function () {
-          $(this).hover(function () {
-            // $(this).find('.iPlayer-controls').show()
-          }, function () {
-            // $(this).find('.iPlayer-controls').hide()
-          })
-        })
+        initControls(__LOCAL_CACHE__.playList)
       }
     })
+
+    window.initControls = function initControls (playList) {
+      const template = $('#iPlayer_template').html()
+      const $videoWindows = $('.parent-wnd').children()
+      const controls = []
+
+      iPlayerUtils.changeWndNum(playList.length)
+
+      playList.forEach(function (item, index) {
+        const container = $videoWindows.eq(index)
+        let timer = null
+
+        controls.push(usePlayerControl(iPlayerUtils, {
+          iWndIndex: index,
+          container,
+          template,
+          isLive: LIVE,
+          videoOptions: item
+        }))
+
+        container.hover(function () {
+          clearTimeout(timer)
+          container.find('.iPlayer-controls').show()
+        }, function () {
+          timer = setTimeout(function () {
+            container.find('.iPlayer-controls').hide()
+          }, 1000 * 5)
+        })
+      })
+
+      if (window.top && window.top.iPlayerCtrl) {
+        window.top.iPlayerCtrl.setCallback(function (status) {
+          if (!status) {
+            controls.forEach(function (item) {
+              item.exitFullscreen()
+            })
+          }
+        })
+      }
+    }
   })
 })($, window.WebVideoCtrl)

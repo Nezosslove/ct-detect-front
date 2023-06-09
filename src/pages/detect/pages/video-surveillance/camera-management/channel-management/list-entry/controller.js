@@ -60,7 +60,7 @@ export default {
       },
       selection: [],
       showDialog: false,
-      videoURL: ''
+      live: false
     };
   },
   computed: {
@@ -99,9 +99,11 @@ export default {
           this.doReset();
           break;
         case 'broadcast':
+          this.live = true;
           this.openVideoDialog(record);
           break;
         case 'playback':
+          this.live = false;
           this.openVideoDialog(record);
           break;
       }
@@ -188,7 +190,20 @@ export default {
     openVideoDialog (record) {
       this.showDialog = true;
 
-      this.getVideo(record.id);
+      this.$nextTick(() => {
+        this.$refs.iPlayer.play([{
+          szIP: record.ip,
+          iPort: record.port,
+          szUserName: record.userName,
+          szPassword: record.password,
+          iStreamType: record.codeStream || 2,
+          iChannelID: record.channelCode,
+          iChannelName: record.channelName,
+          bZeroChannel: record.zeroChannel || false,
+          iRtspPort: record.rtspPort,
+          iDevicePort: record.devicePort
+        }]);
+      });
     }
   }
 };
