@@ -55,21 +55,3 @@ export default {
   mixins: [controller]
 };
 </script>
-
-<style lang="scss">
-.iPlayer-dialog {
-  .dialog-wrapper {
-    padding: 0 !important;
-  }
-
-  .content-container {
-    padding: 0 !important;
-    border: 0 !important;
-    overflow: hidden !important;
-  }
-
-  .dialog-wrapper {
-    background: #000 !important;
-  }
-}
-</style>
