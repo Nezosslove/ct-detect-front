@@ -2025,7 +2025,18 @@
       if (!playList || !playList.length) {
         return
       }
-      console.log(playList)
+
+      playList = playList.map(function (item) {
+        return {
+          ...item,
+          iPort: +item.iPort,
+          iStreamType: +item.iStreamType,
+          iChannelID: +item.iChannelID,
+          iRtspPort: +item.iRtspPort,
+          iDevicePort: +item.iDevicePort
+        }
+      })
+
       const template = $('#iPlayer_template').html()
       const $videoWindows = $('.parent-wnd').children()
       const controls = []
