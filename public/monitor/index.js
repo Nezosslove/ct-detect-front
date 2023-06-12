@@ -285,6 +285,7 @@
         _$iWndIndex = 0
 
         WebVideoCtrl.I_InitPlugin(options.szWidth, options.szHeight, {
+          szColorProperty: 'plugin-background:000000; sub-background:000000; sub-border:666666; sub-border-select:1788F1',
           iPackageType: 2,
           iWndowType: 1,
           bNoPlugin: true,
@@ -477,6 +478,7 @@
       _startRealPlay ({ iRtspPort, iStreamType, iChannelID, bZeroChannel, szDeviceIdentify, iWndIndex }, callback) {
         const that = this
         const oWndInfo = getWindowStatus(iWndIndex)
+
         const startRealPlay = function () {
           WebVideoCtrl.I_StartRealPlay(szDeviceIdentify, {
             iWndIndex,
@@ -974,13 +976,7 @@
 
       /** 全屏 */
       fullScreen () {
-        if (topWindow && topWindow.iPlayerCtrl && window.URL_PARAMS) {
-          topWindow.iPlayerCtrl.fullScreen(window.URL_PARAMS.iframeId).then(function () {
-            WebVideoCtrl.I_FullScreen()
-          })
-        } else {
-          WebVideoCtrl.I_FullScreen()
-        }
+        WebVideoCtrl.I_FullScreen()
       },
 
       /** 录像搜索 */
@@ -1882,7 +1878,7 @@
 
         translate(-totalWidth / 3)
 
-        bookPlayBackRealTime(function (value) {
+        bookPlayBackRealTime(function () {
           $tickBox.css({ transform: `translateX(${translateX += (-1)}px)` })
         })
 
@@ -1919,75 +1915,6 @@
 
         return { perMinuteWidth }
       }
-
-      playBackList = [
-        {
-          "no": 1,
-          "szFileName": "04000007440000000",
-          "szStartTime": "2023-06-02 23:37:56",
-          "szEndTime": "2023-06-03 00:23:29"
-        },
-        {
-          "no": 2,
-          "szFileName": "04000007442000000",
-          "szStartTime": "2023-06-03 00:23:19",
-          "szEndTime": "2023-06-03 01:08:48"
-        },
-        {
-          "no": 3,
-          "szFileName": "04000007444000000",
-          "szStartTime": "2023-06-03 01:08:48",
-          "szEndTime": "2023-06-03 01:55:32"
-        },
-        {
-          "no": 4,
-          "szFileName": "04000007449000000",
-          "szStartTime": "2023-06-03 01:55:32",
-          "szEndTime": "2023-06-03 02:44:26"
-        },
-        {
-          "no": 5,
-          "szFileName": "04000000030000000",
-          "szStartTime": "2023-06-03 02:44:26",
-          "szEndTime": "2023-06-03 04:16:11"
-        },
-        {
-          "no": 6,
-          "szFileName": "04000000035000000",
-          "szStartTime": "2023-06-03 04:16:11",
-          "szEndTime": "2023-06-03 05:46:52"
-        },
-        {
-          "no": 7,
-          "szFileName": "04000000039000000",
-          "szStartTime": "2023-06-03 05:46:52",
-          "szEndTime": "2023-06-03 07:04:04"
-        },
-        {
-          "no": 8,
-          "szFileName": "04000000044000000",
-          "szStartTime": "2023-06-03 07:04:04",
-          "szEndTime": "2023-06-03 08:00:03"
-        },
-        {
-          "no": 9,
-          "szFileName": "04000000048000000",
-          "szStartTime": "2023-06-03 08:00:03",
-          "szEndTime": "2023-06-03 08:50:39"
-        },
-        {
-          "no": 10,
-          "szFileName": "04000000050000000",
-          "szStartTime": "2023-06-03 08:50:39",
-          "szEndTime": "2023-06-03 09:41:04"
-        },
-        {
-          "no": 11,
-          "szFileName": "04000000056000000",
-          "szStartTime": "2023-06-03 09:41:04",
-          "szEndTime": "2023-06-03 10:25:18"
-        }
-      ]
 
       function renderPlayBackRealTick (data) {
         let str = ''
@@ -2028,7 +1955,7 @@
 
           setPlayBackTime(start, end, true)
         }
-      }, 200)
+      }, 1000)
     })
 
     return {
@@ -2093,6 +2020,9 @@
     })
 
     window.initControls = function initControls (playList) {
+      if (!playList || !playList.length) {
+        return
+      }
       const template = $('#iPlayer_template').html()
       const $videoWindows = $('.parent-wnd').children()
       const controls = []
@@ -2121,15 +2051,15 @@
         })
       })
 
-      if (window.top && window.top.iPlayerCtrl) {
-        window.top.iPlayerCtrl.setCallback(function (status) {
-          if (!status) {
-            controls.forEach(function (item) {
-              item.exitFullscreen()
-            })
-          }
-        })
-      }
+      // if (window.top && window.top.iPlayerCtrl) {
+      //   window.top.iPlayerCtrl.setCallback(function (status) {
+      //     if (!status) {
+      //       controls.forEach(function (item) {
+      //         item.exitFullscreen()
+      //       })
+      //     }
+      //   })
+      // }
     }
   })
 })($, window.WebVideoCtrl)
