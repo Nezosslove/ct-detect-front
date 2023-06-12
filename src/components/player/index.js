@@ -68,7 +68,6 @@ export default {
   methods: {
     onLoad () {
       this.loaded = true;
-      console.log('onLoad');
     },
 
     play (list) {
@@ -85,8 +84,6 @@ export default {
         if (list && !Array.isArray(list)) {
           list = [list];
         }
-
-        console.log(this.loaded, 'list', list);
 
         contentWindow.postMessage({
           command: 'play',
