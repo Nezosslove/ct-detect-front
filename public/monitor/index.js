@@ -329,7 +329,7 @@
 
             setTimeout(function () {
               callback && callback()
-            }, 10);
+            }, 30);
 
             print(function () {
               return szDeviceIdentify + ' 登录成功'
@@ -343,7 +343,9 @@
         })
 
         if (-1 === +iRet) {
-          callback && callback()
+          setTimeout(function () {
+            callback && callback()
+          }, 30);
         }
 
         print(function () {
@@ -1955,7 +1957,7 @@
 
           setPlayBackTime(start, end, true)
         }
-      }, 1000)
+      }, 200)
     })
 
     return {
@@ -2023,6 +2025,18 @@
       if (!playList || !playList.length) {
         return
       }
+
+      playList = playList.map(function (item) {
+        return {
+          ...item,
+          iPort: +item.iPort,
+          iStreamType: +item.iStreamType,
+          iChannelID: +item.iChannelID,
+          iRtspPort: +item.iRtspPort,
+          iDevicePort: +item.iDevicePort
+        }
+      })
+
       const template = $('#iPlayer_template').html()
       const $videoWindows = $('.parent-wnd').children()
       const controls = []

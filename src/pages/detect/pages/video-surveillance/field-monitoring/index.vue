@@ -8,6 +8,7 @@
 </template>
 
 <script>
+import { FieldMonitoringService } from '@/api/video-surveillance/field-monitoring';
 import { fetchMapSDK } from '@/common/js/fetchMapSDK';
 
 export default {
@@ -27,6 +28,23 @@ export default {
 
       map.centerAndZoom(new MapUtil.LngLat(this.defaultCenter.lng, this.defaultCenter.lat), 10);
     });
+
+    this.getList();
+  },
+
+  methods: {
+    async getList () {
+      try {
+        const { data } = await FieldMonitoringService.list();
+
+        if (data.code === 200) {
+          const { tableList } = data.data;
+
+          this.list = tableList || [];
+          console.log(data.data);
+        }
+      } catch (e) {}
+    }
   }
 };
 </script>
