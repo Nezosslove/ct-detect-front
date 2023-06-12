@@ -88,7 +88,7 @@ export default {
         contentWindow.postMessage({
           command: 'play',
           params: list
-        });
+        }, '*');
       }, 500);
     },
 
@@ -99,7 +99,7 @@ export default {
 
   render (h) {
     const params = `?iframeId=${this.iframeId}&live=${Number(this.live)}`;
-    const url = process.env.NODE_ENV === 'development' ? `/monitor/index.html${params}` : `/detect/monitor/index.html${params}`;
+    const url = process.env.NODE_ENV === 'development' ? `http://192.1.40.233:80${params}` : `/detect/monitor/index.html${params}`;
 
     return (
       <iframe
