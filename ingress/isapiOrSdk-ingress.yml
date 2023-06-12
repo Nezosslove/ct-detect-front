@@ -5,7 +5,7 @@ metadata:
   name: isapiorsdk-ingress
   namespace: ct-detect
   annotations:
-    kubernetes.io/ingress.class: "monitor"
+    kubernetes.io/ingress.class: "detect"
     nginx.ingress.kubernetes.io/affinity: cookie
     nginx.ingress.kubernetes.io/session-cookie-name: "route"
     nginx.ingress.kubernetes.io/session-cookie-expires: "172800"
