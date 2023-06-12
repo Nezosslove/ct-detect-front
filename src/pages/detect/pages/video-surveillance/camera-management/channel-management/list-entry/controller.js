@@ -121,8 +121,8 @@ export default {
         const { data } = await ChannelManagementService.list({
           pageSize,
           pageNum,
-          sort: sortColumn || 'createDate',
-          direction: sortOrder || 'desc',
+          sort: sortColumn || 'channelCode',
+          direction: sortOrder || 'asc',
           videoRecorderManagerId: this.videoRecorderManagerId,
           ...this.searchForm
         });

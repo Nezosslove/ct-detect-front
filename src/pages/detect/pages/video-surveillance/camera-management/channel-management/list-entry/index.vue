@@ -17,6 +17,9 @@
         </div>
       </template>
       <template v-slot:actions="{ row }">
+        <Authorized include="show" :canIAccess="actionButtons">
+          <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
+        </Authorized>
         <Authorized include="edit" :canIAccess="actionButtons">
           <ProxyButton :code="$ActionTypes.EDIT" type="text" @click="action => handleActions(action, row)" />
         </Authorized>
