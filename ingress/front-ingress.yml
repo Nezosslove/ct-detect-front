@@ -32,3 +32,7 @@ spec:
         backend:
           serviceName: ct-detect-front-technologysupport
           servicePort: 31090
+      - path: /videomonitor(/|$)(.*)
+        backend:
+          serviceName: ct-detect-front-videomonitor
+          servicePort: 31090
