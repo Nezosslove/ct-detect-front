@@ -38,6 +38,9 @@ export default {
         const { data } = await FieldMonitoringService.list();
 
         if (data.code === 200) {
+          const { tableList } = data.data;
+
+          this.list = tableList || [];
           console.log(data.data);
         }
       } catch (e) {}
