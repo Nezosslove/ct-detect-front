@@ -329,7 +329,7 @@
 
             setTimeout(function () {
               callback && callback()
-            }, 10);
+            }, 30);
 
             print(function () {
               return szDeviceIdentify + ' 登录成功'
@@ -343,7 +343,9 @@
         })
 
         if (-1 === +iRet) {
-          callback && callback()
+          setTimeout(function () {
+            callback && callback()
+          }, 30);
         }
 
         print(function () {
@@ -1955,7 +1957,7 @@
 
           setPlayBackTime(start, end, true)
         }
-      }, 1000)
+      }, 200)
     })
 
     return {
@@ -2015,6 +2017,18 @@
         $('#iPlayer_unsupported').html(`<span>${msg}</span>`).show()
       },
       cbInitPluginComplete: function () {
+        __LOCAL_CACHE__.playList = [{
+          szIP: '192.1.80.121',
+          iPort: 80,
+          szUserName: 'admin',
+          szPassword: 'abc123456',
+          iStreamType: 2,
+          iChannelID: 1,
+          iChannelName: '解放桥上游02',
+          bZeroChannel: false,
+          iRtspPort: 554,
+          iDevicePort: 8000
+        }]
         initControls(__LOCAL_CACHE__.playList)
       }
     })
@@ -2023,6 +2037,7 @@
       if (!playList || !playList.length) {
         return
       }
+      console.log(playList)
       const template = $('#iPlayer_template').html()
       const $videoWindows = $('.parent-wnd').children()
       const controls = []
