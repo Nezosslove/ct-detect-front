@@ -1,5 +1,9 @@
 @import "variables";
 
+ul {
+  list-style: none;
+}
+
 .el-button:not(.el-button--primary):not(.el-button--text):not(.is-disabled) {
   &:focus,
   &:hover {

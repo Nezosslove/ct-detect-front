@@ -420,6 +420,8 @@
 }
 
 .iPlayer-dialog {
+  z-index: 2023 !important;
+
   .dialog-wrapper {
     padding: 0 !important;
   }
@@ -432,5 +434,9 @@
 
   .dialog-wrapper {
     background: #000 !important;
+  }
+
+  .dialog-body {
+    height: 590px !important;
   }
 }
