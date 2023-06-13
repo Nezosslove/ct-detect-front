@@ -284,10 +284,11 @@
         _$windowInfoList = []
         _$iWndIndex = 0
 
+        // WINDOW_COUNT
         WebVideoCtrl.I_InitPlugin(options.szWidth, options.szHeight, {
-          szColorProperty: 'plugin-background:000000; sub-background:000000; sub-border:666666; sub-border-select:1788F1',
+          szColorProperty: 'plugin-background:242424; sub-background:242424; sub-border:595959; sub-border-select:1788F1',
           iPackageType: 2,
-          iWndowType: 1,
+          iWndowType: options.iWndowType || 1,
           bNoPlugin: true,
           bDebugMode: isDev,
           cbSelWnd (xmlDoc) {
@@ -304,7 +305,7 @@
         })
       },
 
-      initWindowInfo (options, callback) {
+      initWindowInfo (iWndIndex, options, callback) {
         if (!options) {
           return
         }
@@ -312,7 +313,6 @@
         _$windowInfoList.push({
           ...options,
           szDeviceIdentify: `${options.szIP}_${options.iPort}`,
-          iWndIndex: _$windowInfoList.length,
           iAudioChannels: []
         })
 
@@ -476,12 +476,14 @@
         }
       },
 
-      /** 开始预览 */
-      _startRealPlay ({ iRtspPort, iStreamType, iChannelID, bZeroChannel, szDeviceIdentify, iWndIndex }, callback) {
-        const that = this
-        const oWndInfo = getWindowStatus(iWndIndex)
+      startRealPlay (iWndIndex, callback) {
+        const that = this,
+          oWndInfo = getWindowStatus(iWndIndex),
+          result = _$windowInfoList.find(item => item.iWndIndex === iWndIndex)
 
         const startRealPlay = function () {
+          const { iRtspPort, iStreamType, iChannelID, bZeroChannel, szDeviceIdentify } = result
+
           WebVideoCtrl.I_StartRealPlay(szDeviceIdentify, {
             iWndIndex,
             iRtspPort,
@@ -521,22 +523,14 @@
         }
       },
 
-      startRealPlay (callback) {
-        const result = _$windowInfoList.find(item => item.iWndIndex === _$iWndIndex)
-
-        if (result) {
-          this._startRealPlay(result, callback)
-        }
-      },
-
       /** 停止预览 */
-      stopRealPlay () {
-        this.stop()
+      stopRealPlay (iWndIndex) {
+        this.stop(iWndIndex)
       },
 
       /** 停止 */
-      stop (callback) {
-        const oWndInfo = getWindowStatus(_$iWndIndex),
+      stop (iWndIndex, callback) {
+        const oWndInfo = getWindowStatus(iWndIndex),
           that = this
 
         if (isDef(oWndInfo)) {
@@ -561,12 +555,12 @@
       },
 
       /** 暂停 */
-      pause () {
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+      pause (iWndIndex) {
+        const oWndInfo = getWindowStatus()
 
         if (isDef(oWndInfo)) {
           WebVideoCtrl.I_Pause({
-            iWndIndex: _$iWndIndex,
+            iWndIndex,
             success () {
               print(function () {
                 return oWndInfo.szDeviceIdentify + ' 暂停成功！'
@@ -582,12 +576,12 @@
       },
 
       /** 恢复 */
-      resume () {
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+      resume (iWndIndex) {
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
           WebVideoCtrl.I_Resume({
-            iWndIndex: _$iWndIndex,
+            iWndIndex,
             success () {
               print(function () {
                 return oWndInfo.szDeviceIdentify + ' 恢复成功！'
@@ -603,10 +597,10 @@
       },
 
       /** 开始回放 */
-      startPlayback (szStartTime, szEndTime, callback) {
-        const result = _$windowInfoList.find(item => item.iWndIndex === _$iWndIndex),
+      startPlayback (iWndIndex, szStartTime, szEndTime, callback) {
+        const result = _$windowInfoList.find(item => item.iWndIndex === iWndIndex),
           that = this,
-          oWndInfo = getWindowStatus(_$iWndIndex),
+          oWndInfo = getWindowStatus(iWndIndex),
           bChecked = false
 
         if (!result) {
@@ -638,14 +632,14 @@
               },
               success () {
                 callback && callback()
-                that.mitt.emit('startPlayback', { iWndIndex: _$iWndIndex, status: true })
+                that.mitt.emit('startPlayback', { iWndIndex, status: true })
 
                 print(function () {
                   return szDeviceIdentify + ' 开始回放成功！'
                 })
               },
               error (status, xmlDoc) {
-                that.mitt.emit('startPlayback', { iWndIndex: _$iWndIndex, status: false })
+                that.mitt.emit('startPlayback', { iWndIndex, status: false })
 
                 print(function () {
                   if (403 === status) {
@@ -665,14 +659,14 @@
               szEndTime: szEndTime,
               success () {
                 callback && callback()
-                that.mitt.emit('startPlayback', { iWndIndex: _$iWndIndex, status: true })
+                that.mitt.emit('startPlayback', { iWndIndex, status: true })
 
                 print(function () {
                   return szDeviceIdentify + ' 开始回放成功！'
                 })
               },
-              error (status, xmlDoc) {
-                that.mitt.emit('startPlayback', { iWndIndex: _$iWndIndex, status: false })
+              error (status) {
+                that.mitt.emit('startPlayback', { iWndIndex, status: false })
 
                 print(function () {
                   if (403 === status) {
@@ -698,13 +692,13 @@
       },
 
       /** 停止回放 */
-      stopPlayback (callback) {
-        this.stop(callback)
+      stopPlayback (iWndIndex, callback) {
+        this.stop(iWndIndex, callback)
       },
 
       /** 打开声音 */
-      openSound () {
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+      openSound (iWndIndex) {
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
           const allWndInfo = WebVideoCtrl.I_GetWindowStatus()
@@ -718,7 +712,7 @@
             }
           }
 
-          const iRet = WebVideoCtrl.I_OpenSound(_$iWndIndex)
+          const iRet = WebVideoCtrl.I_OpenSound(iWndIndex)
 
           print(function () {
             if (0 === +iRet) {
@@ -731,11 +725,11 @@
       },
 
       /** 关闭声音 */
-      closeSound () {
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+      closeSound (iWndIndex) {
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
-          const iRet = WebVideoCtrl.I_CloseSound(_$iWndIndex)
+          const iRet = WebVideoCtrl.I_CloseSound(iWndIndex)
 
           print(function () {
             if (0 === +iRet) {
@@ -748,21 +742,21 @@
       },
 
       /** 设置音量 */
-      setVolume (iVolume) {
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+      setVolume (iWndIndex, iVolume) {
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
           if (iVolume > 0) {
             if (!oWndInfo.bSound) {
-              this.openSound()
+              this.openSound(iWndIndex)
             }
           } else {
             if (oWndInfo.bSound) {
-              this.closeSound()
+              this.closeSound(iWndIndex)
             }
           }
 
-          const iRet = WebVideoCtrl.I_SetVolume(iVolume, _$iWndIndex)
+          const iRet = WebVideoCtrl.I_SetVolume(iVolume, iWndIndex)
 
           print(function () {
             if (0 === +iRet) {
@@ -775,8 +769,8 @@
       },
 
       /** 抓图 */
-      capturePic () {
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+      capturePic (iWndIndex) {
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
           const xmlDoc = WebVideoCtrl.I_GetLocalCfg()
@@ -789,7 +783,7 @@
           const szPicName = oWndInfo.szDeviceIdentify + '_' + oWndInfo.iChannelID + '_' + Date.now()
 
           WebVideoCtrl.I2_CapturePic(szPicName + ('0' === szCaptureFileFormat ? '.jpg': '.bmp'), {
-            iWndIndex: _$iWndIndex,
+            iWndIndex,
             bDateDir: true
           }).then(function (){
             print(function () {
@@ -804,8 +798,8 @@
       },
 
       /** 抓图上传 */
-      capturePicData () {
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+      capturePicData (iWndIndex) {
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
           WebVideoCtrl.I2_CapturePicData().then(function (){
@@ -821,9 +815,9 @@
       },
 
       /** 开始录像 */
-      startRecord (callback) {
+      startRecord (iWndIndex, callback) {
         const that = this
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
           const szChannelID = oWndInfo.iChannelID,
@@ -834,19 +828,19 @@
           }
 
           WebVideoCtrl.I_StartRecord(szFileName, {
-            iWndIndex: _$iWndIndex,
+            iWndIndex,
             bDateDir: false,
             success () {
               callback && callback()
 
-              that.mitt.emit('startRecord', { iWndIndex: _$iWndIndex, status: true })
+              that.mitt.emit('startRecord', { iWndIndex, status: true })
 
               print(function () {
                 return oWndInfo.szDeviceIdentify + ' 开始录像成功！'
               })
             },
             error () {
-              that.mitt.emit('startRecord', { iWndIndex: _$iWndIndex, status: false })
+              that.mitt.emit('startRecord', { iWndIndex, status: false })
 
               print(function () {
                 return oWndInfo.szDeviceIdentify + ' 开始录像失败！'
@@ -857,24 +851,24 @@
       },
 
       /** 停止录像 */
-      stopRecord (callback) {
+      stopRecord (iWndIndex, callback) {
         const that = this
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo) && oWndInfo.bRecord) {
           WebVideoCtrl.I_StopRecord({
-            iWndIndex: _$iWndIndex,
+            iWndIndex,
             success () {
               callback && callback()
 
-              that.mitt.emit('stopRecord', { iWndIndex: _$iWndIndex, status: true })
+              that.mitt.emit('stopRecord', { iWndIndex, status: true })
 
               print(function () {
                 return oWndInfo.szDeviceIdentify + ' 停止录像成功！'
               })
             },
             error () {
-              that.mitt.emit('stopRecord', { iWndIndex: _$iWndIndex, status: false })
+              that.mitt.emit('stopRecord', { iWndIndex, status: false })
 
               print(function () {
                 return oWndInfo.szDeviceIdentify + ' 停止录像失败！'
@@ -885,8 +879,8 @@
       },
 
       /** 获取对讲通道 */
-      getAudioInfo (callback) {
-        const windowInfo = getWindowInfo(_$iWndIndex)
+      getAudioInfo (iWndIndex, callback) {
+        const windowInfo = getWindowInfo(iWndIndex)
 
         if (!isDef(windowInfo)) {
           return
@@ -917,9 +911,9 @@
       },
 
       /** 开始对讲 */
-      startVoiceTalk (callback) {
-        const windowInfo = getWindowInfo(_$iWndIndex)
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+      startVoiceTalk (iWndIndex, callback) {
+        const windowInfo = getWindowInfo(iWndIndex)
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
           if (windowInfo.iAudioChannels.length) {
@@ -956,7 +950,7 @@
       },
 
       /** 停止对讲 */
-      stopVoiceTalk (callback) {
+      stopVoiceTalk (iWndIndex, callback) {
         const iRet = WebVideoCtrl.I_StopVoiceTalk()
 
         if (0 === +iRet) {
@@ -964,8 +958,8 @@
         }
 
         print(function () {
-          const oWndInfo = getWindowStatus(_$iWndIndex)
-          const windowInfo = getWindowInfo(_$iWndIndex)
+          const oWndInfo = getWindowStatus(iWndIndex)
+          const windowInfo = getWindowInfo(iWndIndex)
 
           if (isDef(oWndInfo)) {
             if (0 === +iRet) {
@@ -977,14 +971,14 @@
       },
 
       /** 全屏 */
-      fullScreen () {
+      fullScreen (iWndIndex) {
         WebVideoCtrl.I_FullScreen()
       },
 
       /** 录像搜索 */
-      recordSearch (szStartTime, szEndTime, callback) {
-        const oWndInfo = getWindowStatus(_$iWndIndex),
-          windowInfo = getWindowInfo(_$iWndIndex),
+      recordSearch (iWndIndex, szStartTime, szEndTime, callback) {
+        const oWndInfo = getWindowStatus(iWndIndex),
+          windowInfo = getWindowInfo(iWndIndex),
           szDeviceIdentify = windowInfo.szDeviceIdentify,
           iChannelID = windowInfo.iChannelID,
           bZeroChannel = windowInfo.bZeroChannel,
@@ -1064,12 +1058,12 @@
       },
 
       /** 慢放 */
-      playSlow () {
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+      playSlow (iWndIndex) {
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
           WebVideoCtrl.I_PlaySlow({
-            iWndIndex: _$iWndIndex,
+            iWndIndex,
             success () {
               print(function () {
                 return oWndInfo.szDeviceIdentify + ' 慢放成功！'
@@ -1085,12 +1079,12 @@
       },
 
       /** 快放 */
-      playFast () {
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+      playFast (iWndIndex) {
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
           WebVideoCtrl.I_PlayFast({
-            iWndIndex: _$iWndIndex,
+            iWndIndex,
             success () {
               print(function () {
                 return oWndInfo.szDeviceIdentify + ' 快放成功！'
@@ -1106,11 +1100,11 @@
       },
 
       /** 启用电子放大 */
-      enableEZoom (callback) {
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+      enableEZoom (iWndIndex, callback) {
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo) && !oWndInfo.bEZoom) {
-          const iRet = WebVideoCtrl.I_EnableEZoom(_$iWndIndex)
+          const iRet = WebVideoCtrl.I_EnableEZoom(iWndIndex)
 
           if (0 === +iRet) {
             callback && callback()
@@ -1126,11 +1120,11 @@
       },
 
       /** 禁用电子放大 */
-      disableEZoom (callback) {
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+      disableEZoom (iWndIndex, callback) {
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo) && oWndInfo.bEZoom) {
-          const iRet = WebVideoCtrl.I_DisableEZoom(_$iWndIndex)
+          const iRet = WebVideoCtrl.I_DisableEZoom(iWndIndex)
 
           if (0 === +iRet) {
             callback && callback()
@@ -1146,9 +1140,9 @@
       },
 
       /** PTZ控制 */
-      startPTZControl (iPTZIndex) {
-        let oWndInfo = getWindowStatus(_$iWndIndex),
-          windowInfo = getWindowInfo(_$iWndIndex),
+      startPTZControl (iWndIndex, iPTZIndex) {
+        let oWndInfo = getWindowStatus(iWndIndex),
+          windowInfo = getWindowInfo(iWndIndex),
           iPTZSpeed = 4
 
         if (windowInfo.bZeroChannel) {
@@ -1164,7 +1158,7 @@
           }
 
           WebVideoCtrl.I_PTZControl(iPTZIndex, false, {
-            iWndIndex: _$iWndIndex,
+            iWndIndex,
             iPTZSpeed,
             success () {
               if (9 === iPTZIndex) {
@@ -1188,12 +1182,12 @@
         }
       },
 
-      stopPTZControl () {
-        const oWndInfo = getWindowStatus(_$iWndIndex)
+      stopPTZControl (iWndIndex) {
+        const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
           WebVideoCtrl.I_PTZControl(1, true, {
-            iWndIndex: _$iWndIndex,
+            iWndIndex,
             success () {
               print(function () {
                 return oWndInfo.szDeviceIdentify + ' 停止云台成功！'
@@ -1209,12 +1203,12 @@
       },
 
       /** 获取 OSD 时间 */
-      getOSDTime (success, error) {
-        const oWndInfo = WebVideoCtrl.I_GetWindowStatus(_$iWndIndex)
+      getOSDTime (iWndIndex, success, error) {
+        const oWndInfo = WebVideoCtrl.I_GetWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
           WebVideoCtrl.I_GetOSDTime({
-            iWndIndex: _$iWndIndex,
+            iWndIndex,
             success (szOSDTime) {
               success && success(szOSDTime)
 
@@ -1239,7 +1233,7 @@
     return Date.parse(new Date(value.replace(/-/g, '/')))
   }
 
-  function usePlayerControl (iPlayerUtils, { container, template, isLive, videoOptions }) {
+  function usePlayerControl (iPlayerUtils, { container, iWndIndex, template, isLive }) {
     const $iPlayerControl = $(template),
       $ptzButton = getPlayerButton('PTZ'),
       $PTZBox = $iPlayerControl.find('.iPlayer-ctrl-ptz-wrapper'),
@@ -1299,7 +1293,7 @@
       const args = [].slice.call(arguments)
       const fn = args.shift()
 
-      isFunction(iPlayerUtils[fn]) && iPlayerUtils[fn].apply(iPlayerUtils, args)
+      isFunction(iPlayerUtils[fn]) && iPlayerUtils[fn].apply(iPlayerUtils, [iWndIndex, ...args])
     }
 
     function updateRecordTime (time) {
@@ -1946,25 +1940,23 @@
 
     // $iPlayerControl.hide()
 
-    doPlayerMethod('initWindowInfo', videoOptions, function () {
-      setTimeout(() => {
-        if (isLive) {
-          playVideo(true)
-        } else {
-          const date = new Date()
-          const start = `${date.getFullYear()}-${toEven(date.getMonth() + 1)}-${toEven(date.getDate())} 00:00:00`
-          const end = `${date.getFullYear()}-${toEven(date.getMonth() + 1)}-${toEven(date.getDate())} ${toEven(date.getHours())}:${toEven(date.getMinutes())}:00`
-
-          setPlayBackTime(start, end, true)
-        }
-      }, 200)
-    })
-
     return {
       requestFullScreen,
       exitFullscreen,
-      play () {
-        playVideo(true)
+      play (options) {
+        doPlayerMethod('initWindowInfo', options, function () {
+          setTimeout(() => {
+            if (isLive) {
+              playVideo(true)
+            } else {
+              const date = new Date()
+              const start = `${date.getFullYear()}-${toEven(date.getMonth() + 1)}-${toEven(date.getDate())} 00:00:00`
+              const end = `${date.getFullYear()}-${toEven(date.getMonth() + 1)}-${toEven(date.getDate())} ${toEven(date.getHours())}:${toEven(date.getMinutes())}:00`
+
+              setPlayBackTime(start, end, true)
+            }
+          }, 200)
+        })
       },
       stop () {
         stopVideo(true)
@@ -2013,6 +2005,7 @@
       szWidth: window.innerWidth,
       szHeight: window.innerHeight,
       szContainerID: 'iPlayer',
+      iWndowType: URL_PARAMS.iWndowType,
       cbUnSupportedNoPlugin (msg) {
         $('#iPlayer_unsupported').html(`<span>${msg}</span>`).show()
       },
@@ -2020,6 +2013,8 @@
         initControls(__LOCAL_CACHE__.playList)
       }
     })
+
+    const cacheControls = []
 
     window.initControls = function initControls (playList) {
       if (!playList || !playList.length) {
@@ -2033,9 +2028,10 @@
         return Number(val)
       }
 
-      playList = playList.map(function (item) {
+      playList = playList.map(function (item, index) {
         return {
           ...item,
+          iWndIndex: index,
           iPort: toNumber(item.iPort),
           iStreamType: toNumber(item.iStreamType, 2),
           iChannelID: toNumber(item.iChannelID),
@@ -2047,21 +2043,30 @@
 
       const template = $('#iPlayer_template').html()
       const $videoWindows = $('.parent-wnd').children()
-      const controls = []
 
-      iPlayerUtils.changeWndNum(playList.length)
+      if (!URL_PARAMS.iWndowType) {
+        iPlayerUtils.changeWndNum(playList.length)
+      }
 
       playList.forEach(function (item, index) {
         const container = $videoWindows.eq(index)
         let timer = null
 
-        controls.push(usePlayerControl(iPlayerUtils, {
+        if (container.data('ctrl')) {
+          return
+        }
+
+        container.data('ctrl', true)
+
+        const ctrl = usePlayerControl(iPlayerUtils, {
           iWndIndex: index,
           container,
           template,
-          isLive: LIVE,
-          videoOptions: item
-        }))
+          isLive: LIVE
+        })
+
+        cacheControls.push(ctrl)
+        ctrl.play(item)
 
         container.hover(function () {
           clearTimeout(timer)
@@ -2069,13 +2074,13 @@
         }, function () {
           timer = setTimeout(function () {
             container.find('.iPlayer-controls').hide()
-          }, 1000 * 5)
+          }, 1000 * 4)
         })
       })
 
       $(window).bind('resize', function () {
         if (!(document.fullscreen || document.webkitIsFullScreen || document.mozFullScreen)) {
-          controls.forEach(function (item) {
+          cacheControls.forEach(function (item) {
             item.exitFullscreen()
           })
         }

@@ -48,12 +48,16 @@ export default {
     live: {
       type: Boolean,
       default: true
+    },
+    iWndowType: {
+      type: Number,
+      default: 1
     }
   },
 
   data () {
     return {
-      iframeId: 'iframe_' + Date.now()
+      //
     };
   },
 
@@ -98,18 +102,17 @@ export default {
   },
 
   render (h) {
-    const params = `?iframeId=${this.iframeId}&live=${Number(this.live)}`;
+    const params = `?iWndowType=${this.iWndowType}&live=${Number(this.live)}`;
     const url = process.env.NODE_ENV === 'development' ? `http://192.1.40.233:80${params}` : `/detect/monitor/index.html${params}`;
 
     return (
       <iframe
         ref="iframe"
-        data-id={this.iframeId}
         src={url}
         allowFullScreen
         style="width: 100%; height: 100%; border: 0;"
         onLoad={this.onLoad}
-      ></iframe>
+      />
     );
   }
 };
