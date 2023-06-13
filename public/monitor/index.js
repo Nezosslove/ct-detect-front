@@ -2026,14 +2026,22 @@
         return
       }
 
+      function toNumber (val, defaultVal) {
+        if (val === null || val === undefined) {
+          return defaultVal !== undefined ? defaultVal : val
+        }
+        return Number(val)
+      }
+
       playList = playList.map(function (item) {
         return {
           ...item,
-          iPort: +item.iPort,
-          iStreamType: +item.iStreamType,
-          iChannelID: +item.iChannelID,
-          iRtspPort: +item.iRtspPort,
-          iDevicePort: +item.iDevicePort
+          iPort: toNumber(item.iPort),
+          iStreamType: toNumber(item.iStreamType, 2),
+          iChannelID: toNumber(item.iChannelID),
+          iRtspPort: toNumber(item.iRtspPort),
+          iDevicePort: toNumber(item.iDevicePort),
+          bZeroChannel: item.bZeroChannel || false
         }
       })
 
@@ -2065,15 +2073,13 @@
         })
       })
 
-      // if (window.top && window.top.iPlayerCtrl) {
-      //   window.top.iPlayerCtrl.setCallback(function (status) {
-      //     if (!status) {
-      //       controls.forEach(function (item) {
-      //         item.exitFullscreen()
-      //       })
-      //     }
-      //   })
-      // }
+      $(window).bind('resize', function () {
+        if (!(document.fullscreen || document.webkitIsFullScreen || document.mozFullScreen)) {
+          controls.forEach(function (item) {
+            item.exitFullscreen()
+          })
+        }
+      })
     }
   })
 })($, window.WebVideoCtrl)
