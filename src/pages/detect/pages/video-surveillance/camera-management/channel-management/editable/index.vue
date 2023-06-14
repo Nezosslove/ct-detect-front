@@ -39,7 +39,7 @@
               </el-form-item>
             </el-col>
           </el-row>
-          <el-row>
+          <el-row v-if="!disabled">
             <el-col :span="12">
               <el-form-item label="用户名：" prop="channelUserName">
                 <el-input v-model="formData.channelUserName" :disabled="disabled" maxlength="50"></el-input>

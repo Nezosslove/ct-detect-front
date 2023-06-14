@@ -1,18 +1,32 @@
 @charset "utf-8";
 
+:root {
+    --iPlayer-color-primary: #1788F1;
+    --iPlayer-color-error: #ff0018;
+    --iPlayer-color-info: #0ab3f3;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-html {
+html, body {
     width: 100%;
     height: 100%;
+    overflow: hidden;
+}
+
+html {
     font-size: 12px;
     font-family: Arial, Helvetica, sans-serif;
     -webkit-text-size-adjust: none;
-    background: #FFFFFF;
+    background-color: rgb(0, 0, 0);
+}
+
+ul {
+    list-style: none;
 }
 
 .iPlayer-svg-icon {
@@ -20,8 +34,16 @@ html {
     height: 1em;
     vertical-align: -0.15em;
     fill: currentColor;
-    color: red;
     overflow: hidden;
+}
+
+.iPlayer-container {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
 }
 
 #iPlayer_unsupported {
@@ -43,6 +65,30 @@ html {
     background-color: #000;
 }
 
+.iPlayer-video {
+    flex-grow: 1;
+    background-color: #252729;
+    overflow: hidden;
+}
+
+.iPlayer-controls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+}
+
+.iPlayer-ctrl {
+    display: flex;
+    justify-content: space-between;
+    height: 40px;
+    padding: 4px;
+    box-sizing: border-box;
+    background-image: linear-gradient(180deg, transparent, rgba(0, 0, 0, .5));
+    position: relative;
+}
+
 .iPlayer-overlay {
     position: absolute;
     top: 0;
@@ -53,25 +99,8 @@ html {
     display: none;
 }
 
-.iPlayer-ctrl-wrapper {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 5;
-}
-
 .iPlayer-ctrl .iPlayer-svg-icon {
     font-size: 18px;
-}
-
-.iPlayer-ctrl__controls {
-    display: flex;
-    justify-content: space-between;
-    height: 40px;
-    padding: 4px;
-    background-image: linear-gradient(180deg, transparent, rgba(0, 0, 0, .6));
-    box-sizing: border-box;
 }
 
 .iPlayer-ctrl__left {
@@ -123,18 +152,16 @@ html {
 
 .iPlayer-ctrl-btn__result.is-active .iPlayer-svg-icon,
 .iPlayer-ctrl-btn__result:hover .iPlayer-svg-icon {
-    color: #1788F1;
+    color: var(--iPlayer-color-primary);
 }
 
 .iPlayer-ctrl__volume__box {
     display: flex;
     flex-direction: column;
     width: 16px;
-    height: 100px;
 }
 
 .iPlayer-ctrl__volume__text {
-    flex-shrink: 0;
     color: #e5e9ef;
     font-size: 12px;
     height: 28px;
@@ -148,7 +175,7 @@ html {
 .iPlayer-ctrl__volume__level {
     display: flex;
     justify-content: center;
-    flex-grow: 1;
+    height: 70px;
     position: relative;
 }
 
@@ -169,7 +196,7 @@ html {
     left: 0;
     width: 100%;
     height: 8px;
-    background-color: #1788F1;
+    background-color: var(--iPlayer-color-primary);
 }
 
 .iPlayer-ctrl__volume__thumb {
@@ -177,11 +204,11 @@ html {
     bottom: 0;
     left: 50%;
     margin-left: -7px;
-    margin-top: 6px;
+    margin-bottom: -6px;
     display: block;
     width: 12px;
     height: 12px;
-    background-color: #1788F1;
+    background-color: var(--iPlayer-color-primary);
     border-radius: 50%;
     z-index: 20;
 }
@@ -194,12 +221,11 @@ html {
 
 .iPlayer-ctrl-btn__record__stop {
     display: block;
-    width: 16px;
-    height: 16px;
-    background-color: red;
+    width: 12px;
+    height: 12px;
+    background-color: var(--iPlayer-color-error);
     border-radius: 50%;
     margin-right: 12px;
-    cursor: pointer;
 }
 
 .iPlayer-ctrl-btn__record__duration {
@@ -211,6 +237,8 @@ html {
 
 .iPlayer-ctrl-ptz-wrapper {
     position: absolute;
+    left: 0;
+    bottom: 100%;
     z-index: 20;
     display: none;
 }
@@ -239,5 +267,158 @@ html {
 
 .iPlayer-ctrl-ptz-btn-group .iPlayer-ctrl-ptz-btn:hover {
     color: #fff;
-    background-color: #1788F1;
+    background-color: var(--iPlayer-color-primary);
+}
+
+.iPlayer-ctrl-btn__play-speed__box {
+    padding: 12px;
+    color: #fff;
+}
+
+.iPlayer-ctrl-btn__play-speed__box li {
+    display: block;
+    padding: 8px;
+    white-space: nowrap;
+    color: #fff;
+    cursor: pointer;
+}
+
+.iPlayer-ctrl-btn__play-speed__box li:hover {
+    color: var(--iPlayer-color-primary);
+}
+
+.iPlayer-scheduler {
+    display: flex;
+    height: 50px;
+    color: #fff;
+    background-color: rgba(0, 0, 0, .74);
+}
+
+.iPlayer-timeline {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+.iPlayer-timeline__split-line {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 100%;
+    background-color: var(--iPlayer-color-primary);
+    z-index: 10;
+}
+
+.iPlayer-date-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.iPlayer-date-btn {
+    position: relative;
+    padding: 12px;
+    font-size: 18px;
+    color: #fff;
+}
+
+.iPlayer-date-btn .iPlayer-date-btn__result {
+    cursor: pointer;
+}
+
+.iPlayer-date-btn__datepicker {
+    position: absolute;
+    right: 20px;
+    bottom: 60px;
+    display: none;
+    z-index: 10;
+}
+
+.iPlayer-datepicker {
+    width: 248px;
+    padding: 12px;
+    font-size: 14px;
+    color: #000000;
+    background-color: #fff;
+    border-radius: 4px;
+    user-select: none;
+}
+
+.iPlayer-datepicker__header {
+    display: flex;
+    justify-content: space-between;
+    height: 24px;
+    line-height: 24px;
+    font-size: 14px;
+    color: #252729;
+    margin-bottom: 12px;
+}
+
+.iPlayer-datepicker__header .iPlayer-svg-icon {
+    cursor: pointer;
+}
+
+.iPlayer-datepicker__header .iPlayer-svg-icon:hover {
+    color: var(--iPlayer-color-primary);
+}
+
+.iPlayer-datepicker__header .iPlayer-datepicker__view-selected {
+    flex: 1;
+    text-align: center;
+    font-weight: bold;
+    color: var(--iPlayer-color-primary);
+}
+
+.iPlayer-datepicker__week {
+    display: flex;
+    height: 20px;
+    line-height: 20px;
+    margin-bottom: 4px;
+}
+
+.iPlayer-datepicker__week > span {
+    flex: 1;
+    text-align: center;
+}
+
+.iPlayer-datepicker__body {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.iPlayer-datepicker__body > div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    text-align: center;
+}
+
+.iPlayer-datepicker__body > div > span {
+    display: block;
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.iPlayer-datepicker__body .is-disabled > span {
+    pointer-events: none;
+    color: #dddddd;
+    cursor: not-allowed;
+}
+
+.iPlayer-datepicker__body > div > span:hover,
+.iPlayer-datepicker__body > div.is-selected > span {
+    background-color: var(--iPlayer-color-primary);
+    color: #ffffff;
+}
+
+.iPlayer-datepicker__body .is-today > span {
+    background-color: var(--iPlayer-color-info);
+    color: #ffffff;
 }

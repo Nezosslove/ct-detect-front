@@ -22,17 +22,31 @@
         :defaultCameras="cameras"
       />
     </div>
+    <ct-dialog
+      title="监控视频"
+      :visible.sync="showDialog"
+      :close-on-click-modal="false"
+      :resizable="false"
+      class="iPlayer-dialog"
+      width="960px"
+      height="650px"
+      @close="onDialogClose"
+    >
+      <Player ref="iPlayer" :live="live" style="height: 100%;" />
+    </ct-dialog>
   </div>
 </template>
 
 <script>
 import MonitoringPlanScene from '@/components/monitoring-plan-scene';
 import { MonitoringPlanSettingService } from '@/api/video-surveillance/monitoring-plan-settings';
+import Player from '@/components/player';
 
 export default {
   name: 'index',
   components: {
-    MonitoringPlanScene
+    MonitoringPlanScene,
+    Player
   },
   data () {
     return {
@@ -42,7 +56,8 @@ export default {
       setting: {},
       cameraId: '',
       cameraTypeList: [],
-      channelList: []
+      channelList: [],
+      showDialog: false
     };
   },
   mounted () {
@@ -125,6 +140,30 @@ export default {
 
     onRegister (zTreeObj) {
       this.zTreeObj = zTreeObj;
+    },
+
+    handleActions (type, record) {
+      this.live = type === 'live';
+      this.showDialog = true;
+
+      this.$nextTick(() => {
+        this.$refs.iPlayer.play([{
+          szIP: record.ipAddress,
+          iPort: record.port,
+          szUserName: record.userName,
+          szPassword: record.password,
+          iStreamType: record.codeStream,
+          iChannelID: record.channelCode,
+          iChannelName: record.channelName,
+          bZeroChannel: record.zeroChannel,
+          iRtspPort: record.rtspPort,
+          iDevicePort: record.devicePort
+        }]);
+      });
+    },
+
+    onDialogClose () {
+      //
     }
   }
 };

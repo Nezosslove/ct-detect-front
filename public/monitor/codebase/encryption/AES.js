@@ -17,7 +17,7 @@
 	var I31 = 13;
 	var I32 = 14;
 	var I33 = 15;
-
+	
 	// S-Box substitution table
 	var S_enc = new Array(
 	0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5,
@@ -52,7 +52,7 @@
 	0x9b, 0x1e, 0x87, 0xe9, 0xce, 0x55, 0x28, 0xdf,
 	0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68,
 	0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16);
-
+	
 	// inverse S-Box for decryptions
 	var S_dec = new Array(
 	0x52, 0x09, 0x6a, 0xd5, 0x30, 0x36, 0xa5, 0x38,
@@ -87,7 +87,7 @@
 	0xc8, 0xeb, 0xbb, 0x3c, 0x83, 0x53, 0x99, 0x61,
 	0x17, 0x2b, 0x04, 0x7e, 0xba, 0x77, 0xd6, 0x26,
 	0xe1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0c, 0x7d);
-
+	
 	function cvt_hex8 (val) {
 		var vh = (val>>>4)&0x0f;
 		return vh.toString(16) + (val&0x0f).toString(16);
@@ -130,13 +130,13 @@
 		// all is ok, return the value
 		return val1*16 + val2;
 	}
-
+	
 	// conversion function for non-constant subscripts
 	// assume subscript range 0..3
 	function I(x,y) {
 		return (x*4) + y;
 	}
-
+	
 	// remove spaces from input
 	function remove_spaces(instr) {
 		var i;
@@ -231,7 +231,7 @@
 		}
 		return word_ary;
 	}
-
+	
 	// rotate the bytes in a word
 	function RotWord(word_ary) {
 		return new Array(word_ary[1], word_ary[2], word_ary[3], word_ary[0]);
@@ -242,23 +242,23 @@
 	function Rcon(exp) {
 		var val = 2;
 		var result = 1;
-
+	
 	   // remember to calculate x^(exp-1)
 	   exp--;
-
+	
 	   // process the exponent using normal shift and multiply
 	   while ( exp > 0 )
 	   {
 		  if ( (exp & 1) != 0 )
 			 result = aes_mul( result, val );
-
+	
 		  // square the value
 		  val = aes_mul( val, val );
-
+	
 		  // move to the next bit
 		  exp >>= 1;
 	   }
-
+	
 	   return result;
 	}
 	// round key generation
@@ -489,7 +489,7 @@
 		  for( i=0; i<16; i++ )
 			 str += String.fromCharCode( AES_output[i] );
 	   }
-	   else
+	   else 
 	   {
 		  // output hexdecimal data (insert spaces)
 		  str = cvt_hex8( AES_output[0] );
@@ -577,7 +577,7 @@
 	   {
 		  return;
 	   }
-
+	   
 	   // get the key from the user
 	   var key = get_value(key, false);
 	   // problems??

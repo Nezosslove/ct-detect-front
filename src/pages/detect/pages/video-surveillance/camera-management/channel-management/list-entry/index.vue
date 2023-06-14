@@ -17,6 +17,9 @@
         </div>
       </template>
       <template v-slot:actions="{ row }">
+        <Authorized include="show" :canIAccess="actionButtons">
+          <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
+        </Authorized>
         <Authorized include="edit" :canIAccess="actionButtons">
           <ProxyButton :code="$ActionTypes.EDIT" type="text" @click="action => handleActions(action, row)" />
         </Authorized>
@@ -38,7 +41,7 @@
       height="650px"
       @close="onDialogClose"
     >
-      <Player :url="videoURL" style="height: 100%;" />
+      <Player ref="iPlayer" :live="live" style="height: 100%;" />
     </ct-dialog>
   </div>
 </template>
@@ -55,21 +58,3 @@ export default {
   mixins: [controller]
 };
 </script>
-
-<style lang="scss">
-.iPlayer-dialog {
-  .dialog-wrapper {
-    padding: 0 !important;
-  }
-
-  .content-container {
-    padding: 0 !important;
-    border: 0 !important;
-    overflow: hidden !important;
-  }
-
-  .dialog-wrapper {
-    background: #000 !important;
-  }
-}
-</style>

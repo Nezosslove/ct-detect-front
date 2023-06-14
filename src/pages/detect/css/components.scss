@@ -418,3 +418,25 @@
     border: 1px solid #646464;
   }
 }
+
+.iPlayer-dialog {
+  z-index: 2023 !important;
+
+  .dialog-wrapper {
+    padding: 0 !important;
+  }
+
+  .content-container {
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .dialog-wrapper {
+    background: #000 !important;
+  }
+
+  .dialog-body {
+    height: 590px !important;
+  }
+}

@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 
 var vertexYUVShader = [
     'attribute vec4 vertexPos;',
@@ -25,7 +25,7 @@ var fragmentYUVShader = [
         '1.1643828125, 2.017234375, 0, -1.081390625,',
         '0, 0, 0, 1',
     ');',
-
+  
     'void main(void) {',
         'highp float y = texture2D(ySampler,  textureCoord).r;',
         'highp float u = texture2D(uSampler,  textureCoord).r;',
@@ -37,7 +37,7 @@ var fragmentYUVShader = [
 (function (root, factory) {
     root.SuperRender = factory();
 }(this, function () {
-
+    
     function RenderManager(canvas) {
 
         this.canvasElement = document.getElementById(canvas);
@@ -55,7 +55,7 @@ var fragmentYUVShader = [
      * 初始化WebGL上下文
      */
     RenderManager.prototype.initContextGL = function() {
-
+        
         var canvas = this.canvasElement;
 
         var gl = null;
@@ -81,9 +81,9 @@ var fragmentYUVShader = [
      * @param fragmentShaderScript  片段着色器脚本
      */
     RenderManager.prototype.initProgram = function(vertexShaderScript, fragmentShaderScript) {
-
+        
         var gl = this.contextGL;
-
+        
         var vertexShader = gl.createShader(gl.VERTEX_SHADER);
         gl.shaderSource(vertexShader, vertexShaderScript);
         gl.compileShader(vertexShader);
@@ -105,7 +105,7 @@ var fragmentYUVShader = [
         if(!gl.getProgramParameter(program, gl.LINK_STATUS)) {
             console.log('Program failed to compile: ' + gl.getProgramInfoLog(program));
         }
-
+        
         gl.deleteShader(vertexShader);
         gl.deleteShader(fragmentShader);
 
@@ -116,9 +116,9 @@ var fragmentYUVShader = [
      * 初始化数据缓存
      */
     RenderManager.prototype.initBuffers = function() {
-
+        
         var gl = this.contextGL;
-
+    
         var vertexPosBuffer = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, vertexPosBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([1, 1, -1, 1, 1, -1, -1, -1]), gl.STATIC_DRAW);
@@ -137,12 +137,12 @@ var fragmentYUVShader = [
      * 初始化YUV纹理
      */
     RenderManager.prototype.initTextures = function() {
-
+        
         var gl = this.contextGL;
-
+        
         var program = this.YUVProgram;
         gl.useProgram(program);
-
+        
         var yTextureRef = this.initTexture();
         var ySamplerRef = gl.getUniformLocation(program, 'ySampler');
         gl.uniform1i(ySamplerRef, 0);
@@ -157,7 +157,7 @@ var fragmentYUVShader = [
         var vSamplerRef = gl.getUniformLocation(program, 'vSampler');
         gl.uniform1i(vSamplerRef, 2);
         this.vTextureRef = vTextureRef;
-
+        
         gl.useProgram(null);
     };
 
@@ -165,7 +165,7 @@ var fragmentYUVShader = [
      * 创建纹理
      */
     RenderManager.prototype.initTexture = function() {
-
+        
         var gl = this.contextGL;
 
         var textureRef = gl.createTexture();
@@ -205,7 +205,7 @@ var fragmentYUVShader = [
 
         this.nWindowWidth = canvas.width;
         this.nWindowHeight = canvas.height;
-
+        
         var nWindowWidth = this.nWindowWidth;
         var nWindowHeight = this.nWindowHeight;
 
@@ -233,7 +233,7 @@ var fragmentYUVShader = [
         gl.vertexAttribPointer(texturePosRef, 2, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, null);
 
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); 
 
         gl.disableVertexAttribArray(vertexPosRef);
         gl.disableVertexAttribArray(texturePosRef);
@@ -286,9 +286,9 @@ var fragmentYUVShader = [
 
         var nWindowWidth = this.nWindowWidth;
         var nWindowHeight = this.nWindowHeight;
-
+        
         var texturePosValues = null;
-
+        
         if(stDisplayRect && nWindowWidth > 0 && nWindowHeight > 0) {
             var fLeft = stDisplayRect.left / nWindowWidth;
             var fTop = stDisplayRect.top / nWindowHeight;
@@ -314,13 +314,13 @@ var fragmentYUVShader = [
     RenderManager.prototype.SR_Destroy = function() {
 
         var gl = this.contextGL;
-
+        
         var YUVProgram = this.YUVProgram;
         gl.deleteProgram(YUVProgram);
 
         var vertexPosBuffer = this.vertexPosBuffer;
         var texturePosBuffer = this.texturePosBuffer;
-
+        
         gl.deleteBuffer(vertexPosBuffer);
         gl.deleteBuffer(texturePosBuffer);
 

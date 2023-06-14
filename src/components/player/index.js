@@ -2,7 +2,14 @@ export default {
   name: 'iPlayer',
 
   props: {
-    //
+    live: {
+      type: Boolean,
+      default: true
+    },
+    iWndowType: {
+      type: Number,
+      default: 1
+    }
   },
 
   data () {
@@ -15,15 +22,50 @@ export default {
     //
   },
 
-  methods: {
+  beforeDestroy () {
     //
   },
 
+  methods: {
+    onLoad () {
+      this.loaded = true;
+    },
+
+    play (list) {
+      if (!list) {
+        return;
+      }
+
+      setTimeout(() => {
+        if (!this.loaded) {
+          return;
+        }
+        const contentWindow = this.$refs.iframe.contentWindow;
+
+        if (list && !Array.isArray(list)) {
+          list = [list];
+        }
+
+        contentWindow.postMessage({
+          command: 'play',
+          params: list
+        }, '*');
+      }, 500);
+    }
+  },
+
   render (h) {
-    const url = process.env.NODE_ENV === 'development' ? '/monitor/index.html' : '/detect/monitor/index.html';
+    const params = `?iWndowType=${this.iWndowType}&live=${Number(this.live)}`;
+    const url = process.env.NODE_ENV === 'development' ? `http://192.1.40.233:80${params}` : `/detect/monitor/index.html${params}`;
 
     return (
-      <iframe src={url} style="width: 100%; height: 100%; border: 0;"></iframe>
+      <iframe
+        ref="iframe"
+        src={url}
+        allowFullScreen
+        style="width: 100%; height: 100%; border: 0;"
+        onLoad={this.onLoad}
+      />
     );
   }
 };
