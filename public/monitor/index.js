@@ -607,7 +607,7 @@
           return
         }
 
-        const { iRtspPort, iStreamType, iChannelID, bZeroChannel, szDeviceIdentify } = result
+        const { iRtspPort, iChannelID, bZeroChannel, szDeviceIdentify } = result
 
         if (null == szDeviceIdentify) {
           return
@@ -620,11 +620,11 @@
         const startPlayback = function () {
           if (bChecked) {// 启用转码回放
             WebVideoCtrl.I_StartPlayback(szDeviceIdentify, {
-              iRtspPort: iRtspPort,
-              iStreamType: iStreamType,
-              iChannelID: iChannelID,
-              szStartTime: szStartTime,
-              szEndTime: szEndTime,
+              iRtspPort,
+              iStreamType: 1,
+              iChannelID,
+              szStartTime,
+              szEndTime,
               oTransCodeParam: {
                 TransFrameRate: "14",// 0：全帧率，5：1，6：2，7：4，8：6，9：8，10：10，11：12，12：16，14：15，15：18，13：20，16：22
                 TransResolution: "1",// 255：Auto，3：4CIF，2：QCIF，1：CIF
@@ -638,7 +638,7 @@
                   return szDeviceIdentify + ' 开始回放成功！'
                 })
               },
-              error (status, xmlDoc) {
+              error (status) {
                 that.mitt.emit('startPlayback', { iWndIndex, status: false })
 
                 print(function () {
@@ -652,11 +652,11 @@
             })
           } else {
             WebVideoCtrl.I_StartPlayback(szDeviceIdentify, {
-              iRtspPort: iRtspPort,
-              iStreamType: iStreamType,
-              iChannelID: iChannelID,
-              szStartTime: szStartTime,
-              szEndTime: szEndTime,
+              iRtspPort,
+              iStreamType: 1,
+              iChannelID,
+              szStartTime,
+              szEndTime,
               success () {
                 callback && callback()
                 that.mitt.emit('startPlayback', { iWndIndex, status: true })
@@ -788,23 +788,6 @@
           }).then(function (){
             print(function () {
               return oWndInfo.szDeviceIdentify + ' 抓图成功！'
-            })
-          }, function (){
-            print(function () {
-              return oWndInfo.szDeviceIdentify + ' 抓图失败！'
-            })
-          })
-        }
-      },
-
-      /** 抓图上传 */
-      capturePicData (iWndIndex) {
-        const oWndInfo = getWindowStatus(iWndIndex)
-
-        if (isDef(oWndInfo)) {
-          WebVideoCtrl.I2_CapturePicData().then(function (){
-            print(function () {
-              return oWndInfo.szDeviceIdentify + ' 抓图上传成功！'
             })
           }, function (){
             print(function () {
@@ -978,11 +961,15 @@
       /** 录像搜索 */
       recordSearch (iWndIndex, szStartTime, szEndTime, callback) {
         const oWndInfo = getWindowStatus(iWndIndex),
-          windowInfo = getWindowInfo(iWndIndex),
-          szDeviceIdentify = windowInfo.szDeviceIdentify,
+          windowInfo = getWindowInfo(iWndIndex)
+
+        if (!isDef(windowInfo)) {
+          return
+        }
+
+        const szDeviceIdentify = windowInfo.szDeviceIdentify,
           iChannelID = windowInfo.iChannelID,
-          bZeroChannel = windowInfo.bZeroChannel,
-          iStreamType = windowInfo.iStreamType
+          bZeroChannel = windowInfo.bZeroChannel
         let iSearchTimes = 0
 
         if (null == szDeviceIdentify) {
@@ -998,21 +985,22 @@
           recordItems.push({
             no: iSearchTimes * 40 + (i + 1),
             szFileName,
-            szStartTime: (szStartTime.replace("T", " ")).replace("Z", ""),
-            szEndTime: (szEndTime.replace("T", " ")).replace("Z", "")
+            szStartTime: (szStartTime.replace('T', ' ')).replace('Z', ''),
+            szEndTime: (szEndTime.replace('T', ' ')).replace('Z', '')
           })
         }
         const serializeItems = xmlDoc => {
-          const iLength = $(xmlDoc).find("searchMatchItem").length
+          const iLength = $(xmlDoc).find('searchMatchItem').length
 
           for (let i = 0; i < iLength; i++) {
-            const szPlaybackURI = $(xmlDoc).find("playbackURI").eq(i).text()
+            const szPlaybackURI = $(xmlDoc).find('playbackURI').eq(i).text()
+            const index = szPlaybackURI.indexOf('name=')
 
-            if (szPlaybackURI.indexOf("name=") < 0) {
+            if (index < 0) {
               break
             }
 
-            putItem(i, szPlaybackURI.substring(szPlaybackURI.indexOf("name=") + 5, szPlaybackURI.indexOf("&size=")), $(xmlDoc).find("startTime").eq(i).text(), $(xmlDoc).find("endTime").eq(i).text())
+            putItem(i, szPlaybackURI.substring(index + 5, szPlaybackURI.indexOf('&size=')), $(xmlDoc).find('startTime').eq(i).text(), $(xmlDoc).find('endTime').eq(i).text())
           }
         }
 
@@ -1020,7 +1008,7 @@
 
         function recordSearch () {
           WebVideoCtrl.I_RecordSearch(szDeviceIdentify, iChannelID, szStartTime, szEndTime, {
-            iStreamType: iStreamType,
+            iStreamType: 1,
             iSearchPos: iSearchTimes * 40,
             success (xmlDoc) {
               if ('MORE' === $(xmlDoc).find('responseStatusStrg').eq(0).text()) {
@@ -1806,7 +1794,7 @@
         onSelect (date) {
           setAxisTime(date)
           togglePicker()
-          iPlayerUtils.recordSearch(`${date} 00:00:00`, `${date} 23:59:59`, function (data) {
+          doPlayerMethod('recordSearch', `${date} 00:00:00`, `${date} 23:59:59`, function (data) {
             serializePlayBackList(data)
           })
         }
@@ -1943,9 +1931,9 @@
     return {
       requestFullScreen,
       exitFullscreen,
-      play (options) {
+      play (options, callback) {
         doPlayerMethod('initWindowInfo', options, function () {
-          setTimeout(() => {
+          function play () {
             if (isLive) {
               playVideo(true)
             } else {
@@ -1955,7 +1943,9 @@
 
               setPlayBackTime(start, end, true)
             }
-          }, 200)
+          }
+
+          callback && callback(play)
         })
       },
       stop () {
@@ -2066,7 +2056,10 @@
         })
 
         cacheControls.push(ctrl)
-        ctrl.play(item)
+
+        ctrl.play(item, function (play) {
+          setTimeout(play, 200 * index)
+        })
 
         container.hover(function () {
           clearTimeout(timer)

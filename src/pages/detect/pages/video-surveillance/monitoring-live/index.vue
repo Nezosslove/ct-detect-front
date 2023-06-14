@@ -1,5 +1,5 @@
 <template>
-  <div class="flex" style="height: 100%;">
+  <div class="flex" style="height: 100%; min-width: 1200px; min-height: 800px;">
     <div class="shrink-0" style="width: 240px;">
       <el-tree
         ref="elTree"
