@@ -93,9 +93,18 @@
     <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" id="iPlayer-svg-icon__arrow_right_double">
         <path d="M506.922667 778.581333a42.666667 42.666667 0 1 0 56.32 64.170667l303.701333-266.581333a85.333333 85.333333 0 0 0-0.085333-128.341334l-304.64-266.624a42.666667 42.666667 0 1 0-56.234667 64.256L810.666667 512l-303.744 266.538667z" fill="currentColor"></path><path d="M122.922667 778.581333a42.666667 42.666667 0 1 0 56.32 64.170667l303.701333-266.581333a85.333333 85.333333 0 0 0-0.085333-128.341334l-304.64-266.624a42.666667 42.666667 0 1 0-56.234667 64.256L426.666667 512l-303.744 266.538667z" fill="currentColor"></path>
     </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" id="iPlayer-svg-icon__decrease">
+        <path d="M800 512c0 22.98-18.62 41.6-41.6 41.6H265.6c-22.98 0-41.6-18.62-41.6-41.6s18.62-41.6 41.6-41.6h492.8c22.98 0 41.6 18.62 41.6 41.6z"></path>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" id="iPlayer-svg-icon__increase">
+        <path d="M512 800c22.98 0 41.6-18.62 41.6-41.6V553.6h204.8c22.98 0 41.6-18.62 41.6-41.6s-18.62-41.6-41.6-41.6H553.6V265.6c0-22.98-18.62-41.6-41.6-41.6s-41.6 18.62-41.6 41.6v204.8H265.6c-22.98 0-41.6 18.62-41.6 41.6s18.62 41.6 41.6 41.6h204.8v204.8c0 22.98 18.62 41.6 41.6 41.6z"></path>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" id="iPlayer-svg-icon__close">
+        <path d="M738.56 738.56c16.26-16.26 16.26-42.62 0-58.88L570.88 512l167.68-167.68c16.26-16.26 16.26-42.62 0-58.88-16.26-16.26-42.62-16.26-58.88 0L512 453.12 344.32 285.44c-16.26-16.26-42.62-16.26-58.88 0-16.26 16.26-16.26 42.62 0 58.88L453.12 512 285.44 679.68c-16.26 16.26-16.26 42.62 0 58.88 16.26 16.26 42.62 16.26 58.88 0L512 570.88l167.68 167.68c16.26 16.26 42.62 16.26 58.88 0z"></path>
+    </symbol>
 </svg>
 <div id="iPlayer_unsupported"></div>
-<div id="iPlayer"></div>
+<div id="iPlayer" style="width: 100%; height: 100%;"></div>
 <script type="text/html" id="iPlayer_template">
     <div class="iPlayer-controls">
         <div class="iPlayer-ctrl">
@@ -211,14 +220,17 @@
         <div class="iPlayer-scheduler-wrapper" style="display: none;">
             <div class="iPlayer-scheduler">
                 <div class="iPlayer-timeline">
-                    <svg version="1.1" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" style="position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none;"></svg>
-                    <div>
-                        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" style="position: absolute; top: 0; left: 0; z-index: 1; user-select: none;"></svg>
-                        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" style="position: absolute; top: 0; left: 0; z-index: 3; user-select: none;"></svg>
-                    </div>
-                    <span class="iPlayer-timeline__split-line"></span>
+                    <canvas style="background-color: #000000;"></canvas>
                 </div>
-                <div class="iPlayer-date-controls">
+                <div class="iPlayer-timeline-ctrl">
+                    <div class="iPlayer-scale-btn">
+                        <span class="iPlayer-scale-btn__result js-ctrl-btn">
+                            <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__increase"></use></svg>
+                        </span>
+                        <span class="iPlayer-scale-btn__result js-ctrl-btn">
+                            <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__decrease"></use></svg>
+                        </span>
+                    </div>
                     <div class="iPlayer-date-btn">
                         <span class="iPlayer-date-btn__result js-ctrl-btn">
                             <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__calendar"></use></svg>
