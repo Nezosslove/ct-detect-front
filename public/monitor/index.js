@@ -524,8 +524,8 @@
       },
 
       /** 停止预览 */
-      stopRealPlay (iWndIndex) {
-        this.stop(iWndIndex)
+      stopRealPlay (iWndIndex, callback) {
+        this.stop(iWndIndex, callback)
       },
 
       /** 停止 */
@@ -535,6 +535,7 @@
 
         if (isDef(oWndInfo)) {
           WebVideoCtrl.I_Stop({
+            iWndIndex,
             success () {
               callback && callback()
               that.mitt.emit('stop', { iWndIndex: _$iWndIndex, status: true })
@@ -620,6 +621,7 @@
         const startPlayback = function () {
           if (bChecked) {// 启用转码回放
             WebVideoCtrl.I_StartPlayback(szDeviceIdentify, {
+              iWndIndex,
               iRtspPort,
               iStreamType: 1,
               iChannelID,
@@ -652,6 +654,7 @@
             })
           } else {
             WebVideoCtrl.I_StartPlayback(szDeviceIdentify, {
+              iWndIndex,
               iRtspPort,
               iStreamType: 1,
               iChannelID,
@@ -682,6 +685,7 @@
 
         if (isDef(oWndInfo)) {
           WebVideoCtrl.I_Stop({
+            iWndIndex,
             success () {
               startPlayback()
             }
@@ -1221,6 +1225,248 @@
     return Date.parse(new Date(value.replace(/-/g, '/')))
   }
 
+  function renderTimeline (container) {
+    const dpr = window.devicePixelRatio || 1,
+      canvas = container.find('canvas').get(0),
+      ctx = canvas.getContext('2d', { alpha: false }),
+      ONE_DAY_SECONDS = 24 * 60 * 60,
+      LEVEL_RANGE = [1, 6, 30, 180, 360, 720]
+
+    let viewWidth,
+      viewHeight,
+      currLevelRange = 0,
+      divider = 10,
+      itemWidth = 10,
+      currPosition = 0,
+      zoomLevel = 1,
+      axisStaticTime,
+      dataSource = []
+
+    ctx.font = '12px Arial'
+
+    function resize (width, height) {
+      viewWidth = width
+      viewHeight = height
+      canvas.width = viewWidth * dpr
+      canvas.height = viewHeight * dpr
+      canvas.style.width = `${viewWidth}px`
+      canvas.style.height = `${viewHeight}px`
+
+      ctx.scale(dpr, dpr)
+      requestAnimationFrame(draw)
+    }
+
+    resize(container.width(), container.height())
+
+    function initAxisOptions (time, data) {
+      const d = time ? new Date(time.replace(/-/g, '/')) : new Date()
+
+      axisStaticTime = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0).getTime()
+      dataSource = (data || []).slice()
+      currLevelRange = 0
+      currPosition = 0
+      divider = 10
+      itemWidth = 10
+
+      requestAnimationFrame(draw)
+    }
+
+    function setZoomLevel (type) {
+      if (type === 'increase') {
+        currLevelRange = Math.min(currLevelRange + 1, LEVEL_RANGE.length - 1)
+      } else if (type === 'decrease') {
+        currLevelRange = Math.max(currLevelRange - 1, 0)
+      }
+
+      switch (currLevelRange) {
+        case 0:
+          divider = 10
+          itemWidth = 10
+          break
+        case 1:
+        case 2:
+        case 3:
+          divider = 5
+          itemWidth = 20
+          break
+        case 4:
+        case 5:
+          divider = 2
+          itemWidth = 50
+          break
+      }
+
+      zoomLevel = LEVEL_RANGE[currLevelRange] * (10 / divider)
+      currPosition = 0
+
+      requestAnimationFrame(draw)
+    }
+
+    function fmtScaleTime (value) {
+      if (currLevelRange > 0) {
+        return `${toEven(parseInt(value / 60 / 60 % 24))}:${toEven(parseInt(value / 60 % 60))}`
+      }
+      return `${toEven(parseInt(value / 60 / 60 % 24))}:${toEven(parseInt(value / 60 % 60))}:${toEven(parseInt(value % 60))}`
+    }
+
+    function toSeconds (value) {
+      return value / 1000
+    }
+
+    function alignScale (value) {
+      return Math.floor(value / itemWidth) * itemWidth
+    }
+
+    function calcPerScalcSeconds () {
+      return LEVEL_RANGE[currLevelRange] * 10 / divider
+    }
+
+    function calcAxisTimePoint () {
+      const perScalcSeconds = calcPerScalcSeconds()
+      const axisTimeStart = axisStaticTime + Math.floor(currPosition / itemWidth) * perScalcSeconds * 1000
+      const axisTimeEnd = axisTimeStart + Math.floor(viewWidth / itemWidth) * perScalcSeconds * 1000
+      const axisTimeCenter = axisTimeStart + (axisTimeEnd - axisTimeStart) / 2
+
+      return { axisTimeStart, axisTimeEnd, axisTimeCenter, perScalcSeconds }
+    }
+
+    function calcBoundingRect (callback) {
+      const { axisTimeStart, axisTimeEnd, perScalcSeconds } = calcAxisTimePoint()
+      const perScalcPx = itemWidth / perScalcSeconds
+
+      dataSource.forEach(function (item) {
+        if (item.startTime > axisTimeEnd || item.endTime < axisTimeStart) {
+          return
+        }
+        const x1 = Math.max(item.startTime, axisTimeStart)
+        const x2 = Math.min(item.endTime, axisTimeEnd)
+
+        callback(Math.max(0, toSeconds(x1 - axisTimeStart) * perScalcPx), toSeconds(x2 - x1) * perScalcPx)
+      })
+    }
+
+    function drawRealRect () {
+      ctx.save()
+      ctx.beginPath()
+      ctx.fillStyle = 'rgba(23, 136, 241, .5)'
+
+      calcBoundingRect(function (left, width) {
+        ctx.fillRect(left, 0, width, viewHeight)
+      })
+
+      ctx.restore()
+    }
+
+    function drawCenterSplitLine () {
+      const centerX = alignScale(viewWidth / 2)
+
+      ctx.save()
+      ctx.beginPath()
+      ctx.strokeStyle = 'rgb(23, 136, 241)'
+      ctx.lineWidth = 2
+      ctx.moveTo(centerX, 0)
+      ctx.lineTo(centerX, viewHeight)
+      ctx.stroke()
+      ctx.restore()
+    }
+
+    function draw () {
+      const str = currPosition.toString(),
+        lastNumber = Number(str.charAt(str.length - 1))
+
+      let offset = 0
+
+      if (currPosition > 0) {
+        offset = itemWidth - lastNumber
+      } else if (currPosition < 0) {
+        offset = lastNumber || itemWidth
+      }
+
+      ctx.clearRect(0, 0, viewWidth, viewHeight)
+
+      drawRealRect()
+
+      ctx.beginPath()
+      ctx.textAlign = 'center'
+      ctx.fillStyle = '#ffffff'
+      ctx.strokeStyle = '#ffffff'
+      ctx.lineWidth = 1
+
+      for (let i = offset; i < viewWidth; i += itemWidth) {
+        const scaleNumber = i + currPosition
+
+        ctx.moveTo(i, 3)
+
+        if (scaleNumber % (divider * itemWidth) === 0) {
+          const value = scaleNumber / itemWidth * zoomLevel
+
+          ctx.fillText(fmtScaleTime(value >= 0 ? value : Math.abs((value % ONE_DAY_SECONDS) + ONE_DAY_SECONDS)), i, 35)
+          ctx.lineTo(i, 20)
+        } else {
+          ctx.lineTo(i, 10)
+        }
+      }
+
+      ctx.stroke()
+      drawCenterSplitLine()
+    }
+
+    let lastPosition,
+      touchStartX,
+      startValue
+
+    function onTouchStart (evt) {
+      touchStartX = evt.clientX
+      startValue = currPosition
+      lastPosition = currPosition
+
+      container.bind({
+        mousemove: onTouchMove,
+        mouseup: onTouchEnd
+      })
+    }
+
+    function onTouchMove (evt) {
+      setPosition(startValue + touchStartX - evt.clientX)
+    }
+
+    function onTouchEnd () {
+      calcBoundingRect(function (left, width) {
+        if (left < viewWidth / 2 && (left + width) > viewWidth / 2) {
+          //
+        }
+      })
+
+      container.unbind({
+        mousemove: onTouchMove,
+        mouseup: onTouchEnd
+      })
+    }
+
+    function getPosition () {
+      return currPosition
+    }
+
+    function setPosition (value) {
+      currPosition = alignScale(value)
+
+      if (currPosition !== lastPosition) {
+        lastPosition = currPosition
+        requestAnimationFrame(draw)
+      }
+    }
+
+    $(canvas).bind('mousedown', onTouchStart)
+
+    return {
+      initAxisOptions,
+      getPosition,
+      setPosition,
+      setZoomLevel,
+      resize
+    }
+  }
+
   function usePlayerControl (iPlayerUtils, { container, iWndIndex, template, isLive }) {
     const $iPlayerControl = $(template),
       $ptzButton = getPlayerButton('PTZ'),
@@ -1471,14 +1717,14 @@
     }
 
     iPlayerUtils.mitt.on('startRealPlay', function ({ status }) {
-      status && playVideo()
+      // status && playVideo()
     })
 
     let OSDTime = null
 
     iPlayerUtils.mitt.on('startPlayback', function ({ status }) {
       if (status) {
-        playVideo()
+        // playVideo()
         OSDTime = getOSDTime()
         OSDTime.run()
       }
@@ -1486,7 +1732,7 @@
 
     iPlayerUtils.mitt.on('stop', function ({ status }) {
       if (status) {
-        stopVideo()
+        // stopVideo()
         if (OSDTime) {
           OSDTime.stop()
           OSDTime = null
@@ -1716,55 +1962,27 @@
       getPlayBackRealTime = fn || noop
     }
 
-    function renderTimelineControl () {
+    function renderTimelineControl ({ search }) {
       const $iPlayerScheduler = $iPlayerControl.find('.iPlayer-scheduler'),
         $dateButton = $iPlayerScheduler.find('.iPlayer-date-btn .js-ctrl-btn'),
         $datePicker = $iPlayerScheduler.find('.iPlayer-date-btn__datepicker'),
         $iPlayerTimeline = $iPlayerScheduler.find('.iPlayer-timeline'),
-        $splitLine = $iPlayerTimeline.find('.iPlayer-timeline__split-line'),
-        $svg = $iPlayerTimeline.find('svg'),
-        $iPlayerStaticTick = $svg.eq(0),
-        $iPlayerRealTick = $svg.eq(1),
-        $iPlayerTimeTick = $svg.eq(2),
-        $tickBox = $iPlayerTimeTick.parent()
+        $iPlayerTimelineCtrl = $iPlayerScheduler.find('.iPlayer-timeline-ctrl'),
+        $scaleButtons = $iPlayerTimelineCtrl.find('.iPlayer-scale-btn .js-ctrl-btn')
 
       $iPlayerScheduler.parent().show()
 
-      let interval = 15,
-        playBackList = [],
-        perMinuteWidth,
-        axisTimeStart,
-        axisTimeMiddle,
-        axisTimeEnd,
-        width = $iPlayerTimeline.width()
+      const timeline = renderTimeline($iPlayerTimeline)
 
-      const setAxisTime = date => {
-        const day = 24 * 60 * 60 * 1000
-        let milliseconds
+      timeline.initAxisOptions()
 
-        if (date) {
-          milliseconds = new Date(`${date.replace('-', '/')} 00:00:00`).getTime()
-        } else {
-          const _d = new Date()
-          milliseconds = new Date(_d.getFullYear(), _d.getMonth(), _d.getDate(), 0, 0, 0).getTime()
-        }
+      $scaleButtons.eq(0).click(function () {
+        timeline.setZoomLevel('increase')
+      })
 
-        axisTimeMiddle = milliseconds
-        axisTimeStart = new Date(milliseconds - day).getTime()
-        axisTimeEnd = new Date(milliseconds + day).getTime()
-
-        return { axisTimeMiddle, axisTimeStart, axisTimeEnd }
-      }
-
-      function calcDistanceFromAxisStart (value) {
-        return (new Date(value).getTime() - axisTimeStart) / (1000 * 60) * perMinuteWidth
-      }
-
-      function alignSplitInterval (value) {
-        return Math.floor(value / interval) * interval
-      }
-
-      setAxisTime()
+      $scaleButtons.eq(1).click(function () {
+        timeline.setZoomLevel('decrease')
+      })
 
       function togglePicker () {
         $datePicker.toggle()
@@ -1774,156 +1992,40 @@
         togglePicker()
       })
 
-      function serializePlayBackList (data) {
-        playBackList = data.slice().map(function (item) {
-          item.left = calcDistanceFromAxisStart(item.szStartTime)
-          item.right = calcDistanceFromAxisStart(item.szEndTime)
-
-          return item
-        })
-
-        renderPlayBackRealTick(playBackList)
-
-        if (playBackList.length) {
-          setPlayBackTime(playBackList[0].szStartTime, playBackList[0].szEndTime, true)
-        }
-      }
-
       useDatePicker({
         el: $datePicker,
         onSelect (date) {
-          setAxisTime(date)
           togglePicker()
-          doPlayerMethod('recordSearch', `${date} 00:00:00`, `${date} 23:59:59`, function (data) {
-            serializePlayBackList(data)
-          })
+          search(`${date} 00:00:00`, `${date} 23:59:59`)
         }
       })
 
-      function renderFixedAxisLine () {
-        const length = Math.floor(width / interval)
-        let path = ''
+      return timeline
+    }
 
-        for (let i = 0; i < length; i++) {
-          path += `M${i * interval}, 3 L${i * interval}, 10`
-        }
+    let timeline
 
-        $iPlayerStaticTick.attr({
-          width,
-          height: 50
-        }).html(`<path d="${path}" stroke-width="1" stroke="#e1e6eb" fill="none"></path>`)
-
-        const splitLinePos = alignSplitInterval(width / 2) - 1
-        $splitLine.css({ left: `${splitLinePos}px` })
-      }
-
-      function renderTimeAxisLine () {
-        const timeTick = 10
-        const length = 24 * (60 / timeTick) * 3
-        const gutter = interval * 10
-        const totalWidth = length * gutter
-        let path = ''
-        let text = ''
-
-        perMinuteWidth = totalWidth / (24 * 60 * 3)
-
-        for (let i = 0; i < length; i++) {
-          const hours = toEven(Math.floor(i * timeTick / 60) % 24)
-          const minutes = toEven(i * timeTick % 60)
-
-          path += `M${i * gutter}, 3 L${i * gutter}, 20`
-          text += `<text x="${i * gutter}" y="35">${hours}:${minutes}</text>`
-        }
-
-        $iPlayerRealTick.attr({
-          width: totalWidth,
-          height: 50
-        })
-
-        $iPlayerTimeTick.attr({
-          width: totalWidth,
-          height: 50
-        }).html(`<path d="${path}" stroke-width="1" stroke="#e1e6eb" fill="none"></path><g font-size="12" fill="rgb(255, 255, 255)" style="text-anchor: middle">${text}</g>`)
-
-        let translateX = 0,
-          oldTranslateX = 0,
-          startX
-
-        const translate = function (value) {
-          if (value > 0) {
-            value = 0
-          } else if (value < width - totalWidth) {
-            value = width - totalWidth
+    function search (startTime, endTime) {
+      doPlayerMethod('recordSearch', startTime, endTime, function (data) {
+        timeline.initAxisOptions(startTime, data.map(function (item) {
+          return {
+            startTime: parseDate(item.szStartTime),
+            endTime: parseDate(item.szEndTime)
           }
+        }))
 
-          translateX = value
-          $tickBox.css({ transform: `translateX(${alignSplitInterval(translateX)}px)` })
+        if (data.length) {
+          setPlayBackTime(data[0].szStartTime, data[0].szEndTime, true)
         }
-
-        translate(-totalWidth / 3)
-
-        bookPlayBackRealTime(function () {
-          $tickBox.css({ transform: `translateX(${translateX += (-1)}px)` })
-        })
-
-        const mousemove = function (evt) {
-          translate(evt.clientX - startX)
-          evt.preventDefault()
-        }
-
-        const mouseup = function () {
-          const splitLinePos = alignSplitInterval(width / 2) - 1
-          const distance = Math.abs(translateX) + splitLinePos
-
-          startX = 0
-          $iPlayerTimeline.unbind({ mousemove, mouseup })
-
-          if (oldTranslateX === translateX) {
-            return
-          }
-
-          playBackList.forEach(item => {
-            if (item.left < distance && item.right > distance) {
-              setPlayBackTime(item.szStartTime, item.szEndTime, true)
-              console.log(item)
-            }
-          })
-        }
-
-        $iPlayerTimeline.mousedown(function (evt) {
-          oldTranslateX = translateX
-          startX = evt.clientX - translateX
-          $iPlayerTimeline.bind({ mousemove, mouseup })
-          evt.preventDefault()
-        })
-
-        return { perMinuteWidth }
-      }
-
-      function renderPlayBackRealTick (data) {
-        let str = ''
-
-        for (let i = 0; i < data.length; i++) {
-          str += `<rect x="${data[i].left}" y="0" width="${Math.abs(data[i].right - data[i].left)}" height="60" fill="rgba(23, 136, 241, .5)"></rect>`
-        }
-
-        $iPlayerRealTick.html(str)
-      }
-
-      $(window).bind('resize', function () {
-        width = $iPlayerTimeline.width()
-        renderFixedAxisLine()
-      })
-
-      setTimeout(function () {
-        width = $iPlayerTimeline.width()
-        renderFixedAxisLine()
-        renderTimeAxisLine()
       })
     }
 
     if (!isLive) {
-      renderTimelineControl()
+      timeline = renderTimelineControl({ search })
+    }
+
+    function resize (width, height) {
+      timeline && timeline.resize(width, height)
     }
 
     // $iPlayerControl.hide()
@@ -1941,7 +2043,7 @@
               const start = `${date.getFullYear()}-${toEven(date.getMonth() + 1)}-${toEven(date.getDate())} 00:00:00`
               const end = `${date.getFullYear()}-${toEven(date.getMonth() + 1)}-${toEven(date.getDate())} ${toEven(date.getHours())}:${toEven(date.getMinutes())}:00`
 
-              setPlayBackTime(start, end, true)
+              search(start, end)
             }
           }
 
@@ -1950,7 +2052,8 @@
       },
       stop () {
         stopVideo(true)
-      }
+      },
+      resize
     }
   }
 
@@ -1978,18 +2081,9 @@
   }
 
   $(function () {
+    const cacheControls = []
+
     iPlayerUtils = usePlayerUtils({ live: LIVE })
-
-    function resize () {
-      $('#iPlayer').css({
-        width: `${window.innerWidth}px`,
-        height: `${window.innerHeight}px`
-      })
-    }
-
-    resize()
-
-    $(window).bind('resize', resize)
 
     iPlayerUtils.initPlugin({
       szWidth: window.innerWidth,
@@ -2004,7 +2098,19 @@
       }
     })
 
-    const cacheControls = []
+    $(window).bind('resize', function () {
+      if (!(document.fullscreen || document.webkitIsFullScreen || document.mozFullScreen)) {
+        cacheControls.forEach(function (item) {
+          item.exitFullscreen()
+        })
+      }
+
+      WebVideoCtrl.I_Resize(window.innerWidth, window.innerHeight, function (width, height, isFullscreen) {
+        !LIVE && cacheControls.forEach(function (item) {
+          item.resize((isFullscreen ? width : width / 2 - 70) - 2, 50)
+        })
+      })
+    })
 
     window.initControls = function initControls (playList) {
       if (!playList || !playList.length) {
@@ -2066,17 +2172,9 @@
           container.find('.iPlayer-controls').show()
         }, function () {
           timer = setTimeout(function () {
-            container.find('.iPlayer-controls').hide()
+            // container.find('.iPlayer-controls').hide()
           }, 1000 * 4)
         })
-      })
-
-      $(window).bind('resize', function () {
-        if (!(document.fullscreen || document.webkitIsFullScreen || document.mozFullScreen)) {
-          cacheControls.forEach(function (item) {
-            item.exitFullscreen()
-          })
-        }
       })
     }
   })
