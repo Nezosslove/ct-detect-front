@@ -297,17 +297,17 @@
     &__row {
       display: flex;
 
+      &.is-active {
+        background-color: rgba(#51D1FF, .2);
+      }
+
       .vs-tb__cell {
         &:nth-of-type(1) {
-          flex: 0 0 20%;
+          flex: 0 0 35%;
         }
 
         &:nth-of-type(2) {
-          flex: 0 0 15%;
-        }
-
-        &:nth-of-type(3) {
-          flex: 0 0 15%;
+          flex: 0 0 25%;
         }
       }
     }

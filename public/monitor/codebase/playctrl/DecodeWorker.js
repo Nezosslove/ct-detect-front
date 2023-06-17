@@ -23,7 +23,7 @@
 
     var bOpenMode = false;
     var bOpenStream = false;
-
+    
     var funGetFrameData = null;
 
     onmessage = function (event)

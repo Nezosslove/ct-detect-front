@@ -8,6 +8,11 @@ export class CameraManagementService {
     return postAsFormData(`${prefix}/listJson`, obj, true);
   }
 
+  /** 获取录像机及其通道树 */
+  static getChannelTree (obj) {
+    return postAsFormData(`${prefix}/common/getChannelTree`, obj, true);
+  }
+
   static add (obj) {
     return postAsFormData(`${prefix}/add`, obj, true);
   }
