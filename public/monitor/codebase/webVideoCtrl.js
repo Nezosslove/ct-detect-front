@@ -498,10 +498,10 @@
           null !== p && ct() && p.JS_DestroyWorker()
         }
         ,
-        this.I_Resize = function(e, t) {
+        this.I_Resize = function(e, t, callback) {
           null !== p && ct() && (a = e,
             u = t,
-            p.JS_Resize(e, t))
+            p.JS_Resize(e, t, callback))
         }
         ,
         this.I_InitPlugin = function(e, t, n) {
@@ -516,9 +516,6 @@
             }) : S.loadScript(r + "/jsPlugin-1.2.0.min.js", function() {
               n.cbInitPluginComplete && n.cbInitPluginComplete()
             }))),
-              window.addEventListener("resize", function() {
-                null !== p && ct() && p.JS_Resize($("#iPlayer").width(), $("#iPlayer").height())
-              }),
               U(document.fullScreen) ? U(document.webkitIsFullScreen) ? U(document.mozFullScreen) || document.addEventListener("mozfullscreenchange", function() {
                 var e = document.fullscreen || document.webkitIsFullScreen || document.mozFullScreen || !1;
                 h && !e && window.KeyBoardEventInfo(100)
