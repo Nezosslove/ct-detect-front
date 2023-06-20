@@ -19,16 +19,20 @@ export default {
   },
 
   mounted () {
-    //
+    window.addEventListener('message', this.message, false);
   },
 
   beforeDestroy () {
-    //
+    window.removeEventListener('message', this.message, false);
   },
 
   methods: {
     onLoad () {
       this.loaded = true;
+    },
+
+    message (e) {
+      this.$emit('destroy-window-item', e.data);
     },
 
     play (list) {

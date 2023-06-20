@@ -19,7 +19,7 @@
                 switch (data.command) {
                     case 'play':
                         if ((__LOCAL_CACHE__.playList = data.params || []).length) {
-                            window.initControls && window.initControls(__LOCAL_CACHE__.playList)
+                            window.createVideoControls && window.createVideoControls(__LOCAL_CACHE__.playList)
                         }
                         break
                 }
@@ -106,136 +106,144 @@
 <div id="iPlayer_unsupported"></div>
 <div id="iPlayer" style="width: 100%; height: 100%;"></div>
 <script type="text/html" id="iPlayer_template">
-    <div class="iPlayer-controls">
-        <div class="iPlayer-ctrl">
-            <div class="iPlayer-ctrl__left">
-                <div class="iPlayer-ctrl-btn">
+    <div>
+        <div class="iPlayer-header">
+            <span class="iPlayer-title"></span>
+            <span class="iPlayer-close">
+                <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__close"></use></svg>
+            </span>
+        </div>
+        <div class="iPlayer-controls">
+            <div class="iPlayer-ctrl">
+                <div class="iPlayer-ctrl__left">
+                    <div class="iPlayer-ctrl-btn">
                     <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="播放" data-action="play">
                         <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__play"></use></svg>
                     </span>
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="暂停" data-action="pause" style="display: none;">
+                        <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="暂停" data-action="pause" style="display: none;">
                         <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__pause"></use></svg>
                     </span>
-                </div>
-                <div class="iPlayer-ctrl-btn iPlayer-ctrl-btn__volume">
+                    </div>
+                    <div class="iPlayer-ctrl-btn iPlayer-ctrl-btn__volume">
                     <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="声音" data-action="sound" style="display: none;">
                         <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__sound"></use></svg>
                     </span>
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="静音" data-action="mute">
+                        <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="静音" data-action="mute">
                         <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__mute"></use></svg>
                     </span>
-                    <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__volume">
-                        <div class="iPlayer-ctrl__volume__box">
-                            <span class="iPlayer-ctrl__volume__text">0</span>
-                            <div class="iPlayer-ctrl__volume__level">
-                                <span class="iPlayer-ctrl__volume__thumb"></span>
-                                <span class="iPlayer-ctrl__volume__track">
+                        <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__volume">
+                            <div class="iPlayer-ctrl__volume__box">
+                                <span class="iPlayer-ctrl__volume__text">0</span>
+                                <div class="iPlayer-ctrl__volume__level">
+                                    <span class="iPlayer-ctrl__volume__thumb"></span>
+                                    <span class="iPlayer-ctrl__volume__track">
                                     <span class="iPlayer-ctrl__volume__bar"></span>
                                 </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="iPlayer-ctrl-btn">
+                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="对讲" data-action="talk">
+                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__talk"></use></svg>
+                    </span>
+                        <div class="iPlayer-ctrl-btn__layer"></div>
+                    </div>
+                    <div class="iPlayer-ctrl-btn">
+                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="云台控制" data-action="PTZ">
+                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__ptz"></use></svg>
+                    </span>
+                        <div class="iPlayer-ctrl-ptz-wrapper">
+                            <div class="iPlayer-ctrl-ptz-btn-group">
+                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="tl" data-value="5">左上</span>
+                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="t" data-value="1">上</span>
+                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="tr" data-value="7">右上</span>
+                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="l" data-value="3">左</span>
+                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="auto" data-value="9">自动</span>
+                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="r" data-value="4">右</span>
+                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="bl" data-value="6">左下</span>
+                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="b" data-value="2">下</span>
+                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="br" data-value="8">右下</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="iPlayer-ctrl-btn">
+                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="电子放大" data-action="EZoom">
+                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__e_zoom_in"></use></svg>
+                    </span>
+                    </div>
+                    <div class="iPlayer-ctrl-btn">
+                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="截图" data-action="capture">
+                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__capture"></use></svg>
+                    </span>
+                    </div>
+                    <div class="iPlayer-ctrl-btn">
+                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="录屏" data-action="startRecord">
+                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__record"></use></svg>
+                    </span>
+                        <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__record">
+                            <div class="iPlayer-ctrl-btn__record__box">
+                                <span class="iPlayer-ctrl-btn__record__stop"></span>
+                                <span class="iPlayer-ctrl-btn__record__duration">00:00</span>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="iPlayer-ctrl-btn">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="对讲" data-action="talk">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__talk"></use></svg>
-                    </span>
-                    <div class="iPlayer-ctrl-btn__layer"></div>
-                </div>
-                <div class="iPlayer-ctrl-btn">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="云台控制" data-action="PTZ">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__ptz"></use></svg>
-                    </span>
-                    <div class="iPlayer-ctrl-ptz-wrapper">
-                        <div class="iPlayer-ctrl-ptz-btn-group">
-                            <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="tl" data-value="5">左上</span>
-                            <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="t" data-value="1">上</span>
-                            <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="tr" data-value="7">右上</span>
-                            <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="l" data-value="3">左</span>
-                            <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="auto" data-value="9">自动</span>
-                            <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="r" data-value="4">右</span>
-                            <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="bl" data-value="6">左下</span>
-                            <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="b" data-value="2">下</span>
-                            <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="br" data-value="8">右下</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="iPlayer-ctrl-btn">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="电子放大" data-action="EZoom">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__e_zoom_in"></use></svg>
-                    </span>
-                </div>
-                <div class="iPlayer-ctrl-btn">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="截图" data-action="capture">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__capture"></use></svg>
-                    </span>
-                </div>
-                <div class="iPlayer-ctrl-btn">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="录屏" data-action="startRecord">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__record"></use></svg>
-                    </span>
-                    <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__record">
-                        <div class="iPlayer-ctrl-btn__record__box">
-                            <span class="iPlayer-ctrl-btn__record__stop"></span>
-                            <span class="iPlayer-ctrl-btn__record__duration">00:00</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="iPlayer-ctrl__right">
-                <div class="iPlayer-ctrl-btn">
+                <div class="iPlayer-ctrl__right">
+                    <div class="iPlayer-ctrl-btn">
                     <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="倍数" data-action="playSpeed">
                         <svg class="iPlayer-svg-icon" style="font-size: 24px;"><use href="#iPlayer-svg-icon__play_speed"></use></svg>
                     </span>
-                    <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__play-speed">
-                        <ul class="iPlayer-ctrl-btn__play-speed__box">
-                            <li data-value="fast">快放</li>
-                            <li data-value="slow">慢放</li>
-                        </ul>
+                        <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__play-speed">
+                            <ul class="iPlayer-ctrl-btn__play-speed__box">
+                                <li data-value="fast">快放</li>
+                                <li data-value="slow">慢放</li>
+                            </ul>
+                        </div>
                     </div>
-                </div>
-                <div class="iPlayer-ctrl-btn" style="display: none;">
+                    <div class="iPlayer-ctrl-btn" style="display: none;">
                     <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="画面清晰度" data-action="hd">
                         <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__hd"></use></svg>
                     </span>
-                </div>
-                <div class="iPlayer-ctrl-btn" style="display: none;">
+                    </div>
+                    <div class="iPlayer-ctrl-btn" style="display: none;">
                     <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="页面全屏" data-action="webFullscreen">
                         <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__web_fullscreen"></use></svg>
                     </span>
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="推出页面全屏" data-action="exitWebFullscreen" style="display: none;">
+                        <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="推出页面全屏" data-action="exitWebFullscreen" style="display: none;">
                         <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__web_fullscreen_exit"></use></svg>
                     </span>
-                </div>
-                <div class="iPlayer-ctrl-btn">
+                    </div>
+                    <div class="iPlayer-ctrl-btn">
                     <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="全局全屏" data-action="fullscreen">
                         <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__fullscreen"></use></svg>
                     </span>
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="推出全局全屏" data-action="exitFullscreen" style="display: none;">
+                        <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="推出全局全屏" data-action="exitFullscreen" style="display: none;">
                         <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__fullscreen_exit"></use></svg>
                     </span>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="iPlayer-scheduler-wrapper" style="display: none;">
-            <div class="iPlayer-scheduler">
-                <div class="iPlayer-timeline">
-                    <canvas style="background-color: #000000;"></canvas>
-                </div>
-                <div class="iPlayer-timeline-ctrl">
-                    <div class="iPlayer-scale-btn">
+            <div class="iPlayer-scheduler-wrapper" style="display: none;">
+                <div class="iPlayer-scheduler">
+                    <div class="iPlayer-timeline">
+                        <canvas style="background-color: #000000;"></canvas>
+                    </div>
+                    <div class="iPlayer-timeline-ctrl">
+                        <div class="iPlayer-scale-btn">
                         <span class="iPlayer-scale-btn__result js-ctrl-btn">
                             <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__increase"></use></svg>
                         </span>
-                        <span class="iPlayer-scale-btn__result js-ctrl-btn">
+                            <span class="iPlayer-scale-btn__result js-ctrl-btn">
                             <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__decrease"></use></svg>
                         </span>
-                    </div>
-                    <div class="iPlayer-date-btn">
+                        </div>
+                        <div class="iPlayer-date-btn">
                         <span class="iPlayer-date-btn__result js-ctrl-btn">
                             <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__calendar"></use></svg>
                         </span>
-                        <div class="iPlayer-date-btn__datepicker"></div>
+                            <div class="iPlayer-date-btn__datepicker"></div>
+                        </div>
                     </div>
                 </div>
             </div>
