@@ -1,5 +1,4 @@
 ;(function ($, WebVideoCtrl) {
-  const topWindow = window.top
   const noop = function () {}
 
   const isDef = function (val) {
@@ -10,9 +9,41 @@
     return typeof val === 'function'
   }
 
-  const toEven = function (val) {
+  const padZero = function (val) {
     return val < 10 ? '0' + val : val
   }
+
+  const numericRegex = /^[0-9]+$/
+  const IPRegex = /^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})$/i
+
+  const isNumeric = val => {
+    return isDef(val) && numericRegex.test(val)
+  }
+
+  const isIP = val => {
+    return isDef(val) && IPRegex.test(val)
+  }
+
+  window.getURLParams = function getURLParams () {
+    const obj = {}
+    let url = window.location.search
+
+    if (url.indexOf('?') === -1) {
+      return obj
+    }
+
+    url = url.slice(1).split('&')
+
+    for (let i = 0; i < url.length; i++) {
+      const array = url[i].split('=')
+
+      obj[array[0]] = decodeURI(array[1])
+    }
+
+    return obj
+  }
+
+  const isFullScreen = () => (document.fullscreen || document.webkitIsFullScreen || document.mozFullScreen || false)
 
   function mitt (all) {
     all = all || new Map()
@@ -63,7 +94,7 @@
   }
 
   /** 日期选择 */
-  function useDatePicker (options) {
+  function createDatePicker (options) {
     options = options || {}
 
     let curDate = options.date ? new Date(options.date) : new Date(),
@@ -81,7 +112,7 @@
       $viewSelected = null
 
     function joinDate () {
-      return [].slice.call(arguments).map(value => toEven(value)).join('-')
+      return [].slice.call(arguments).map(value => padZero(value)).join('-')
     }
 
     function setSelected (target) {
@@ -226,9 +257,7 @@
     options = options || {}
 
     const isDev = !options.isProd
-    const isLive = options.live
     const _$szDeviceIdentifyList = new Set()
-    let _$windowInfoList = []
     let _$iWndIndex = 0
 
     function print (message) {
@@ -247,10 +276,6 @@
       return WebVideoCtrl.I_GetWindowStatus(iWndIndex)
     }
 
-    function getWindowInfo (iWndIndex) {
-      return _$windowInfoList.find(item => item.iWndIndex === iWndIndex)
-    }
-
     return {
       mitt: mitt(),
 
@@ -264,10 +289,8 @@
         WebVideoCtrl.I_ChangeWndNum(parseInt(Math.ceil(Math.sqrt(type)), 10))
       },
 
-      canHandle () {
-        return _$windowInfoList.some(function (item) {
-          return item.iWndIndex === _$iWndIndex
-        })
+      canHandle (iWndIndex) {
+        return WebVideoCtrl.I_GetWindowStatus(iWndIndex)
       },
 
       /** 初始化插件参数及插入插件 */
@@ -281,7 +304,6 @@
 
         const that = this
 
-        _$windowInfoList = []
         _$iWndIndex = 0
 
         // WINDOW_COUNT
@@ -305,24 +327,8 @@
         })
       },
 
-      initWindowInfo (iWndIndex, options, callback) {
-        if (!options) {
-          return
-        }
-
-        _$windowInfoList.push({
-          ...options,
-          szDeviceIdentify: `${options.szIP}_${options.iPort}`,
-          iAudioChannels: []
-        })
-
-        this.login(_$windowInfoList[_$windowInfoList.length - 1], function () {
-          callback && callback()
-        })
-      },
-
       /** 登录设备 */
-      login ({ szIP, iProtocol, iPort, szUserName, szPassword, szDeviceIdentify }, callback) {
+      login (iWndIndex, { szIP, iProtocol, iPort, szUserName, szPassword, szDeviceIdentify }, callback) {
         const iRet = WebVideoCtrl.I_Login(szIP, iProtocol || 1, iPort, szUserName, szPassword, {
           success () {
             _$szDeviceIdentifyList.add(szDeviceIdentify)
@@ -476,13 +482,11 @@
         }
       },
 
-      startRealPlay (iWndIndex, callback) {
-        const that = this,
-          oWndInfo = getWindowStatus(iWndIndex),
-          result = _$windowInfoList.find(item => item.iWndIndex === iWndIndex)
+      startRealPlay (iWndIndex, videoOptions, callback) {
+        const that = this, oWndInfo = getWindowStatus(iWndIndex)
 
         const startRealPlay = function () {
-          const { iRtspPort, iStreamType, iChannelID, bZeroChannel, szDeviceIdentify } = result
+          const { iRtspPort, iStreamType, iChannelID, bZeroChannel, szDeviceIdentify } = videoOptions
 
           WebVideoCtrl.I_StartRealPlay(szDeviceIdentify, {
             iWndIndex,
@@ -492,6 +496,7 @@
             bZeroChannel,
             success () {
               callback && callback()
+
               that.mitt.emit('startRealPlay', { iWndIndex, status: true })
 
               print(function () {
@@ -514,7 +519,9 @@
         /** 已经在播放了，先停止 */
         if (isDef(oWndInfo)) {
           WebVideoCtrl.I_Stop({
+            iWndIndex,
             success () {
+              console.log(iWndIndex)
               startRealPlay()
             }
           })
@@ -530,8 +537,7 @@
 
       /** 停止 */
       stop (iWndIndex, callback) {
-        const oWndInfo = getWindowStatus(iWndIndex),
-          that = this
+        const oWndInfo = getWindowStatus(iWndIndex), that = this
 
         if (isDef(oWndInfo)) {
           WebVideoCtrl.I_Stop({
@@ -598,89 +604,42 @@
       },
 
       /** 开始回放 */
-      startPlayback (iWndIndex, szStartTime, szEndTime, callback) {
-        const result = _$windowInfoList.find(item => item.iWndIndex === iWndIndex),
-          that = this,
-          oWndInfo = getWindowStatus(iWndIndex),
-          bChecked = false
-
-        if (!result) {
-          return
-        }
-
-        const { iRtspPort, iChannelID, bZeroChannel, szDeviceIdentify } = result
-
-        if (null == szDeviceIdentify) {
-          return
-        }
+      startPlayback (iWndIndex, videoOptions, szStartTime, szEndTime, callback) {
+        const that = this, oWndInfo = getWindowStatus(iWndIndex)
+        const { iRtspPort, iChannelID, bZeroChannel, szDeviceIdentify } = videoOptions
 
         if (bZeroChannel) {// 零通道不支持回放
           return
         }
 
         const startPlayback = function () {
-          if (bChecked) {// 启用转码回放
-            WebVideoCtrl.I_StartPlayback(szDeviceIdentify, {
-              iWndIndex,
-              iRtspPort,
-              iStreamType: 1,
-              iChannelID,
-              szStartTime,
-              szEndTime,
-              oTransCodeParam: {
-                TransFrameRate: "14",// 0：全帧率，5：1，6：2，7：4，8：6，9：8，10：10，11：12，12：16，14：15，15：18，13：20，16：22
-                TransResolution: "1",// 255：Auto，3：4CIF，2：QCIF，1：CIF
-                TransBitrate: "19"// 2：32K，3：48K，4：64K，5：80K，6：96K，7：128K，8：160K，9：192K，10：224K，11：256K，12：320K，13：384K，14：448K，15：512K，16：640K，17：768K，18：896K，19：1024K，20：1280K，21：1536K，22：1792K，23：2048K，24：3072K，25：4096K，26：8192K
-              },
-              success () {
-                callback && callback()
-                that.mitt.emit('startPlayback', { iWndIndex, status: true })
+          WebVideoCtrl.I_StartPlayback(szDeviceIdentify, {
+            iWndIndex,
+            iRtspPort,
+            iStreamType: 1,
+            iChannelID,
+            szStartTime,
+            szEndTime,
+            success () {
+              callback && callback()
+              that.mitt.emit('startPlayback', { iWndIndex, status: true })
 
-                print(function () {
-                  return szDeviceIdentify + ' 开始回放成功！'
-                })
-              },
-              error (status) {
-                that.mitt.emit('startPlayback', { iWndIndex, status: false })
+              print(function () {
+                return szDeviceIdentify + ' 开始回放成功！'
+              })
+            },
+            error (status) {
+              that.mitt.emit('startPlayback', { iWndIndex, status: false })
 
-                print(function () {
-                  if (403 === status) {
-                    return szDeviceIdentify + ' 设备不支持Websocket取流！'
-                  } else {
-                    return szDeviceIdentify + ' 开始回放失败！'
-                  }
-                })
-              }
-            })
-          } else {
-            WebVideoCtrl.I_StartPlayback(szDeviceIdentify, {
-              iWndIndex,
-              iRtspPort,
-              iStreamType: 1,
-              iChannelID,
-              szStartTime,
-              szEndTime,
-              success () {
-                callback && callback()
-                that.mitt.emit('startPlayback', { iWndIndex, status: true })
-
-                print(function () {
-                  return szDeviceIdentify + ' 开始回放成功！'
-                })
-              },
-              error (status) {
-                that.mitt.emit('startPlayback', { iWndIndex, status: false })
-
-                print(function () {
-                  if (403 === status) {
-                    return szDeviceIdentify + ' 设备不支持Websocket取流！'
-                  } else {
-                    return szDeviceIdentify + ' 开始回放失败！'
-                  }
-                })
-              }
-            });
-          }
+              print(function () {
+                if (403 === status) {
+                  return szDeviceIdentify + ' 设备不支持Websocket取流！'
+                } else {
+                  return szDeviceIdentify + ' 开始回放失败！'
+                }
+              })
+            }
+          });
         }
 
         if (isDef(oWndInfo)) {
@@ -803,8 +762,7 @@
 
       /** 开始录像 */
       startRecord (iWndIndex, callback) {
-        const that = this
-        const oWndInfo = getWindowStatus(iWndIndex)
+        const that = this, oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
           const szChannelID = oWndInfo.iChannelID,
@@ -839,8 +797,7 @@
 
       /** 停止录像 */
       stopRecord (iWndIndex, callback) {
-        const that = this
-        const oWndInfo = getWindowStatus(iWndIndex)
+        const that = this, oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo) && oWndInfo.bRecord) {
           WebVideoCtrl.I_StopRecord({
@@ -867,52 +824,49 @@
 
       /** 获取对讲通道 */
       getAudioInfo (iWndIndex, callback) {
-        const windowInfo = getWindowInfo(iWndIndex)
-
-        if (!isDef(windowInfo)) {
-          return
-        }
-
-        WebVideoCtrl.I_GetAudioInfo(windowInfo.szDeviceIdentify, {
-          success (xmlDoc) {
-            var oAudioChannels = $(xmlDoc).find("TwoWayAudioChannel")
-
-            windowInfo.iAudioChannels = []
-
-            $.each(oAudioChannels, function () {
-              windowInfo.iAudioChannels.push(+$(this).find('id').eq(0).text())
-            })
-
-            callback && callback(windowInfo.iAudioChannels)
-
-            print(function () {
-              return windowInfo.szDeviceIdentify + ' 获取对讲通道成功！'
-            })
-          },
-          error (status, xmlDoc) {
-            print(function () {
-              return windowInfo.szDeviceIdentify + ' 获取对讲通道失败！' + ' status: ' + status + ' xmlDoc: ' + xmlDoc
-            })
-          }
-        })
-      },
-
-      /** 开始对讲 */
-      startVoiceTalk (iWndIndex, callback) {
-        const windowInfo = getWindowInfo(iWndIndex)
         const oWndInfo = getWindowStatus(iWndIndex)
 
         if (isDef(oWndInfo)) {
-          if (windowInfo.iAudioChannels.length) {
-            startVoiceTalk(windowInfo.iAudioChannels[0])
+          WebVideoCtrl.I_GetAudioInfo(oWndInfo.szDeviceIdentify, {
+            success (xmlDoc) {
+              const oAudioChannels = $(xmlDoc).find('TwoWayAudioChannel')
+              const iAudioChannels = []
+
+              $.each(oAudioChannels, function () {
+                iAudioChannels.push(+$(this).find('id').eq(0).text())
+              })
+
+              callback && callback(iAudioChannels)
+
+              print(function () {
+                return oWndInfo.szDeviceIdentify + ' 获取对讲通道成功！'
+              })
+            },
+            error (status, xmlDoc) {
+              print(function () {
+                return oWndInfo.szDeviceIdentify + ' 获取对讲通道失败！' + ' status: ' + status + ' xmlDoc: ' + xmlDoc
+              })
+            }
+          })
+        }
+      },
+
+      /** 开始对讲 */
+      startVoiceTalk (iWndIndex, videoOptions, callback) {
+        const oWndInfo = getWindowStatus(iWndIndex)
+
+        if (isDef(oWndInfo)) {
+          if (videoOptions.iAudioChannels.length) {
+            startVoiceTalk(videoOptions.iAudioChannels[0])
           } else {
             this.getAudioInfo(function (iAudioChannels) {
+              videoOptions.iAudioChannels = iAudioChannels;
               startVoiceTalk(iAudioChannels[0])
             })
           }
 
           function startVoiceTalk (iAudioChannel) {
-            windowInfo.iAudioChannel = iAudioChannel
+            videoOptions.iAudioChannel = iAudioChannel
 
             if (isNaN(iAudioChannel)) {
               alert('请选择对讲通道！')
@@ -937,7 +891,7 @@
       },
 
       /** 停止对讲 */
-      stopVoiceTalk (iWndIndex, callback) {
+      stopVoiceTalk (iWndIndex, videoOptions, callback) {
         const iRet = WebVideoCtrl.I_StopVoiceTalk()
 
         if (0 === +iRet) {
@@ -946,39 +900,29 @@
 
         print(function () {
           const oWndInfo = getWindowStatus(iWndIndex)
-          const windowInfo = getWindowInfo(iWndIndex)
 
           if (isDef(oWndInfo)) {
             if (0 === +iRet) {
-              return oWndInfo.szDeviceIdentify + ` 停止对讲成功！（对讲通道：${windowInfo.iAudioChannel}）`
+              return oWndInfo.szDeviceIdentify + ` 停止对讲成功！（对讲通道：${videoOptions.iAudioChannel}）`
             }
-            return oWndInfo.szDeviceIdentify + ` 停止对讲失败！（对讲通道：${windowInfo.iAudioChannel}）`
+            return oWndInfo.szDeviceIdentify + ` 停止对讲失败！（对讲通道：${videoOptions.iAudioChannel}）`
           }
         })
       },
 
       /** 全屏 */
       fullScreen (iWndIndex) {
-        WebVideoCtrl.I_FullScreen()
+        const oWndInfo = getWindowStatus(iWndIndex)
+
+        if (isDef(oWndInfo)) {
+          WebVideoCtrl.I_FullScreen()
+        }
       },
 
       /** 录像搜索 */
-      recordSearch (iWndIndex, szStartTime, szEndTime, callback) {
-        const oWndInfo = getWindowStatus(iWndIndex),
-          windowInfo = getWindowInfo(iWndIndex)
-
-        if (!isDef(windowInfo)) {
-          return
-        }
-
-        const szDeviceIdentify = windowInfo.szDeviceIdentify,
-          iChannelID = windowInfo.iChannelID,
-          bZeroChannel = windowInfo.bZeroChannel
+      recordSearch (iWndIndex, videoOptions, szStartTime, szEndTime, callback) {
+        const { szDeviceIdentify, iChannelID, bZeroChannel } = videoOptions
         let iSearchTimes = 0
-
-        if (null == szDeviceIdentify) {
-          return
-        }
 
         if (bZeroChannel) {
           return
@@ -1132,21 +1076,19 @@
       },
 
       /** PTZ控制 */
-      startPTZControl (iWndIndex, iPTZIndex) {
-        let oWndInfo = getWindowStatus(iWndIndex),
-          windowInfo = getWindowInfo(iWndIndex),
-          iPTZSpeed = 4
+      startPTZControl (iWndIndex, videoOptions, iPTZIndex) {
+        let oWndInfo = getWindowStatus(iWndIndex), iPTZSpeed = 4
 
-        if (windowInfo.bZeroChannel) {
+        if (videoOptions.bZeroChannel) {
           return
         }
 
         if (isDef(oWndInfo)) {
-          if (9 === iPTZIndex && windowInfo.bPTZAuto) {
+          if (9 === iPTZIndex && videoOptions.bPTZAuto) {
             iPTZSpeed = 0
           } else {
             /** 点击其他方向，自动肯定会被关闭 */
-            windowInfo.bPTZAuto = false
+            videoOptions.bPTZAuto = false
           }
 
           WebVideoCtrl.I_PTZControl(iPTZIndex, false, {
@@ -1154,11 +1096,11 @@
             iPTZSpeed,
             success () {
               if (9 === iPTZIndex) {
-                windowInfo.bPTZAuto = !windowInfo.bPTZAuto
+                videoOptions.bPTZAuto = !videoOptions.bPTZAuto
               }
 
               print(function () {
-                if (9 === iPTZIndex && windowInfo.bPTZAuto) {
+                if (9 === iPTZIndex && videoOptions.bPTZAuto) {
                   return oWndInfo.szDeviceIdentify + ' 停止云台成功！'
                 } else {
                   return oWndInfo.szDeviceIdentify + ' 开启云台成功！'
@@ -1203,17 +1145,9 @@
             iWndIndex,
             success (szOSDTime) {
               success && success(szOSDTime)
-
-              print(function () {
-                return oWndInfo.szDeviceIdentify + ' 获取OSD时间成功！'
-              })
             },
             error () {
               error && error()
-
-              print(function () {
-                return oWndInfo.szDeviceIdentify + ' 获取OSD时间失败！'
-              })
             }
           })
         }
@@ -1225,12 +1159,47 @@
     return Date.parse(new Date(value.replace(/-/g, '/')))
   }
 
-  function renderTimeline (container) {
+  function formatDate (date, t = 'yyyy-MM-dd hh:mm:ss') {
+    const n = {
+      'M+': padZero(date.getMonth() + 1),
+      'd+': padZero(date.getDate()),
+      'h+': padZero(date.getHours()),
+      'm+': padZero(date.getMinutes()),
+      's+': padZero(date.getSeconds()),
+      'q+': Math.floor((date.getMonth() + 3) / 3),
+      S: date.getMilliseconds()
+    }
+
+    if (/(y+)/.test(t)) {
+      t = t.replace(RegExp.$1, (date.getFullYear() + '').slice(4 - RegExp.$1.length))
+    }
+
+    for (const r in n) {
+      new RegExp('(' + r + ')').test(t) && (t = t.replace(RegExp.$1, n[r]))
+    }
+
+    return t
+  }
+
+  function createTimelineBar (container, options) {
+    options = Object.assign({
+      onTouchStart () {},
+      onTouchEnd () {}
+    }, options || {})
+
     const dpr = window.devicePixelRatio || 1,
       canvas = container.find('canvas').get(0),
       ctx = canvas.getContext('2d', { alpha: false }),
       ONE_DAY_SECONDS = 24 * 60 * 60,
-      LEVEL_RANGE = [1, 6, 30, 180, 360, 720]
+      LEVEL_RANGE = [1, 6, 30, 180, 360, 720],
+      positionMethods = {
+        alignScale (value) {
+          return alignScale(value)
+        },
+        normal (value) {
+          return value
+        }
+      }
 
     let viewWidth,
       viewHeight,
@@ -1238,9 +1207,13 @@
       divider = 10,
       itemWidth = 10,
       currPosition = 0,
+      diffAxisStaticTime = 0,
       zoomLevel = 1,
+      perScalcSeconds = 1,
+      perSecondPx = itemWidth,
       axisStaticTime,
-      dataSource = []
+      dataSource = [],
+      adjustPosition = positionMethods.alignScale
 
     ctx.font = '12px Arial'
 
@@ -1260,15 +1233,23 @@
 
     function initAxisOptions (time, data) {
       const d = time ? new Date(time.replace(/-/g, '/')) : new Date()
+      const d2 = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0)
 
-      axisStaticTime = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0).getTime()
+      diffAxisStaticTime = (d.getTime() - d2.getTime()) / 1000
+
+      axisStaticTime = d2.getTime()
       dataSource = (data || []).slice()
-      currLevelRange = 0
-      currPosition = 0
       divider = 10
       itemWidth = 10
+      currLevelRange = 0
+      perScalcSeconds = calcPerScalcSeconds()
+      perSecondPx = calcPerSecondPx()
+      currPosition = Math.round(diffAxisStaticTime * perSecondPx)
+      adjustPosition = positionMethods.alignScale
 
       requestAnimationFrame(draw)
+
+      return getSplitRangeTime()
     }
 
     function setZoomLevel (type) {
@@ -1282,31 +1263,36 @@
         case 0:
           divider = 10
           itemWidth = 10
+          adjustPosition = positionMethods.alignScale
           break
         case 1:
         case 2:
         case 3:
           divider = 5
           itemWidth = 20
+          adjustPosition = positionMethods.normal
           break
         case 4:
         case 5:
           divider = 2
           itemWidth = 50
+          adjustPosition = positionMethods.normal
           break
       }
 
       zoomLevel = LEVEL_RANGE[currLevelRange] * (10 / divider)
-      currPosition = 0
+      perScalcSeconds = calcPerScalcSeconds()
+      perSecondPx = calcPerSecondPx()
+      currPosition = Math.round(diffAxisStaticTime * perSecondPx)
 
       requestAnimationFrame(draw)
     }
 
     function fmtScaleTime (value) {
       if (currLevelRange > 0) {
-        return `${toEven(parseInt(value / 60 / 60 % 24))}:${toEven(parseInt(value / 60 % 60))}`
+        return `${padZero(parseInt(value / 60 / 60 % 24))}:${padZero(parseInt(value / 60 % 60))}`
       }
-      return `${toEven(parseInt(value / 60 / 60 % 24))}:${toEven(parseInt(value / 60 % 60))}:${toEven(parseInt(value % 60))}`
+      return `${padZero(parseInt(value / 60 / 60 % 24))}:${padZero(parseInt(value / 60 % 60))}:${padZero(parseInt(value % 60))}`
     }
 
     function toSeconds (value) {
@@ -1321,18 +1307,20 @@
       return LEVEL_RANGE[currLevelRange] * 10 / divider
     }
 
+    function calcPerSecondPx () {
+      return itemWidth / perScalcSeconds
+    }
+
     function calcAxisTimePoint () {
-      const perScalcSeconds = calcPerScalcSeconds()
-      const axisTimeStart = axisStaticTime + Math.floor(currPosition / itemWidth) * perScalcSeconds * 1000
-      const axisTimeEnd = axisTimeStart + Math.floor(viewWidth / itemWidth) * perScalcSeconds * 1000
+      const axisTimeStart = Math.round(axisStaticTime + currPosition / itemWidth * perScalcSeconds * 1000)
+      const axisTimeEnd = Math.round(axisTimeStart + viewWidth / itemWidth * perScalcSeconds * 1000)
       const axisTimeCenter = axisTimeStart + (axisTimeEnd - axisTimeStart) / 2
 
-      return { axisTimeStart, axisTimeEnd, axisTimeCenter, perScalcSeconds }
+      return { axisTimeStart, axisTimeEnd, axisTimeCenter }
     }
 
     function calcBoundingRect (callback) {
-      const { axisTimeStart, axisTimeEnd, perScalcSeconds } = calcAxisTimePoint()
-      const perScalcPx = itemWidth / perScalcSeconds
+      const { axisTimeStart, axisTimeEnd } = calcAxisTimePoint()
 
       dataSource.forEach(function (item) {
         if (item.startTime > axisTimeEnd || item.endTime < axisTimeStart) {
@@ -1341,7 +1329,7 @@
         const x1 = Math.max(item.startTime, axisTimeStart)
         const x2 = Math.min(item.endTime, axisTimeEnd)
 
-        callback(Math.max(0, toSeconds(x1 - axisTimeStart) * perScalcPx), toSeconds(x2 - x1) * perScalcPx)
+        callback(item, Math.max(0, Math.round(toSeconds(x1 - axisTimeStart) * perSecondPx)), Math.round(toSeconds(x2 - x1) * perSecondPx))
       })
     }
 
@@ -1350,7 +1338,7 @@
       ctx.beginPath()
       ctx.fillStyle = 'rgba(23, 136, 241, .5)'
 
-      calcBoundingRect(function (left, width) {
+      calcBoundingRect(function (item, left, width) {
         ctx.fillRect(left, 0, width, viewHeight)
       })
 
@@ -1371,19 +1359,15 @@
     }
 
     function draw () {
-      const str = currPosition.toString(),
-        lastNumber = Number(str.charAt(str.length - 1))
-
       let offset = 0
 
       if (currPosition > 0) {
-        offset = itemWidth - lastNumber
+        offset = itemWidth - currPosition % itemWidth
       } else if (currPosition < 0) {
-        offset = lastNumber || itemWidth
+        offset = -itemWidth - currPosition % itemWidth
       }
 
       ctx.clearRect(0, 0, viewWidth, viewHeight)
-
       drawRealRect()
 
       ctx.beginPath()
@@ -1411,14 +1395,37 @@
       drawCenterSplitLine()
     }
 
+    function getSplitRangeTime () {
+      const splitLinePos = viewWidth / 2
+      let result = null
+
+      calcBoundingRect(function (item, left, width) {
+        if (!result && left < splitLinePos && (left + width) > splitLinePos) {
+          const { axisTimeCenter } = calcAxisTimePoint()
+
+          result = {
+            item,
+            axisTimeCenter: formatDate(new Date(axisTimeCenter))
+          }
+        }
+      })
+
+      return result || {}
+    }
+
     let lastPosition,
       touchStartX,
-      startValue
+      startValue,
+      evtTimer
 
     function onTouchStart (evt) {
       touchStartX = evt.clientX
       startValue = currPosition
       lastPosition = currPosition
+
+      evtTimer = setTimeout(function () {
+        options.onTouchStart(evt)
+      }, 600)
 
       container.bind({
         mousemove: onTouchMove,
@@ -1430,13 +1437,11 @@
       setPosition(startValue + touchStartX - evt.clientX)
     }
 
-    function onTouchEnd () {
-      calcBoundingRect(function (left, width) {
-        if (left < viewWidth / 2 && (left + width) > viewWidth / 2) {
-          //
-        }
-      })
+    function onTouchEnd (evt) {
+      const result = getSplitRangeTime()
 
+      clearTimeout(evtTimer)
+      options.onTouchEnd(evt, result.axisTimeCenter, result.item)
       container.unbind({
         mousemove: onTouchMove,
         mouseup: onTouchEnd
@@ -1448,7 +1453,7 @@
     }
 
     function setPosition (value) {
-      currPosition = alignScale(value)
+      currPosition = adjustPosition(value)
 
       if (currPosition !== lastPosition) {
         lastPosition = currPosition
@@ -1463,12 +1468,14 @@
       getPosition,
       setPosition,
       setZoomLevel,
+      calcPerSecondPx,
       resize
     }
   }
 
-  function usePlayerControl (iPlayerUtils, { container, iWndIndex, template, isLive }) {
+  function createPlayerControls (iPlayerUtils, { container, iWndIndex, template, isLive, showCloseButton, onDestroyed }) {
     const $iPlayerControl = $(template),
+      $iPlayerHeaderSpan = $iPlayerControl.find('.iPlayer-header > span'),
       $ptzButton = getPlayerButton('PTZ'),
       $PTZBox = $iPlayerControl.find('.iPlayer-ctrl-ptz-wrapper'),
       $ptzControlButtons = $iPlayerControl.find('.iPlayer-ctrl-ptz-wrapper .js-ctrl-btn'),
@@ -1495,13 +1502,18 @@
 
     container.append($iPlayerControl)
 
-    let szStartTime,
+    if (showCloseButton) {
+      $iPlayerHeaderSpan.eq(1).show()
+    }
+
+    let _videoOptions = {},
+      szStartTime,
       szEndTime,
-      getPlayBackRealTime = noop,
       recordTime = '00:00',
       recordOSDTime = null,
-      oldSound = 35,
-      sound = 35
+      sound = 50,
+      oldSound = sound,
+      timeline
 
     if (isLive) {
       $playSpeedButton.parent().hide()
@@ -1530,8 +1542,116 @@
       isFunction(iPlayerUtils[fn]) && iPlayerUtils[fn].apply(iPlayerUtils, [iWndIndex, ...args])
     }
 
+    let _videoOptionsStr = ''
+
+    function setVideoOptions (videoOptions) {
+      _videoOptionsStr = JSON.stringify(videoOptions)
+      _videoOptions = videoOptions
+      setTitle(_videoOptions.title)
+    }
+
+    function getOSDTime () {
+      let shouldStop = false, timer, startTime
+
+      const run = function (callback) {
+        if (shouldStop) {
+          clear()
+          return
+        }
+
+        timer = setTimeout(function () {
+          doPlayerMethod('getOSDTime', function (value) {
+            if (callback((value - startTime) / 1000, value) === false) {
+              return
+            }
+            run(callback)
+          })
+        }, 800)
+      }
+
+      function clear () {
+        clearTimeout(timer)
+      }
+
+      return {
+        run (callback = noop) {
+          shouldStop = false
+          clear()
+
+          doPlayerMethod('getOSDTime', function (value) {
+            startTime = value
+            callback(0, value)
+            run(callback)
+          })
+        },
+        stop () {
+          shouldStop = true
+          clear()
+        }
+      }
+    }
+
     function updateRecordTime (time) {
       $recordTime.html(time)
+    }
+
+    let progressRunner, progressRunnerTimer
+
+    function createProgressRunner () {
+      let playbackOSDTime
+
+      function run () {
+        let last = 0, lastTime = null, count = 0
+
+        playbackOSDTime = getOSDTime()
+        playbackOSDTime.run(function (value, time) {
+          if (time === lastTime) {
+            if (++count > 3) {
+              stop()
+              lastTime = null
+              return false
+            }
+          } else {
+            count = 0
+          }
+          if (value !== last) {
+            timeline.setPosition(timeline.getPosition() + (value - last) * timeline.calcPerSecondPx())
+            last = value
+          }
+          lastTime = time
+          return true
+        })
+      }
+
+      function stop () {
+        if (playbackOSDTime) {
+          playbackOSDTime.stop()
+          playbackOSDTime = null
+        }
+      }
+
+      return {
+        run () {
+          stop()
+          run()
+        },
+        stop
+      }
+    }
+
+    function runProgressRunner () {
+      progressRunnerTimer = setTimeout(function () {
+        progressRunner = createProgressRunner()
+        progressRunner.run()
+      }, 500)
+    }
+
+    function stopProgressRunner () {
+      clearTimeout(progressRunnerTimer)
+
+      if (progressRunner) {
+        progressRunner.stop()
+      }
     }
 
     /** 播放 */
@@ -1543,9 +1663,13 @@
 
       if (isExec) {
         if (isLive) {
-          doPlayerMethod('startRealPlay', fn)
+          doPlayerMethod('startRealPlay', _videoOptions, fn)
         } else {
-          doPlayerMethod('startPlayback', szStartTime, szEndTime, fn)
+          stopProgressRunner()
+          doPlayerMethod('startPlayback', _videoOptions, szStartTime, szEndTime, function () {
+            fn()
+            runProgressRunner()
+          })
         }
       } else {
         fn()
@@ -1557,10 +1681,21 @@
       function fn () {
         $pauseButton.hide()
         $playButton.show()
+        closeTalk()
+        closeEZoom()
+        closePTZControl()
+        destroyRecordOSDTime()
       }
 
       if (isExec) {
-        doPlayerMethod('stop', fn)
+        if (isLive) {
+          doPlayerMethod('stopRealPlay', fn)
+        } else {
+          doPlayerMethod('stopPlayback', function () {
+            fn()
+            stopProgressRunner()
+          })
+        }
       } else {
         fn()
       }
@@ -1605,63 +1740,17 @@
     }
 
     $playButton.click(function () {
-      if (iPlayerUtils.canHandle()) {
-        playVideo(true)
-      }
+      playVideo(true)
     })
 
     $pauseButton.click(function () {
-      if (iPlayerUtils.canHandle()) {
-        stopVideo(true)
-      }
+      stopVideo(true)
     })
 
-    function getOSDTime () {
-      let shouldStop = false, timer, startTime
-      const run = function (callback) {
-        if (shouldStop) {
-          clear()
-          return
-        }
-
-        timer = setTimeout(function () {
-          doPlayerMethod('getOSDTime', function (value) {
-            let seconds = 0
-
-            if (startTime) {
-              seconds = (parseDate(value) - startTime) / 1000
-            } else {
-              startTime = parseDate(value)
-            }
-
-            callback(seconds, startTime, value)
-            getPlayBackRealTime(value)
-            run(callback)
-          })
-        }, 950)
-      }
-
-      function clear () {
-        clearTimeout(timer)
-      }
-
-      return {
-        run (callback = noop) {
-          shouldStop = false
-          clear()
-          run(callback)
-        },
-        stop () {
-          shouldStop = true
-          clear()
-        }
-      }
-    }
-
     function setVolume (value) {
-      const val = Math.max(Math.min(parseInt(value / 70 * 100), 100), 0)
+      const volume = Math.min(Math.max(0, parseInt(value)), 100)
 
-      if (val > 0) {
+      if (volume > 0) {
         $muteButton.hide()
         $soundButton.show()
       } else {
@@ -1669,12 +1758,86 @@
         $soundButton.hide()
       }
 
-      $volumeText.text(val)
-      $volumeBar.css({ height: val + '%' })
-      $volumeThumb.css({ transform: 'translateY(-' + (val / 100 * 70) + 'px)' })
-      doPlayerMethod('setVolume', val)
-      sound = val
+      $volumeText.text(volume)
+      $volumeBar.css({ height: volume + '%' })
+      $volumeThumb.css({ transform: 'translateY(-' + (volume / 100 * 70) + 'px)' })
+      doPlayerMethod('setVolume', volume)
+      sound = volume
     }
+
+    function dragVolume () {
+      let isMousedown,
+        bottom,
+        timer
+
+      function closeVolumeLayer () {
+        clearTimeout(timer)
+        timer = setTimeout(function () {
+          $volumeLayer.hide()
+        }, 300)
+      }
+
+      const diff = 100 / 70
+
+      function mousedown (evt) {
+        const rect = $volumeLevel.get(0).getBoundingClientRect()
+
+        isMousedown = true
+        bottom = rect.bottom
+
+        setVolume((bottom - evt.clientY) * diff)
+        container.bind({ mousemove, mouseup })
+        evt.preventDefault()
+      }
+
+      function mousemove (evt) {
+        evt.preventDefault()
+
+        requestAnimationFrame(function () {
+          setVolume((bottom - evt.clientY) * diff)
+        })
+      }
+
+      function mouseup (evt) {
+        isMousedown = false
+
+        container.unbind({ mousemove, mouseup })
+
+        if (!$volumeLayer.has($(evt.target)).length) {
+          closeVolumeLayer()
+        }
+      }
+
+      $volumeButton.hover(function () {
+        clearTimeout(timer)
+
+        if (iPlayerUtils.canHandle(iWndIndex)) {
+          $volumeLayer.show()
+        }
+      }, function () {
+        if (isMousedown) {
+          return
+        }
+        closeVolumeLayer()
+      })
+
+      $volumeLevel.bind('mousedown', mousedown)
+
+      $soundButton.click(function () {
+        if (iPlayerUtils.canHandle(iWndIndex)) {
+          oldSound = sound
+          setVolume(0)
+        }
+      })
+
+      $muteButton.click(function () {
+        if (iPlayerUtils.canHandle(iWndIndex)) {
+          setVolume(oldSound)
+        }
+      })
+    }
+
+    dragVolume()
 
     function openPTZControl () {
       $PTZBox.css({
@@ -1697,7 +1860,7 @@
       }
 
       if (isExec) {
-        doPlayerMethod('startVoiceTalk', fn)
+        doPlayerMethod('startVoiceTalk', _videoOptions, fn)
       } else {
         fn()
       }
@@ -1710,156 +1873,61 @@
       }
 
       if (isExec) {
-        doPlayerMethod('stopVoiceTalk', fn)
+        doPlayerMethod('stopVoiceTalk', _videoOptions, fn)
       } else {
         fn()
       }
     }
 
-    iPlayerUtils.mitt.on('startRealPlay', function ({ status }) {
-      // status && playVideo()
-    })
-
-    let OSDTime = null
-
-    iPlayerUtils.mitt.on('startPlayback', function ({ status }) {
-      if (status) {
-        // playVideo()
-        OSDTime = getOSDTime()
-        OSDTime.run()
-      }
-    })
-
-    iPlayerUtils.mitt.on('stop', function ({ status }) {
-      if (status) {
-        // stopVideo()
-        if (OSDTime) {
-          OSDTime.stop()
-          OSDTime = null
-        }
-      }
-    })
-
-    function dragVolume () {
-      let isMousedown,
-        bottom,
-        timer
-
-      function closeVolumeLayer () {
-        clearTimeout(timer)
-        timer = setTimeout(function () {
-          $volumeLayer.hide()
-        }, 300)
-      }
-
-      function mousedown (evt) {
-        const rect = $volumeLevel.get(0).getBoundingClientRect()
-
-        isMousedown = true
-        bottom = rect.bottom
-
-        setVolume(bottom - evt.clientY)
-        container.bind({ mousemove, mouseup })
-        evt.preventDefault()
-      }
-
-      function mousemove (evt) {
-        evt.preventDefault()
-        setVolume(bottom - evt.clientY)
-      }
-
-      function mouseup (evt) {
-        isMousedown = false
-
-        container.unbind({ mousemove, mouseup })
-
-        if (!$volumeLayer.has($(evt.target)).length) {
-          closeVolumeLayer()
-        }
-      }
-
-      $volumeButton.hover(function () {
-        clearTimeout(timer)
-        $volumeLayer.show()
-      }, function () {
-        if (isMousedown) {
-          return
-        }
-        closeVolumeLayer()
-      })
-
-      $volumeLevel.bind('mousedown', mousedown)
-
-      $soundButton.click(function () {
-        oldSound = sound
-        setVolume(0)
-      })
-
-      $muteButton.click(function () {
-        setVolume(oldSound)
-      })
-    }
-
-    dragVolume()
-
     $talkButton.bind('click', function () {
-      if (!iPlayerUtils.canHandle()) {
-        return
-      }
-
-      if ($talkButton.hasClass('is-active')) {
-        closeTalk(true)
-      } else {
-        openTalk(true)
+      if (iPlayerUtils.canHandle(iWndIndex)) {
+        if ($talkButton.hasClass('is-active')) {
+          closeTalk(true)
+        } else {
+          openTalk(true)
+        }
       }
     })
 
     $ptzButton.click(function () {
-      if (!iPlayerUtils.canHandle()) {
-        return
-      }
-
-      if ($ptzButton.hasClass('is-active')) {
-        closePTZControl()
-      } else {
-        openPTZControl()
+      if (iPlayerUtils.canHandle(iWndIndex)) {
+        if ($ptzButton.hasClass('is-active')) {
+          closePTZControl()
+        } else {
+          openPTZControl()
+        }
       }
     })
 
     $EZoomButton.click(function () {
-      if (!iPlayerUtils.canHandle()) {
-        return
-      }
-
-      if ($(this).hasClass('is-active')) {
-        closeEZoom(true)
-      } else {
-        openEZoom(true)
+      if (iPlayerUtils.canHandle(iWndIndex)) {
+        if ($(this).hasClass('is-active')) {
+          closeEZoom(true)
+        } else {
+          openEZoom(true)
+        }
       }
     })
 
     $captureButton.click(function () {
-      if (!iPlayerUtils.canHandle()) {
-        return
-      }
-
       doPlayerMethod('capturePic')
     })
 
-    $startRecordButton.click(function () {
-      if (!iPlayerUtils.canHandle()) {
-        return
+    function destroyRecordOSDTime () {
+      closeRecord()
+
+      if (recordOSDTime) {
+        recordOSDTime.stop()
+        recordOSDTime = null
+        recordTime = '00:00'
       }
+    }
 
+    $startRecordButton.click(function () {
       if ($startRecordButton.hasClass('is-active')) {
-        doPlayerMethod('stopRecord', function () {
-          closeRecord()
-
-          if (recordOSDTime) {
-            recordOSDTime.stop()
-            recordOSDTime = null
-          }
-        })
+        setTimeout(function () {
+          doPlayerMethod('stopRecord', destroyRecordOSDTime)
+        }, 500)
       } else {
         doPlayerMethod('startRecord', function () {
           openRecord()
@@ -1867,8 +1935,9 @@
           recordTime = '00:00'
           recordOSDTime = getOSDTime()
           recordOSDTime.run(function (seconds) {
-            recordTime = `${toEven(Math.floor(seconds / 60))}:${toEven(seconds % 60)}`
+            recordTime = `${padZero(Math.floor(seconds / 60))}:${padZero(seconds % 60)}`
             updateRecordTime(recordTime)
+            return true
           })
         })
       }
@@ -1901,10 +1970,6 @@
 
     $playSpeedLayer.find('ul > li').each(function () {
       $(this).click(function () {
-        if (!iPlayerUtils.canHandle()) {
-          return
-        }
-
         switch ($(this).data('value')) {
           case 'fast':
             doPlayerMethod('playFast')
@@ -1918,18 +1983,22 @@
       })
     })
 
+    function startPTZControl (value) {
+      doPlayerMethod('startPTZControl', _videoOptions, value)
+    }
+
     $.each($ptzControlButtons, function () {
       const that = $(this)
       const value = +that.data('value')
 
       if (that.data('direction') === 'auto') {
         that.bind('click', function () {
-          doPlayerMethod('startPTZControl', value)
+          startPTZControl(value)
         })
       } else {
         that.bind({
           mousedown () {
-            doPlayerMethod('startPTZControl', value)
+            startPTZControl(value)
           },
           mouseup () {
             doPlayerMethod('stopPTZControl', value)
@@ -1951,18 +2020,45 @@
     }
 
     $fullscreenButton.click(function () {
-      requestFullScreen(true)
+      if (iPlayerUtils.canHandle(iWndIndex)) {
+        requestFullScreen(true)
+      }
     })
 
     $exitFullscreenButton.click(function () {
-      exitFullscreen(true)
+      if (iPlayerUtils.canHandle(iWndIndex)) {
+        exitFullscreen(true)
+      }
     })
 
-    function bookPlayBackRealTime (fn) {
-      getPlayBackRealTime = fn || noop
+    function search (startTime, endTime) {
+      if (!startTime && !endTime) {
+        const d = new Date()
+
+        startTime = `${d.getFullYear()}-${padZero(d.getMonth() + 1)}-${padZero(d.getDate())} 00:00:00`
+        endTime = `${d.getFullYear()}-${padZero(d.getMonth() + 1)}-${padZero(d.getDate())} 23:59:59`
+      }
+
+      doPlayerMethod('recordSearch', _videoOptions, startTime, endTime, function (data) {
+        const _data = data.map(function (item) {
+          return {
+            ...item,
+            startTime: parseDate(item.szStartTime),
+            endTime: parseDate(item.szEndTime)
+          }
+        })
+
+        const result = timeline.initAxisOptions(data[0] ? data[0].szStartTime : startTime, _data)
+
+        if (result.axisTimeCenter) {
+          setPlayBackTime(result.axisTimeCenter, data[0].szEndTime, true)
+        } else if (data.length) {
+          setPlayBackTime(data[0].szStartTime, data[0].szEndTime, true)
+        }
+      })
     }
 
-    function renderTimelineControl ({ search }) {
+    function renderTimelineControl () {
       const $iPlayerScheduler = $iPlayerControl.find('.iPlayer-scheduler'),
         $dateButton = $iPlayerScheduler.find('.iPlayer-date-btn .js-ctrl-btn'),
         $datePicker = $iPlayerScheduler.find('.iPlayer-date-btn__datepicker'),
@@ -1972,7 +2068,24 @@
 
       $iPlayerScheduler.parent().show()
 
-      const timeline = renderTimeline($iPlayerTimeline)
+      let timer
+
+      const timeline = createTimelineBar($iPlayerTimeline, {
+        onTouchStart () {
+          stopProgressRunner()
+        },
+        onTouchEnd (evt, center, dataItem) {
+          clearTimeout(timer)
+
+          timer = setTimeout(function () {
+            if (dataItem) {
+              setPlayBackTime(center, dataItem.szEndTime, true)
+            } else {
+              stopVideo(true)
+            }
+          }, 500)
+        }
+      })
 
       timeline.initAxisOptions()
 
@@ -1992,7 +2105,7 @@
         togglePicker()
       })
 
-      useDatePicker({
+      createDatePicker({
         el: $datePicker,
         onSelect (date) {
           togglePicker()
@@ -2003,47 +2116,79 @@
       return timeline
     }
 
-    let timeline
-
-    function search (startTime, endTime) {
-      doPlayerMethod('recordSearch', startTime, endTime, function (data) {
-        timeline.initAxisOptions(startTime, data.map(function (item) {
-          return {
-            startTime: parseDate(item.szStartTime),
-            endTime: parseDate(item.szEndTime)
-          }
-        }))
-
-        if (data.length) {
-          setPlayBackTime(data[0].szStartTime, data[0].szEndTime, true)
-        }
-      })
-    }
-
     if (!isLive) {
-      timeline = renderTimelineControl({ search })
+      timeline = renderTimelineControl()
     }
+
+    function notifyParent () {
+      try {
+        window.top.postMessage({ iWndIndex, id: _videoOptions.id }, '*')
+      } catch (e) {}
+    }
+
+    function destroy () {
+      notifyParent()
+      setVideoOptions({})
+      destroyRecordOSDTime()
+      stopProgressRunner()
+      $iPlayerControl.remove()
+      onDestroyed(iWndIndex)
+    }
+
+    $iPlayerHeaderSpan.eq(1).click(function () {
+      if (isFullScreen()) {
+        exitFullscreen(true)
+      }
+      stopVideo(true)
+      setTimeout(destroy, 100)
+    })
 
     function resize (width, height) {
       timeline && timeline.resize(width, height)
     }
 
-    // $iPlayerControl.hide()
+    function setTitle (title) {
+      $iPlayerHeaderSpan.eq(0).text(title)
+    }
+
+    const $controls = container.find('.iPlayer-controls')
+    let timer = null
+
+    function showControls () {
+      clearTimeout(timer)
+      $controls.show()
+    }
+
+    function hideControls () {
+      timer = setTimeout(function () {
+        $controls.hide()
+      }, 1000 * 6)
+    }
+
+    container.hover(function () {
+      showControls()
+    }, function () {
+      hideControls()
+    })
+
+    hideControls()
 
     return {
       requestFullScreen,
       exitFullscreen,
       play (options, callback) {
-        doPlayerMethod('initWindowInfo', options, function () {
+        if (JSON.stringify(options) === _videoOptionsStr) {
+          return
+        }
+
+        setVideoOptions(options)
+
+        doPlayerMethod('login', options, function () {
           function play () {
             if (isLive) {
               playVideo(true)
             } else {
-              const date = new Date()
-              const start = `${date.getFullYear()}-${toEven(date.getMonth() + 1)}-${toEven(date.getDate())} 00:00:00`
-              const end = `${date.getFullYear()}-${toEven(date.getMonth() + 1)}-${toEven(date.getDate())} ${toEven(date.getHours())}:${toEven(date.getMinutes())}:00`
-
-              search(start, end)
+              search()
             }
           }
 
@@ -2057,31 +2202,14 @@
     }
   }
 
-  const URL_PARAMS =  window.URL_PARAMS = getURLParams()
-  const LIVE = URL_PARAMS.live !== '0'
+  const LOCATION_URL_PARAMS =  getURLParams()
+  const LIVE = LOCATION_URL_PARAMS.live !== '0'
+  const iWndowType = LOCATION_URL_PARAMS.iWndowType
   let iPlayerUtils = null
 
-  function getURLParams () {
-    const obj = {}
-    let url = window.location.search
-
-    if (url.indexOf('?') === -1) {
-      return obj
-    }
-
-    url = url.slice(1).split('&')
-
-    for (let i = 0; i < url.length; i++) {
-      const array = url[i].split('=')
-
-      obj[array[0]] = decodeURI(array[1])
-    }
-
-    return obj
-  }
-
   $(function () {
-    const cacheControls = []
+    const controlListCache = []
+    const template = $('#iPlayer_template').html()
 
     iPlayerUtils = usePlayerUtils({ live: LIVE })
 
@@ -2089,91 +2217,94 @@
       szWidth: window.innerWidth,
       szHeight: window.innerHeight,
       szContainerID: 'iPlayer',
-      iWndowType: URL_PARAMS.iWndowType,
+      iWndowType,
       cbUnSupportedNoPlugin (msg) {
         $('#iPlayer_unsupported').html(`<span>${msg}</span>`).show()
       },
       cbInitPluginComplete: function () {
-        initControls(__LOCAL_CACHE__.playList)
+        createVideoControls(__LOCAL_CACHE__.playList)
       }
     })
 
     $(window).bind('resize', function () {
-      if (!(document.fullscreen || document.webkitIsFullScreen || document.mozFullScreen)) {
-        cacheControls.forEach(function (item) {
-          item.exitFullscreen()
+      if (!isFullScreen()) {
+        controlListCache.forEach(function (item) {
+          item && item.exitFullscreen()
         })
       }
 
       WebVideoCtrl.I_Resize(window.innerWidth, window.innerHeight, function (width, height, isFullscreen) {
-        !LIVE && cacheControls.forEach(function (item) {
-          item.resize((isFullscreen ? width : width / 2 - 70) - 2, 50)
+        !LIVE && controlListCache.forEach(function (item) {
+          item && item.resize((isFullscreen ? width : width / 2 - 70) - 2, 50)
         })
       })
     })
 
-    window.initControls = function initControls (playList) {
+    function toNumber (val, defaultVal) {
+      if (val === null || val === undefined) {
+        return defaultVal !== undefined ? defaultVal : val
+      }
+      return Number(val)
+    }
+
+    window.fmtVideoOptions = function fmtVideoOptions (item) {
+      if (!item || !isIP(item.szIP) || !isNumeric(item.iPort)) {
+        return null
+      }
+
+      return {
+        ...item,
+        iPort: toNumber(item.iPort),
+        iStreamType: toNumber(item.iStreamType, 2),
+        iChannelID: toNumber(item.iChannelID),
+        iRtspPort: toNumber(item.iRtspPort),
+        iDevicePort: toNumber(item.iDevicePort),
+        bZeroChannel: item.bZeroChannel || false,
+        szDeviceIdentify: `${item.szIP}_${item.iPort}`,
+        iAudioChannel: null,
+        iAudioChannels: []
+      }
+    }
+
+    window.createVideoControls = function createVideoControls (playList) {
       if (!playList || !playList.length) {
         return
       }
 
-      function toNumber (val, defaultVal) {
-        if (val === null || val === undefined) {
-          return defaultVal !== undefined ? defaultVal : val
-        }
-        return Number(val)
-      }
+      const $videoWindowList = $('.parent-wnd').children()
+      const playListLength = playList.length
 
-      playList = playList.map(function (item, index) {
-        return {
-          ...item,
-          iWndIndex: index,
-          iPort: toNumber(item.iPort),
-          iStreamType: toNumber(item.iStreamType, 2),
-          iChannelID: toNumber(item.iChannelID),
-          iRtspPort: toNumber(item.iRtspPort),
-          iDevicePort: toNumber(item.iDevicePort),
-          bZeroChannel: item.bZeroChannel || false
-        }
-      })
-
-      const template = $('#iPlayer_template').html()
-      const $videoWindows = $('.parent-wnd').children()
-
-      if (!URL_PARAMS.iWndowType) {
-        iPlayerUtils.changeWndNum(playList.length)
-      }
-
-      playList.forEach(function (item, index) {
-        const container = $videoWindows.eq(index)
-        let timer = null
-
-        if (container.data('ctrl')) {
+      $videoWindowList.each(function (index, el) {
+        if (index > playListLength - 1) {
           return
         }
 
-        container.data('ctrl', true)
+        const options = fmtVideoOptions(playList[index])
 
-        const ctrl = usePlayerControl(iPlayerUtils, {
-          iWndIndex: index,
-          container,
-          template,
-          isLive: LIVE
-        })
+        if (!options) {
+          return
+        }
 
-        cacheControls.push(ctrl)
+        const container = $(el)
+        let ctrlInstance = controlListCache[index]
 
-        ctrl.play(item, function (play) {
-          setTimeout(play, 200 * index)
-        })
+        if (!ctrlInstance) {
+          ctrlInstance = createPlayerControls(iPlayerUtils, {
+            iWndIndex: index,
+            container,
+            template,
+            isLive: LIVE,
+            showCloseButton: iWndowType > 1,
+            onDestroyed (iWndIndex) {
+              controlListCache[iWndIndex] = null
+            }
+          })
 
-        container.hover(function () {
-          clearTimeout(timer)
-          container.find('.iPlayer-controls').show()
-        }, function () {
-          timer = setTimeout(function () {
-            // container.find('.iPlayer-controls').hide()
-          }, 1000 * 4)
+          controlListCache[index] = ctrlInstance
+        }
+
+        ctrlInstance.play(options, function (play) {
+          setTimeout(play, 60 * index)
         })
       })
     }

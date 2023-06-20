@@ -5,7 +5,12 @@
       ref="listEntry"
       @dispatch="onDispatch"
     />
-    <ChannelManagement v-if="showChannelManagement" :videoRecorderManagerId="videoRecorderManagerId" @back="back" />
+    <ChannelManagement
+      v-if="showChannelManagement"
+      :videoRecorderManagerId="videoRecorderManagerId"
+      :videoRecorderManagerName="videoRecorderManagerName"
+      @back="back"
+    />
     <ct-dialog
       :title="dialogTitle"
       :visible.sync="showDialog"
@@ -39,7 +44,8 @@ export default {
       dialogTitle: '',
       showDialog: false,
       showChannelManagement: false,
-      videoRecorderManagerId: ''
+      videoRecorderManagerId: '',
+      videoRecorderManagerName: ''
     };
   },
   methods: {
@@ -63,6 +69,7 @@ export default {
           break;
         case 'channelManager':
           this.videoRecorderManagerId = record.id;
+          this.videoRecorderManagerName = record.name;
           this.showChannelManagement = true;
           break;
       }
