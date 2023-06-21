@@ -2,7 +2,8 @@ import { ChannelManagementService } from '@/api/video-surveillance/camera-manage
 
 export default {
   props: {
-    videoRecorderManagerId: String
+    videoRecorderManagerId: String,
+    videoRecorderManagerName: String
   },
   data () {
     return {
@@ -192,6 +193,7 @@ export default {
 
       this.$nextTick(() => {
         this.$refs.iPlayer.play([{
+          title: `${this.videoRecorderManagerName} ${record.channelName}`,
           szIP: record.ipAddress,
           iPort: record.port,
           szUserName: record.userName,

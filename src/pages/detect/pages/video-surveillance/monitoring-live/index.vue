@@ -1,22 +1,29 @@
 <template>
   <div class="flex" style="height: 100%; min-width: 1200px; min-height: 800px;">
-    <div class="shrink-0" style="width: 240px;">
-      <el-tree
-        ref="elTree"
-        node-key="id"
-        :data="dataSource"
-        :props="defaultProps"
-        highlight-current
-        :expand-on-click-node="false"
-        @node-click="onNodeClick"
-      >
-        <template v-slot="{ data }">
-          <span class="custom-tree-node" :title="data.text">{{ data.text }}</span>
-        </template>
-      </el-tree>
+    <div class="flex flex-col shrink-0" style="width: 240px;">
+      <div class="shrink-0 mb-16 tree-collapse-button-group">
+        <span class="el-icon-folder" @click="onExpandAll(true)"> 展开</span>
+        <span class="el-icon-folder-opened" @click="onExpandAll(false)"> 收起</span>
+      </div>
+      <div class="grow" style="overflow: auto;">
+        <el-tree
+          ref="elTree"
+          node-key="id"
+          :data="dataSource"
+          :props="defaultProps"
+          default-expand-all
+          :default-expanded-keys="defaultExpandedKeys"
+          :expand-on-click-node="false"
+          @node-click="onNodeClick"
+        >
+          <template v-slot="{ data }">
+            <span :class="['custom-tree-node', +data.isOnline === 0 && 'is-disabled']" :title="data.text">{{ data.text }}</span>
+          </template>
+        </el-tree>
+      </div>
     </div>
     <div class="grow" style="overflow: hidden; margin-left: 16px;">
-      <Player ref="iPlayer" live :iWndowType="2" style="height: 100%;" />
+      <Player ref="iPlayer" live :iWndowType="2" style="height: 100%;" @destroy-window-item="destroyWindowItem" />
     </div>
   </div>
 </template>
@@ -33,13 +40,16 @@ export default {
 
   data () {
     this.playList = [];
+    this.treeItems = [];
 
     return {
       defaultProps: {
         children: 'channelManagerList',
-        label: 'text'
+        label: 'text',
+        disabled: 'disabled'
       },
-      dataSource: []
+      dataSource: [],
+      defaultExpandedKeys: []
     };
   },
 
@@ -50,6 +60,7 @@ export default {
   methods: {
     async getChannelTree () {
       this.cacheChannels = {};
+      this.treeItems = [];
 
       try {
         const { data } = await CameraManagementService.getChannelTree();
@@ -70,10 +81,19 @@ export default {
                   id: item.id,
                   ipAddress: item.ipAddress,
                   channelCode: item.channelCode,
-                  channelName: item.channelName
+                  channelName: item.channelName,
+                  title: `${parent.name} ${item.channelName}`
                 });
               } else {
-                item.text = item.name;
+                item.text = `${item.name}（${item.channelNum || 0}/${item.channelOlineNum || 0}）`;
+
+                if (+item.isOnline === 0) {
+                  item.channelManagerList = [];
+                }
+              }
+
+              if (+item.isOnline === 0) {
+                item.disabled = true;
               }
 
               run(item.channelManagerList, item);
@@ -87,22 +107,46 @@ export default {
       } catch (e) {}
     },
 
-    onNodeClick (data) {
-      if (data.isChannel) {
-        if (this.playList.some(item => item.id === data.id)) {
-          return;
-        }
-        const config = this.cacheChannels[data.id];
-
-        if (config && this.playList.length < 4) {
-          this.playList.push(config);
-          this.play(this.playList);
-        }
+    onNodeClick (data, node, treeItem) {
+      if (+data.isOnline === 0) {
+        return;
       }
+
+      if (data.isChannel) {
+        this.put(data, treeItem);
+      }
+    },
+
+    put (data, treeItem) {
+      const config = this.cacheChannels[data.id];
+
+      if (!config || this.playList.filter(item => item).length > 3 || this.playList.some(item => item && item.id === data.id)) {
+        return;
+      }
+
+      const index = this.playList.findIndex(item => item === null);
+
+      if (index > -1) {
+        this.playList[index] = config;
+      } else {
+        this.playList.push(config);
+      }
+
+      this.play(this.playList);
+
+      const el = treeItem.$el.querySelector('.el-tree-node__content');
+
+      this.treeItems.push({
+        id: config.id,
+        el: treeItem
+      });
+
+      el.classList.add('selected-tree-node');
     },
 
     serialize (record) {
       return {
+        title: record.title,
         id: record.id,
         szIP: record.ipAddress,
         iPort: record.port,
@@ -117,10 +161,47 @@ export default {
       };
     },
 
+    onExpandAll (expand) {
+      if (!this.$refs.elTree) {
+        return;
+      }
+      const nodes = this.$refs.elTree.store._getAllNodes();
+
+      if (expand) {
+        nodes.forEach(item => {
+          if (item.childNodes.length) {
+            item.expand();
+          }
+        });
+      } else {
+        nodes.forEach(item => {
+          if (item.childNodes.length) {
+            item.collapse();
+          }
+        });
+      }
+    },
+
     play (playList) {
       this.$nextTick(() => {
         this.$refs.iPlayer.play(playList);
       });
+    },
+
+    destroyWindowItem ({ id }) {
+      const index = this.playList.findIndex(item => item && item.id === id);
+      const resultIndex = this.treeItems.findIndex(item => item.id === id);
+
+      if (index > -1) {
+        this.playList[index] = null;
+      }
+
+      if (resultIndex > -1) {
+        const treeItem = this.treeItems[resultIndex].el;
+
+        treeItem.$el.querySelector('.el-tree-node__content').classList.remove('selected-tree-node');
+        this.treeItems.splice(resultIndex, 1);
+      }
     }
   }
 };
@@ -132,5 +213,15 @@ export default {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+
+  &.is-disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+}
+
+.selected-tree-node {
+  color: #fff !important;
+  background-color: var(--t-color-primary) !important;
 }
 </style>

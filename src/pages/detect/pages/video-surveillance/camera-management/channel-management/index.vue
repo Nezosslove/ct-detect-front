@@ -6,6 +6,7 @@
     <ListEntry
       ref="listEntry"
       :videoRecorderManagerId="videoRecorderManagerId"
+      :videoRecorderManagerName="videoRecorderManagerName"
       @dispatch="onDispatch"
     />
     <ct-dialog
@@ -35,7 +36,8 @@ export default {
     Editable
   },
   props: {
-    videoRecorderManagerId: String
+    videoRecorderManagerId: String,
+    videoRecorderManagerName: String
   },
   data () {
     return {
