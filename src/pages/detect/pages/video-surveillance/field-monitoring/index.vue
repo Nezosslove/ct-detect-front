@@ -211,6 +211,7 @@ export default {
 
       this.$nextTick(() => {
         this.$refs.iPlayer.play([{
+          title: `${record.videoName} ${record.channelName}`,
           szIP: record.ipAddress,
           iPort: record.port,
           szUserName: record.userName,
