@@ -1473,9 +1473,10 @@
     }
   }
 
-  function createPlayerControls (iPlayerUtils, { container, iWndIndex, template, isLive, showCloseButton, onDestroyed }) {
+  function createPlayerControls (iPlayerUtils, { container, iWndIndex, template, isLive, showCloseButton, showTitle, onDestroyed }) {
     const $iPlayerControl = $(template),
-      $iPlayerHeaderSpan = $iPlayerControl.find('.iPlayer-header > span'),
+      $iPlayerHeader = $iPlayerControl.find('.iPlayer-header'),
+      $iPlayerHeaderSpan = $iPlayerHeader.find('span'),
       $ptzButton = getPlayerButton('PTZ'),
       $PTZBox = $iPlayerControl.find('.iPlayer-ctrl-ptz-wrapper'),
       $ptzControlButtons = $iPlayerControl.find('.iPlayer-ctrl-ptz-wrapper .js-ctrl-btn'),
@@ -1501,6 +1502,10 @@
       $volumeLayer = $iPlayerControl.find('.iPlayer-ctrl-btn__layer__volume')
 
     container.append($iPlayerControl)
+
+    if (!showTitle) {
+      $iPlayerHeader.hide()
+    }
 
     if (showCloseButton) {
       $iPlayerHeaderSpan.eq(1).show()
@@ -2205,6 +2210,7 @@
   const LOCATION_URL_PARAMS =  getURLParams()
   const LIVE = LOCATION_URL_PARAMS.live !== '0'
   const iWndowType = LOCATION_URL_PARAMS.iWndowType
+  const showTitle = LOCATION_URL_PARAMS.showTitle !== '0'
   let iPlayerUtils = null
 
   $(function () {
@@ -2295,6 +2301,7 @@
             template,
             isLive: LIVE,
             showCloseButton: iWndowType > 1,
+            showTitle,
             onDestroyed (iWndIndex) {
               controlListCache[iWndIndex] = null
             }
