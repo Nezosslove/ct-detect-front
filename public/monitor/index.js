@@ -2211,6 +2211,7 @@
   const LIVE = LOCATION_URL_PARAMS.live !== '0'
   const iWndowType = LOCATION_URL_PARAMS.iWndowType
   const showTitle = LOCATION_URL_PARAMS.showTitle !== '0'
+  const isMobile = LOCATION_URL_PARAMS.mobile === '1'
   let iPlayerUtils = null
 
   $(function () {

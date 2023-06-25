@@ -29,17 +29,17 @@ export default {
         },
         {
           prop: 'port',
-          label: '端口号',
+          label: 'HTTP端口',
           minWidth: 160
         },
         {
           prop: 'devicePort',
-          label: '设备端口',
+          label: 'TCP端口',
           minWidth: 160
         },
         {
           prop: 'rtspPort',
-          label: 'RTSP端口号',
+          label: 'RTSP端口',
           minWidth: 160
         },
         {
