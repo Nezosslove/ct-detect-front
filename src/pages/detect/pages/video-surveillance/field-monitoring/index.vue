@@ -122,18 +122,32 @@ export default {
 
         this.setCenterAndZoom(item.longitude, item.latitude);
 
+        const toggle = (evt, data) => {
+          evt.originalEvent && evt.originalEvent.preventDefault();
+          this.handleClick(data);
+        };
+
         this.list.forEach(item => {
           if (!item.longitude || !item.latitude) {
             return;
           }
           const marker = new this._MapUtil.Marker(new this._MapUtil.LngLat(item.longitude, item.latitude));
-
-          this._map.addOverLay(marker);
-          this._map.addOverLay(new this._MapUtil.Label({
+          const label = new this._MapUtil.Label({
             text: item.name,
             position: marker.getLngLat(),
             offset: new this._MapUtil.Point(-80, -65)
-          }));
+          });
+
+          this._map.addOverLay(marker);
+          this._map.addOverLay(label);
+
+          marker.addEventListener('dblclick', (evt) => {
+            toggle(evt, item);
+          });
+
+          label.addEventListener('dblclick', (evt) => {
+            toggle(evt, item);
+          });
         });
       }
     },
