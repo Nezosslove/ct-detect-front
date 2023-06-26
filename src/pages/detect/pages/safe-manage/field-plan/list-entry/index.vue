@@ -60,30 +60,15 @@
         </Authorized>
       </template>
     </ProxyTable>
-    <ct-dialog
-      title="监控视频"
-      :visible.sync="showDialog"
-      :close-on-click-modal="false"
-      :resizable="false"
-      class="video-dialog"
-      width="960px"
-      height="650px"
-      @close="onDialogClose"
-    >
-      <FlvPlayer :url="videoURL" style="height: 100%;" />
-    </ct-dialog>
   </div>
 </template>
 
 <script>
 import controller from './controller';
-import FlvPlayer from '@/components/flv-player';
 
 export default {
   name: 'index',
-  components: {
-    FlvPlayer
-  },
+  components: {},
   mixins: [controller]
 };
 </script>
