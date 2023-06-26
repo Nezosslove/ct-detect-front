@@ -39,7 +39,7 @@
       </div>
     </div>
     <ct-dialog
-      title="监控视频"
+      :title="`${live ? '直播' : '回放'}`"
       :visible.sync="showDialog"
       :close-on-click-modal="false"
       :resizable="false"
