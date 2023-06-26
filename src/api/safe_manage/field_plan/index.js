@@ -20,5 +20,8 @@ export default {
   edit: obj => postAsFormData(`${prefix}/edit`, obj, true),
 
   /** 删除 */
-  remove: obj => postAsRequestBody(`${prefix}/remove`, obj, true)
+  remove: obj => postAsRequestBody(`${prefix}/remove`, obj, true),
+
+  /** 获取外业 */
+  getChannelTree: obj => postAsFormData(`${constant.systemCode.back}/testdetect/fieldplan/common/getChannelTree`, obj, true)
 };
