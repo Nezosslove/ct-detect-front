@@ -201,7 +201,7 @@ export default {
       return {
         title: record.title,
         id: record.id,
-        szIP: record.ipAddress,
+        szIP: record.ip,
         iPort: record.port,
         szUserName: record.userName,
         szPassword: record.password,
