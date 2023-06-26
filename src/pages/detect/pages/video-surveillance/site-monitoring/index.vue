@@ -24,7 +24,7 @@
       />
     </div>
     <ct-dialog
-      title="监控视频"
+      title="查看监控"
       :visible.sync="showDialog"
       :close-on-click-modal="false"
       :resizable="false"
