@@ -34,12 +34,12 @@
       @close="onDialogClose"
     >
       <div class="flex flex-col" style="height: 100%;">
+        <div class="grow">
+          <Player v-if="rendered" ref="iPlayer" :live="live" style="height: 100%;" />
+        </div>
         <div class="shrink-0 p-16" style="background-color: #fff;">
           <ProxyButton v-if="showLiveButton" code="live" @click="handleActions">直播</ProxyButton>
           <ProxyButton code="playback" @click="handleActions">回放</ProxyButton>
-        </div>
-        <div class="grow">
-          <Player ref="iPlayer" :live="live" style="height: 100%;" />
         </div>
       </div>
     </ct-dialog>
@@ -59,6 +59,7 @@ export default {
   },
   data () {
     return {
+      rendered: true,
       sessionId: '',
       dataSource: [],
       cameras: [],
@@ -147,18 +148,17 @@ export default {
 
     handleActions (type) {
       this.live = type === 'live';
+
+      this.play();
     },
 
     onDialogClose () {
       //
     },
 
-    handleCameraClick (evt, data) {
+    play () {
+      const { data } = this._dataCache || {};
       const record = data.channelManager;
-
-      this.showLiveButton = +record.isOnline === 1;
-      this.live = this.showLiveButton || false;
-      this.showDialog = true;
 
       this.$nextTick(() => {
         this.$refs.iPlayer.play([{
@@ -175,6 +175,16 @@ export default {
           iDevicePort: record.devicePort
         }]);
       });
+    },
+
+    handleCameraClick (evt, data) {
+      const record = data.channelManager;
+
+      this._dataCache = { data };
+
+      this.showLiveButton = +record.isOnline === 1;
+      this.live = this.showLiveButton || false;
+      this.showDialog = true;
     }
   }
 };
