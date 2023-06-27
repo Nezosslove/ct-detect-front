@@ -34,12 +34,12 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="端口号：" prop="port">
+            <el-form-item label="HTTP端口：" prop="port">
               <el-input v-model="formData.port" :disabled="disabled" maxlength="50"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="设备端口：" prop="devicePort">
+            <el-form-item label="TCP端口：" prop="devicePort">
               <el-input v-model="formData.devicePort" :disabled="disabled" maxlength="50"></el-input>
             </el-form-item>
           </el-col>

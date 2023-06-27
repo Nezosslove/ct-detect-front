@@ -1741,8 +1741,7 @@
             if (ct())
               p.JS_GetOSDTime(t.iWndIndex).then(function(e) {
                 if (t.success) {
-                  var n = S.dateFormat(new Date(1e3 * e), "yyyy-MM-dd hh:mm:ss");
-                  t.success(n)
+                  t.success(e)
                 }
               }, function() {
                 t.error && t.error()

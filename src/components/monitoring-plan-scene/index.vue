@@ -2,8 +2,8 @@
 import UploadAPI from '@/api/upload';
 
 const CameraStatus = {
-  2: 'camera_online',
-  3: 'camera_offline'
+  0: 'camera_offline',
+  1: 'camera_online'
 };
 
 export default {
@@ -259,6 +259,10 @@ export default {
         x: camera.ratioX * this.imageOriginInfo.width,
         y: camera.ratioY * this.imageOriginInfo.height
       });
+    },
+
+    onClick (evt, item) {
+      this.$emit('camera-click', evt, item);
     }
   },
 
@@ -272,8 +276,9 @@ export default {
           style={{
             transform: `translate(${item.x}px, ${item.y}px)`
           }}
+          onClick={evt => this.onClick(evt, item)}
         >
-          <svg-icon size={40} icon-class={CameraStatus[item.status] || 'camera_default'} onMousedown={evt => this.onDrag(item, evt)}/>
+          <svg-icon size={40} icon-class={editable ? 'camera_default' : CameraStatus[item.isOnline] || 'camera_default'} onMousedown={evt => this.onDrag(item, evt)}/>
           {editable && <i class="camera-element__remove el-icon-circle-close" title="删除" onClick={evt => this.remove(item, evt)}></i>}
           <span class="camera-element__title" title={`${item.videoRecorderManagerName} ${item.channelName}`}>
             {item.videoRecorderManagerName} <br/>

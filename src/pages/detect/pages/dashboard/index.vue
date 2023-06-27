@@ -1,6 +1,6 @@
 <template>
-  <section class="vs-wrapper">
-    <header class="vs-hd">
+  <section id="dashboard" class="vs-wrapper">
+    <header class="vs-hd" @dblclick="fullscreen">
       <div class="vs-today">{{ today }}</div>
       <div class="vs-title">
         <h2>试验检测一体化管理平台</h2>
@@ -73,16 +73,21 @@
                 <svg-icon :size="30" icon-class="camera" />
                 <span>{{ monitorInfo.name }}</span>
               </div>
-              <div class="vs-video__player">
-                <FlvPlayer :url="monitorInfo.url" style="width: 100%; height: 100%;" />
+              <div class="vs-video__player" style="overflow: hidden;">
+                <Player ref="iPlayer" live :showTitle="false" style="height: 100%;" />
               </div>
               <div class="vs-video__list">
-                <div class="vs-video__list__item" v-for="item of videoList" :key="item.id" @click="toggleVideo(item)">
-                  <span>
-                    <svg-icon :size="16" icon-class="camera" />
-                    {{ item.name }}
-                  </span>
-                  <div class="vs-video__list__item-thumbnail"></div>
+                <div
+                  v-for="(item, index) of videoList"
+                  class="vs-video__list__item"
+                  :key="item.id"
+                  @click="toggleVideo(item, index)"
+                >
+                  <header>
+                    <span><svg-icon :size="16" icon-class="camera" /></span>
+                    <span :title="item.channelName">{{ item.channelName }}</span>
+                  </header>
+                  <div :class="['vs-video__list__item-thumbnail', playVideoIndex === index && 'is-active']"></div>
                 </div>
               </div>
             </div>
@@ -169,7 +174,7 @@ import './style.scss';
 import * as echarts from 'echarts';
 import DashboardAPI from '@/api/dashboard';
 import geoAtlas from '@public/geoAtlas.json';
-import FlvPlayer from '@/components/flv-player';
+import Player from '@/components/player';
 
 echarts.registerMap('gd', geoAtlas);
 
@@ -196,7 +201,7 @@ export default {
   name: 'index',
 
   components: {
-    FlvPlayer
+    Player
   },
 
   data () {
@@ -304,7 +309,8 @@ export default {
       ],
       activeRowIndex: 0,
       videoList: [],
-      dataReturnRecordList: []
+      dataReturnRecordList: [],
+      playVideoIndex: 0
     };
   },
 
@@ -425,15 +431,18 @@ export default {
       } catch (e) {}
     },
 
-    toggleVideo (item) {
-      this.getVideo(item);
+    toggleVideo (item, index) {
+      this.playVideoIndex = index || 0;
+      this.play(item);
     },
 
     /** 视频列表 */
     async getVideoList (lab) {
+      this.playVideoIndex = 0;
+
       if (lab.labList) {
         this.videoList = Object.freeze(lab.labList);
-        this.getVideo(lab);
+        this.play(lab);
         return;
       }
 
@@ -447,7 +456,7 @@ export default {
           this.videoList = lab.labList;
 
           if (this.videoList.length) {
-            this.getVideo(this.videoList[0]);
+            this.play(this.videoList[0]);
           }
         }
       } catch (e) {}
@@ -479,18 +488,6 @@ export default {
 
         if (data.code === 200) {
           this.renderDetectMdbDataChart(data.data.entity);
-        }
-      } catch (e) {}
-    },
-
-    async getVideo (item) {
-      try {
-        const { data } = await DashboardAPI.showVideo({ id: item.id });
-
-        if (data.code === 200) {
-          item.videoURL = data.data.entity;
-          this.monitorInfo.name = item.name;
-          this.monitorInfo.url = item.videoURL;
         }
       } catch (e) {}
     },
@@ -944,6 +941,48 @@ export default {
     clearTimer () {
       for (const key in this.timerMap) {
         clearInterval(this.timerMap[key]);
+      }
+    },
+
+    play (record) {
+      this.monitorInfo.name = record.channelName;
+
+      this.$nextTick(() => {
+        this.$refs.iPlayer.play([{
+          szIP: record.ipAddress,
+          iPort: record.port,
+          szUserName: record.userName,
+          szPassword: record.password,
+          iStreamType: record.codeStream,
+          iChannelID: record.channelCode,
+          iChannelName: record.channelName,
+          bZeroChannel: record.zeroChannel,
+          iRtspPort: record.rtspPort,
+          iDevicePort: record.devicePort
+        }]);
+      });
+    },
+
+    fullscreen () {
+      const isFullscreen = document.fullscreen || document.webkitIsFullScreen || document.mozFullScreen || false;
+      const el = document.querySelector('#dashboard');
+
+      if (isFullscreen) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.webkitCancelFullScreen) {
+          document.webkitCancelFullScreen();
+        } else if (document.mozCancelFullScreen) {
+          document.mozCancelFullScreen();
+        }
+      } else {
+        if (el.requestFullScreen) {
+          el.requestFullScreen();
+        } else if (el.webkitRequestFullScreen) {
+          el.webkitRequestFullScreen();
+        } else if (el.mozRequestFullScreen) {
+          el.mozRequestFullScreen();
+        }
       }
     }
   }
