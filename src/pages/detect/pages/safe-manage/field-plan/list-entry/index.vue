@@ -22,16 +22,16 @@
           inline
         >
           <el-form-item class="mb--0" prop="name">
-            <el-input v-model="searchForm.name" placeholder="外检项目名称" />
+            <el-input v-model="searchForm.name" clearable placeholder="外检项目名称" />
           </el-form-item>
           <el-form-item class="mb--0" prop="deptName">
-            <el-input v-model="searchForm.deptName" placeholder="所属机构" />
+            <el-input v-model="searchForm.deptName" clearable placeholder="所属机构" />
           </el-form-item>
           <el-form-item class="mb--0" prop="channelName">
-            <el-input v-model="searchForm.channelName" placeholder="使用的监控" />
+            <el-input v-model="searchForm.channelName" clearable placeholder="使用的监控" />
           </el-form-item>
           <el-form-item class="mb--0" prop="createBy">
-            <el-input v-model="searchForm.createBy" placeholder="创建人" />
+            <el-input v-model="searchForm.createBy" clearable placeholder="创建人" />
           </el-form-item>
           <el-form-item class="mb--0">
             <ProxyButton :code="$ActionTypes.RESET" @click="handleActions" />
