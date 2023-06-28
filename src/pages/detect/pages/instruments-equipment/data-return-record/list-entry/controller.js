@@ -101,8 +101,11 @@ export default {
         case $ActionTypes.DOWNLOAD:
           this.getFileDownload(record);
           break;
-        case $ActionTypes.PLAYBACK:
-          this.openVideoDialog(record);
+        case 'broadcast':
+          this.$emit('dispatch', { action, record });
+          break;
+        case 'playback':
+          this.$emit('dispatch', { action, record });
           break;
       }
     },
