@@ -64,7 +64,7 @@ export default {
 
   render (h) {
     const params = `?iWndowType=${this.iWndowType}&live=${Number(this.live)}&showTitle=${Number(this.showTitle)}`;
-    const url = process.env.NODE_ENV === 'development' ? `http://192.1.40.233:80${params}` : `/detect/monitor/index.html${params}`;
+    const url = process.env.NODE_ENV === 'development' ? `http://192.1.40.233:80${params}` : `/detect/iplayer/index.html${params}`;
 
     return (
       <iframe

@@ -185,6 +185,10 @@ export default {
       this.showLiveButton = +record.isOnline === 1;
       this.live = this.showLiveButton || false;
       this.showDialog = true;
+
+      setTimeout(() => {
+        this.play();
+      }, 30);
     }
   }
 };
