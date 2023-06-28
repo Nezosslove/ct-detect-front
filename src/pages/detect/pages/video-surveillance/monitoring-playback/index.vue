@@ -32,6 +32,7 @@
 import Player from '@/components/player';
 import { CameraManagementService } from '@/api/video-surveillance/camera-management';
 import api from '@/api/safe_manage/field_plan/index.js';
+import dataRetrunApi from '@/api/instruments-equipment/data-return-record/index.js';
 
 export default {
   name: 'index',
@@ -67,6 +68,8 @@ export default {
     init () {
       if (this.entry === 'fieldPlan') {
         this.getChannelTree2(this.id);
+      } else if (this.entry === 'dataReturn') {
+        this.getChannelTree3(this.id);
       } else {
         this.getChannelTree();
       }
@@ -151,6 +154,55 @@ export default {
                   item.disabled = true;
                   item.channelManagerList = [];
                 }
+              }
+
+              run(item.channelManagerList, item);
+            });
+          };
+
+          run(videoRecorderManagerList);
+
+          this.dataSource = videoRecorderManagerList;
+        }
+      } catch (e) {}
+    },
+
+    async getChannelTree3 (id) {
+      this.cacheChannels = {};
+      this.treeItems = [];
+
+      try {
+        const { data } = await dataRetrunApi.playback({ id });
+
+        if (data.code === 200) {
+          const { videoRecorderManagerList } = data.data;
+          const run = (data, parent) => {
+            if (!data) {
+              return;
+            }
+
+            data.forEach(item => {
+              if (parent) {
+                item.text = item.channelName;
+                item.isChannel = true;
+                this.cacheChannels[item.id] = this.serialize({
+                  ...parent,
+                  id: item.id,
+                  ipAddress: item.ipAddress,
+                  channelCode: item.channelCode,
+                  channelName: item.channelName,
+                  title: `${parent.name} ${item.channelName}`
+                });
+              } else {
+                item.text = item.name;
+
+                if (+item.isOnline === 0) {
+                  item.channelManagerList = [];
+                }
+              }
+
+              if (+item.isOnline === 0) {
+                item.disabled = true;
               }
 
               run(item.channelManagerList, item);

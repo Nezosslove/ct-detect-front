@@ -46,6 +46,10 @@
           <el-col :span="12">
             <el-form-item label="作业地点定位：" prop="longitude">
               <ProxyButton v-if="!disabled" @click="doPlace">选 择</ProxyButton>
+              <div>
+                <span class="mr-16">经度：{{ formData.longitude }}</span>
+                <span>纬度：{{ formData.latitude }}</span>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="12">

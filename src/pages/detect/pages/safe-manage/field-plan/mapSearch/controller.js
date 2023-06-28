@@ -1,6 +1,6 @@
 // import api from '@/api/safe_manage/field_plan/index.js';
 import { fetchMapSDK, useMapUtil, mapLocalSearch } from '@/common/js/fetchMapSDK.js';
-import { validateRequired } from '@/common/js/shared';
+// import { validateRequired } from '@/common/js/shared';
 export default {
   data () {
     this.defaultCenter = { lng: 113.289381, lat: 23.053098 };
@@ -14,13 +14,13 @@ export default {
     rules () {
       return {
         address: [
-          validateRequired(['change', 'blur'])
+          // validateRequired(['change', 'blur'])
         ]
       };
     }
   },
-  mounted () {
-    fetchMapSDK().then(MapUtil => {
+  async mounted () {
+    await fetchMapSDK().then(MapUtil => {
       // const _self = this;
       const map = this._map = new MapUtil.Map('mapContainer');
 
