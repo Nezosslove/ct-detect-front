@@ -24,25 +24,6 @@
     return isDef(val) && IPRegex.test(val)
   }
 
-  window.getURLParams = function getURLParams () {
-    const obj = {}
-    let url = window.location.search
-
-    if (url.indexOf('?') === -1) {
-      return obj
-    }
-
-    url = url.slice(1).split('&')
-
-    for (let i = 0; i < url.length; i++) {
-      const array = url[i].split('=')
-
-      obj[array[0]] = decodeURI(array[1])
-    }
-
-    return obj
-  }
-
   const isFullScreen = () => (document.fullscreen || document.webkitIsFullScreen || document.mozFullScreen || false)
 
   function mitt (all) {
@@ -306,7 +287,6 @@
 
         _$iWndIndex = 0
 
-        // WINDOW_COUNT
         WebVideoCtrl.I_InitPlugin(options.szWidth, options.szHeight, {
           szColorProperty: 'plugin-background:242424; sub-background:242424; sub-border:595959; sub-border-select:1788F1',
           iPackageType: 2,
@@ -329,6 +309,7 @@
 
       /** 登录设备 */
       login (iWndIndex, { szIP, iProtocol, iPort, szUserName, szPassword, szDeviceIdentify }, callback) {
+        const that = this
         const iRet = WebVideoCtrl.I_Login(szIP, iProtocol || 1, iPort, szUserName, szPassword, {
           success () {
             _$szDeviceIdentifyList.add(szDeviceIdentify)
@@ -386,9 +367,13 @@
 
       /** 获取通道 */
       getChannelInfo (szDeviceIdentify) {
+        const channels = []
+
         function addChannel (type, id, name, bZero) {
-          console.log(type, id, name, bZero)
+          channels.push({ type, id, name, bZero })
         }
+
+        console.log(channels)
 
         /** 模拟通道 */
         WebVideoCtrl.I_GetAnalogChannelInfo(szDeviceIdentify, {
@@ -472,6 +457,8 @@
           deviceInfo.devicePort = parseInt(oPort.iDevicePort, 10)
           deviceInfo.rtspPort = parseInt(oPort.iRtspPort, 10)
 
+          console.log(deviceInfo)
+
           print(function () {
             return szDeviceIdentify + ' 获取端口成功！'
           })
@@ -487,6 +474,14 @@
 
         const startRealPlay = function () {
           const { iRtspPort, iStreamType, iChannelID, bZeroChannel, szDeviceIdentify } = videoOptions
+
+          console.log({
+            iWndIndex,
+            iRtspPort,
+            iStreamType,
+            iChannelID,
+            bZeroChannel,
+          })
 
           WebVideoCtrl.I_StartRealPlay(szDeviceIdentify, {
             iWndIndex,
@@ -2207,12 +2202,28 @@
     }
   }
 
-  const LOCATION_URL_PARAMS =  getURLParams()
-  const LIVE = LOCATION_URL_PARAMS.live !== '0'
-  const iWndowType = LOCATION_URL_PARAMS.iWndowType
-  const showTitle = LOCATION_URL_PARAMS.showTitle !== '0'
-  const isMobile = LOCATION_URL_PARAMS.mobile === '1'
+  const LIVE = __STATIC_LOCAL_STATES__.isLive
+  const iWndowType = __STATIC_LOCAL_STATES__.iWndowType
+  const showTitle = __STATIC_LOCAL_STATES__.showTitle
+  const isMobile = __STATIC_LOCAL_STATES__.isMobile
   let iPlayerUtils = null
+
+  function getCookie () {
+    const decodedCookie = decodeURIComponent(document.cookie)
+    const obj = {}
+
+    decodedCookie.split(';').forEach(function (item) {
+      const array = item.split('=')
+
+      obj[array[0].trim()] = array[1]
+    })
+
+    return obj
+  }
+
+  function removeCookie (name) {
+    document.cookie = name + '=; -1; path=/'
+  }
 
   $(function () {
     const controlListCache = []
@@ -2229,7 +2240,7 @@
         $('#iPlayer_unsupported').html(`<span>${msg}</span>`).show()
       },
       cbInitPluginComplete: function () {
-        createVideoControls(__LOCAL_CACHE__.playList)
+        createVideoControls(__STATIC_LOCAL_STATES__.playList)
       }
     })
 
