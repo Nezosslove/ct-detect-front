@@ -9,7 +9,38 @@
     <link type="text/css" rel="stylesheet" href="./style.css" />
     <script>
         ;(function () {
-            const __LOCAL_CACHE__ = window.__LOCAL_CACHE__ = {
+            window.getSearchURLParams = function getSearchURLParams (url) {
+                const obj = {}
+
+                if (url.indexOf('?') === -1) {
+                    return obj
+                }
+
+                url = url.slice(1).split('&')
+
+                for (let i = 0; i < url.length; i++) {
+                    const array = url[i].split('=')
+
+                    obj[array[0]] = decodeURI(array[1])
+                }
+
+                return obj
+            }
+
+            const searchParams = getSearchURLParams(window.location.search)
+
+            searchParams.manufactor = searchParams.manufactor || 'hk'
+            searchParams.isLive = searchParams.live !== '0'
+            searchParams.iWndowType = +searchParams.iWndowType
+            searchParams.showTitle = searchParams.showTitle !== '0'
+            searchParams.isMobile = searchParams.mobile === '1'
+
+            const __STATIC_LOCAL_STATES__ = window.__STATIC_LOCAL_STATES__ = {
+                manufacturer: searchParams.manufacturer || 'hk',
+                isLive: searchParams.live !== '0',
+                iWndowType: +searchParams.iWndowType,
+                showTitle: searchParams.showTitle !== '0',
+                isMobile: searchParams.mobile === '1',
                 playList: []
             }
 
@@ -18,8 +49,8 @@
 
                 switch (data.command) {
                     case 'play':
-                        if ((__LOCAL_CACHE__.playList = data.params || []).length) {
-                            window.createVideoControls && window.createVideoControls(__LOCAL_CACHE__.playList)
+                        if ((__STATIC_LOCAL_STATES__.playList = data.params || []).length) {
+                            window.createVideoControls && window.createVideoControls(__STATIC_LOCAL_STATES__.playList)
                         }
                         break
                 }
@@ -251,10 +282,10 @@
     </div>
 </script>
 </body>
-<script src="./codebase/jquery-3.6.0.min.js"></script>
-<script src="./codebase/encryption/AES.js"></script>
-<script src="./codebase/encryption/cryptico.min.js"></script>
-<script src="./codebase/encryption/crypto-3.1.2.min.js"></script>
-<script src="./codebase/webVideoCtrl.js"></script>
+<script src="./jquery-3.6.0.min.js"></script>
+<script src="./hkplayer/encryption/AES.js"></script>
+<script src="./hkplayer/encryption/cryptico.min.js"></script>
+<script src="./hkplayer/encryption/crypto-3.1.2.min.js"></script>
+<script src="./hkplayer/webVideoCtrl.js"></script>
 <script src="./index.js"></script>
 </html>
