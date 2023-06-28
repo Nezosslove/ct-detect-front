@@ -114,7 +114,8 @@ export default {
         sortColumn,
         sortOrder
       } = query;
-      const { startDate, endDate, other } = this.searchForm;
+
+      const { startDate, endDate, ...other } = this.searchForm;
       try {
         const { data } = await api.listJson({
           pageSize,
