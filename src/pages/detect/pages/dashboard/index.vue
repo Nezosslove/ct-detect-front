@@ -426,6 +426,8 @@ export default {
             labList: null
           }));
 
+          console.log('tableList', tableList);
+
           this.renderMapChart(this.labSourceData);
         }
       } catch (e) {}
