@@ -18,7 +18,7 @@ export default {
 
   data () {
     return {
-      //
+      timestamp: Date.now()
     };
   },
 
@@ -44,6 +44,10 @@ export default {
         return;
       }
 
+      if (+this.iWndowType === 1) {
+        this.timestamp = Date.now();
+      }
+
       setTimeout(() => {
         if (!this.loaded) {
           return;
@@ -63,7 +67,7 @@ export default {
   },
 
   render (h) {
-    const params = `?iWndowType=${this.iWndowType}&live=${Number(this.live)}&showTitle=${Number(this.showTitle)}`;
+    const params = `?iWndowType=${this.iWndowType}&live=${Number(this.live)}&showTitle=${Number(this.showTitle)}&timestamp=${this.timestamp}`;
     const url = process.env.NODE_ENV === 'development' ? `http://192.1.40.233:80${params}` : `/detect/iplayer/index.html${params}`;
 
     return (

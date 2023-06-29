@@ -2221,10 +2221,6 @@
     return obj
   }
 
-  function removeCookie (name) {
-    document.cookie = name + '=; -1; path=/'
-  }
-
   $(function () {
     const controlListCache = []
     const template = $('#iPlayer_template').html()

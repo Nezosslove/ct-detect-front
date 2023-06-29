@@ -87,7 +87,9 @@
                   @click="toggleVideo(item, index)"
                 >
                   <header>
-                    <span><svg-icon :size="16" icon-class="camera" /></span>
+                    <span :style="{ color: +item.isOnline === 1 ? '#1C7C0F' : '#B51E1E' }">
+                      <svg-icon :size="16" icon-class="camera" />
+                    </span>
                     <span :title="item.channelName">{{ item.channelName }}</span>
                   </header>
                   <div :class="['vs-video__list__item-thumbnail', playVideoIndex === index && 'is-active']"></div>
@@ -454,11 +456,20 @@ export default {
 
     /** 视频列表 */
     async getVideoList (lab) {
-      this.playVideoIndex = 0;
+      const findOnlineVideo = () => {
+        const index = this.videoList.findIndex(item => +item.isOnline === 1);
+
+        if (index > -1) {
+          this.playVideoIndex = index;
+          this.play(this.videoList[index]);
+        } else {
+          this.playVideoIndex = 0;
+        }
+      };
 
       if (lab.labList) {
         this.videoList = Object.freeze(lab.labList);
-        this.play(lab);
+        findOnlineVideo();
         return;
       }
 
@@ -471,9 +482,7 @@ export default {
           lab.labList = data.data.tableList || [];
           this.videoList = lab.labList;
 
-          if (this.videoList.length) {
-            this.play(this.videoList[0]);
-          }
+          findOnlineVideo();
         }
       } catch (e) {}
     },
@@ -731,9 +740,11 @@ export default {
     },
 
     renderDetectMdbDataChart ({ xData, detectMdbData, xDataType, yDataType }) {
-      if (!this.detectDataChart) {
-        this.detectDataChart = echarts.init(this.$refs.detectData);
+      if (this.detectDataChart) {
+        this.detectDataChart.dispose();
       }
+
+      this.detectDataChart = echarts.init(this.$refs.detectData);
 
       const series = [];
 
@@ -990,7 +1001,7 @@ export default {
 
       this.$nextTick(() => {
         this.$refs.iPlayer.play([{
-          szIP: record.ipAddress,
+          szIP: record.ip,
           iPort: record.port,
           szUserName: record.userName,
           szPassword: record.password,
