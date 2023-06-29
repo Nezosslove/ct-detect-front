@@ -157,7 +157,7 @@
                   v-for="(row, index) of dataReturnRecordList"
                   :key="row.id"
                   :class="['vs-tb__row', index === activeRowIndex && 'is-active']"
-                  @click="handleShowDetectMdbData(row.id, index)"
+                  @click="handleShowDetectMdbDataClick(row.id, index)"
                 >
                   <div class="vs-tb__cell" v-for="col of detectTaskColumns" :key="col.prop" :title="row[col.prop]">
                     {{ row[col.prop] }}
@@ -362,9 +362,21 @@ export default {
     },
 
     resize () {
-      if (this.mapChart) {
-        this.mapChart.resize();
-      }
+      clearTimeout(this.chartTimer);
+
+      this.chartTimer = setTimeout(() => {
+        if (this.percentChart) {
+          this.percentChart.resize();
+        }
+
+        if (this.taskNumberChart) {
+          this.taskNumberChart.resize();
+        }
+
+        if (this.mapChart) {
+          this.mapChart.resize();
+        }
+      }, 60);
     },
 
     async getDashboardConfig () {
@@ -493,9 +505,27 @@ export default {
       } catch (e) {}
     },
 
-    handleShowDetectMdbData (dataReturnRecordId, index) {
+    handleShowDetectMdbDataClick (dataReturnRecordId, index) {
+      this.showDetectMdbData(dataReturnRecordId, index);
+      this.autoRunDataReturnRecord();
+    },
+
+    showDetectMdbData (dataReturnRecordId, index) {
       this.activeRowIndex = index;
       this.getDetectMdbData(dataReturnRecordId);
+    },
+
+    autoRunDataReturnRecord () {
+      const dataReturnRecordList = this.dataReturnRecordList;
+
+      clearInterval(this._detectMdbDataTimer);
+
+      if (dataReturnRecordList.length > 1) {
+        this._detectMdbDataTimer = setInterval(() => {
+          this.activeRowIndex = (this.activeRowIndex + 1) % dataReturnRecordList.length;
+          this.showDetectMdbData(dataReturnRecordList[this.activeRowIndex].id, this.activeRowIndex);
+        }, 1000 * 3);
+      }
     },
 
     async getDataReturnRecord (deptId) {
@@ -517,15 +547,10 @@ export default {
           this.dataReturnRecordList = _dataReturnRecordList;
 
           if (_dataReturnRecordList.length) {
-            this.handleShowDetectMdbData(_dataReturnRecordList[0].id, 0);
+            this.showDetectMdbData(_dataReturnRecordList[0].id, 0);
           }
 
-          if (_dataReturnRecordList.length > 1) {
-            this._detectMdbDataTimer = setInterval(() => {
-              this.activeRowIndex = (this.activeRowIndex + 1) % _dataReturnRecordList.length;
-              this.handleShowDetectMdbData(_dataReturnRecordList[0] ? _dataReturnRecordList[0].id : '', this.activeRowIndex);
-            }, 1000 * 3);
-          }
+          this.autoRunDataReturnRecord();
         }
       } catch (e) {}
     },
@@ -746,27 +771,9 @@ export default {
     },
 
     renderDetectMdbDataChart ({ xData, detectMdbData, xDataType, yDataType }) {
-      if (this.detectDataChart) {
-        this.detectDataChart.dispose();
+      if (!this.detectDataChart) {
+        this.detectDataChart = echarts.init(this.$refs.detectData);
       }
-
-      this.detectDataChart = echarts.init(this.$refs.detectData);
-
-      const series = [];
-
-      Object.values(detectMdbData).forEach((item) => {
-        series.push({
-          type: 'line',
-          symbol: 'none',
-          smooth: true,
-          lineStyle: {
-            width: 1,
-            color: '#fff'
-          },
-          connectNulls: true,
-          data: item.yData
-        });
-      });
 
       const options = {
         grid: {
@@ -821,10 +828,22 @@ export default {
             }
           }
         },
-        series
+        series: Object.values(detectMdbData).map((item) => {
+          return {
+            type: 'line',
+            symbol: 'none',
+            smooth: true,
+            lineStyle: {
+              width: 1,
+              color: '#fff'
+            },
+            connectNulls: true,
+            data: item.yData
+          };
+        })
       };
 
-      this.detectDataChart.setOption(options);
+      this.detectDataChart.setOption(options, true);
     },
 
     clearTooltipTimer () {
