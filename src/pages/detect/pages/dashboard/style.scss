@@ -11,6 +11,7 @@ $design-width: 1920;
   background-color: #011526;
   box-sizing: border-box;
   overflow: auto;
+  user-select: none;
 
   .vs-gradient-outline {
     position: relative;
