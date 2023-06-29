@@ -71,8 +71,20 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="品牌型号：" prop="brandModel">
-              <el-input v-model="formData.brandModel" :disabled="disabled" maxlength="50"></el-input>
+            <el-form-item label="品牌：" prop="brandModel">
+              <el-select v-model="formData.brandModel" :disabled="disabled" clearable>
+                <el-option
+                  v-for="type in brandModelList"
+                  :label="type.displayName"
+                  :value="type.displayValue"
+                  :key="type.displayValue"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="型号：" prop="modelNumber">
+              <el-input v-model="formData.modelNumber" :disabled="disabled" maxlength="50"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
