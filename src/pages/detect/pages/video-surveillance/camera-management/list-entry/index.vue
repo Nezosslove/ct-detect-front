@@ -31,7 +31,10 @@
             <el-input v-model="searchForm.ip" placeholder="IP地址" />
           </el-form-item>
           <el-form-item class="mb--0" prop="brandModel">
-            <el-input v-model="searchForm.brandModel" placeholder="品牌型号" />
+            <el-input v-model="searchForm.brandModel" placeholder="品牌" />
+          </el-form-item>
+          <el-form-item class="mb--0" prop="modelNumber">
+            <el-input v-model="searchForm.modelNumber" placeholder="型号" />
           </el-form-item>
           <el-form-item class="mb--0">
             <ProxyButton :code="$ActionTypes.RESET" @click="handleActions" />
