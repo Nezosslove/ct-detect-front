@@ -437,12 +437,23 @@ $design-width: 1920;
           }
 
           &-thumbnail {
+            display: flex;
+            justify-content: center;
+            align-items: center;
             height: 50px;
-            background-color: #1a1a1c;
+            font-size: 12px;
+            background-image: url("./img/no_playing.svg");
+            background-position: center center;
+            background-size: cover;
             margin-top: 4px;
 
+            &.is-offline {
+              color: red;
+              background: #000000;
+            }
+
             &.is-active {
-              box-shadow: inset 0 0 0 1px rgb(23, 136, 241);
+              background-image: url("./img/playing.svg");
             }
           }
         }

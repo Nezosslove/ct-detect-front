@@ -73,7 +73,7 @@
           <div class="vs-video-wrapper">
             <div class="vs-video__inner">
               <div class="vs-video__head">
-                <svg-icon :size="30" icon-class="camera" />
+                <svg-icon :size="30" icon-class="camera" style="color: #51D1FF" />
                 <span>{{ monitorInfo.name }}</span>
               </div>
               <div class="vs-video__player" style="overflow: hidden;">
@@ -87,12 +87,18 @@
                   @click="toggleVideo(item, index)"
                 >
                   <header>
-                    <span :style="{ color: +item.isOnline === 1 ? '#1C7C0F' : '#B51E1E' }">
+                    <span style="color: #51D1FF">
                       <svg-icon :size="16" icon-class="camera" />
                     </span>
                     <span :title="item.channelName">{{ item.channelName }}</span>
                   </header>
-                  <div :class="['vs-video__list__item-thumbnail', playVideoIndex === index && 'is-active']"></div>
+                  <div :class="[
+                    'vs-video__list__item-thumbnail',
+                    playVideoIndex === index && 'is-active',
+                    item.isOnline !== '1' && 'is-offline'
+                  ]">
+                    <span v-if="item.isOnline !== '1'">设备离线</span>
+                  </div>
                 </div>
               </div>
             </div>
