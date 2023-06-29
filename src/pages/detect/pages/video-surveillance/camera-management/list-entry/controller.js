@@ -49,7 +49,12 @@ export default {
         },
         {
           prop: 'brandModel',
-          label: '品牌型号',
+          label: '品牌',
+          minWidth: 160
+        },
+        {
+          prop: 'modelNumber',
+          label: '型号',
           minWidth: 160
         },
         {
@@ -99,7 +104,8 @@ export default {
         laboratoryManagerName: '',
         name: '',
         ip: '',
-        brandModel: ''
+        brandModel: '',
+        modelNumber: ''
       },
       selection: [],
       showDialog: false,
