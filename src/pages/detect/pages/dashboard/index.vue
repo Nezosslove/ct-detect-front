@@ -18,7 +18,7 @@
           <div v-for="item of maternal" class="maternal-list__item" :key="item.title">
             <h4 class="maternal-list__item-title">{{ item.title }}</h4>
             <div class="maternal-list__item-content">
-              <svg-icon :size="64" :icon-class="item.icon" fill="currentColor" />
+              <svg-icon :size="56" :icon-class="item.icon" fill="currentColor" />
               <span class="maternal-list__item-value">
                 <span>{{ item.value }}</span>
                 <i>{{ item.unit }}</i>
@@ -61,6 +61,9 @@
           <div ref="mapChart" style="width: 100%; height: 100%;"></div>
         </div>
         <div class="vs-bd__bottom">
+          <span class="vs-message-button">
+            <svg-icon :size="30" icon-class="tips" title="动态信息提示" />
+          </span>
           <div class="vs-message">
             <div class="vs-message__title">
               <svg-icon :size="30" icon-class="tips" /> 动态信息提示
@@ -84,7 +87,9 @@
                   @click="toggleVideo(item, index)"
                 >
                   <header>
-                    <span><svg-icon :size="16" icon-class="camera" /></span>
+                    <span :style="{ color: +item.isOnline === 1 ? '#1C7C0F' : '#B51E1E' }">
+                      <svg-icon :size="16" icon-class="camera" />
+                    </span>
                     <span :title="item.channelName">{{ item.channelName }}</span>
                   </header>
                   <div :class="['vs-video__list__item-thumbnail', playVideoIndex === index && 'is-active']"></div>
@@ -111,11 +116,11 @@
               <div v-for="item of laboratoryCountInfo" class="laboratory-info-list__item" :key="item.title">
                 <div class="laboratory-info-list__item-content">
                   <svg-icon :size="22" :icon-class="item.icon" fill="currentColor" />
-                  <span class="laboratory-info-list__item-value">
+                  <span class="laboratory-info-list__item-value" :title="item.value">
                     {{ item.value }}
                   </span>
                 </div>
-                <h4 class="laboratory-info-list__item-title">{{ item.title }}</h4>
+                <h4 class="laboratory-info-list__item-title" :title="item.title">{{ item.title }}</h4>
               </div>
             </div>
           </div>
@@ -325,10 +330,15 @@ export default {
       this.today = getDate();
       this.getWeather();
     }, 60 * 1000);
+
+    window.addEventListener('resize', this.resize, false);
   },
 
   beforeDestroy () {
     this.clearTimer();
+    clearTimeout(this._detectMdbDataTimer);
+    this.clearTooltipTimer();
+    window.removeEventListener('resize', this.resize, false);
   },
 
   methods: {
@@ -343,6 +353,12 @@ export default {
       this.getDashboardConfig().finally(() => {
         initGetData();
       });
+    },
+
+    resize () {
+      if (this.mapChart) {
+        this.mapChart.resize();
+      }
     },
 
     async getDashboardConfig () {
@@ -440,11 +456,20 @@ export default {
 
     /** 视频列表 */
     async getVideoList (lab) {
-      this.playVideoIndex = 0;
+      const findOnlineVideo = () => {
+        const index = this.videoList.findIndex(item => +item.isOnline === 1);
+
+        if (index > -1) {
+          this.playVideoIndex = index;
+          this.play(this.videoList[index]);
+        } else {
+          this.playVideoIndex = 0;
+        }
+      };
 
       if (lab.labList) {
         this.videoList = Object.freeze(lab.labList);
-        this.play(lab);
+        findOnlineVideo();
         return;
       }
 
@@ -457,9 +482,7 @@ export default {
           lab.labList = data.data.tableList || [];
           this.videoList = lab.labList;
 
-          if (this.videoList.length) {
-            this.play(this.videoList[0]);
-          }
+          findOnlineVideo();
         }
       } catch (e) {}
     },
@@ -470,6 +493,13 @@ export default {
     },
 
     async getDataReturnRecord (deptId) {
+      clearTimeout(this._detectMdbDataTimer);
+
+      if (this.detectDataChart) {
+        this.detectDataChart.dispose();
+        this.detectDataChart = null;
+      }
+
       try {
         const { data } = await DashboardAPI.getDataReturnRecord({ deptId });
 
@@ -479,7 +509,17 @@ export default {
 
           this.renderTaskNumberChart(dataReturnRecordNum);
           this.dataReturnRecordList = _dataReturnRecordList;
-          this.handleShowDetectMdbData(_dataReturnRecordList[0] ? _dataReturnRecordList[0].id : '', 0);
+
+          if (_dataReturnRecordList.length) {
+            this.handleShowDetectMdbData(_dataReturnRecordList[0].id, 0);
+          }
+
+          if (_dataReturnRecordList.length > 1) {
+            this._detectMdbDataTimer = setInterval(() => {
+              this.activeRowIndex = (this.activeRowIndex + 1) % _dataReturnRecordList.length;
+              this.handleShowDetectMdbData(_dataReturnRecordList[0] ? _dataReturnRecordList[0].id : '', this.activeRowIndex);
+            }, 1000 * 3);
+          }
         }
       } catch (e) {}
     },
@@ -700,9 +740,11 @@ export default {
     },
 
     renderDetectMdbDataChart ({ xData, detectMdbData, xDataType, yDataType }) {
-      if (!this.detectDataChart) {
-        this.detectDataChart = echarts.init(this.$refs.detectData);
+      if (this.detectDataChart) {
+        this.detectDataChart.dispose();
       }
+
+      this.detectDataChart = echarts.init(this.$refs.detectData);
 
       const series = [];
 
@@ -916,11 +958,19 @@ export default {
             },
             symbolSize: 16,
             itemStyle: {
-              color: 'rgba(250,226,129,1)'
+              color: 'rgb(250,226,129)'
+            },
+            label: {
+              show: true,
+              offset: [0, 24],
+              color: '#fff',
+              formatter (params) {
+                return params.data.deptName;
+              }
             },
             emphasis: {
               itemStyle: {
-                color: 'rgba(39,255,234,1)'
+                color: 'rgb(39,255,234)'
               }
             },
             data
@@ -951,7 +1001,7 @@ export default {
 
       this.$nextTick(() => {
         this.$refs.iPlayer.play([{
-          szIP: record.ipAddress,
+          szIP: record.ip,
           iPort: record.port,
           szUserName: record.userName,
           szPassword: record.password,

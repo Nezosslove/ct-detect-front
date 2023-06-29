@@ -29,12 +29,6 @@
 
             const searchParams = getSearchURLParams(window.location.search)
 
-            searchParams.manufactor = searchParams.manufactor || 'hk'
-            searchParams.isLive = searchParams.live !== '0'
-            searchParams.iWndowType = +searchParams.iWndowType
-            searchParams.showTitle = searchParams.showTitle !== '0'
-            searchParams.isMobile = searchParams.mobile === '1'
-
             const __STATIC_LOCAL_STATES__ = window.__STATIC_LOCAL_STATES__ = {
                 manufacturer: searchParams.manufacturer || 'hk',
                 isLive: searchParams.live !== '0',
