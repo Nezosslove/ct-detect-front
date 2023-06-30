@@ -373,10 +373,14 @@ export default {
           this.taskNumberChart.resize();
         }
 
+        if (this.detectDataChart) {
+          this.detectDataChart.resize();
+        }
+
         if (this.mapChart) {
           this.mapChart.resize();
         }
-      }, 60);
+      }, 100);
     },
 
     async getDashboardConfig () {
