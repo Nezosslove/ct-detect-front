@@ -31,7 +31,14 @@
             <el-input v-model="searchForm.ip" placeholder="IP地址" />
           </el-form-item>
           <el-form-item class="mb--0" prop="brandModel">
-            <el-input v-model="searchForm.brandModel" placeholder="品牌" />
+            <el-select v-model="searchForm.brandModel" clearable filterable placeholder="品牌">
+              <el-option
+                v-for="type in brandModelList"
+                :label="type.displayName"
+                :value="type.displayValue"
+                :key="type.displayValue"
+              />
+            </el-select>
           </el-form-item>
           <el-form-item class="mb--0" prop="modelNumber">
             <el-input v-model="searchForm.modelNumber" placeholder="型号" />
