@@ -67,12 +67,12 @@
           </el-col>
           <el-col v-if="!disabled" :span="12">
             <el-form-item label="密码：" prop="password">
-              <el-input v-model="formData.password" :disabled="disabled" maxlength="50"></el-input>
+              <el-input v-model="formData.password" show-password :disabled="disabled" maxlength="50"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="品牌：" prop="brandModel">
-              <el-select v-model="formData.brandModel" :disabled="disabled" clearable>
+              <el-select v-model="formData.brandModel" :disabled="disabled" filterable clearable>
                 <el-option
                   v-for="type in brandModelList"
                   :label="type.displayName"

@@ -102,11 +102,11 @@ export function validateNumeric (options) {
   };
 }
 
-const RE = /^(?![\d]+$)(?![a-zA-Z]+$)(?![^\da-zA-Z]+$).{6,50}$/;
+const RE = /^(?!.*\s)(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[\W_]).{8,20}$/;
 
 export function validatePassword (rule, value, callback) {
   if (value && !RE.test(value)) {
-    callback(new Error('请输入6~50个数字和字符的组合，区分大小写！'));
+    callback(new Error('8-20位字符，需包括大写字母、小写字母、数字、符号'));
   } else {
     callback();
   }
