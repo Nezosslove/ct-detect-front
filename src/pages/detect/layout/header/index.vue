@@ -37,13 +37,13 @@
             size="small"
           >
             <el-form-item label="原密码：" prop="originPassword">
-              <el-input v-model="formData.originPassword" maxlength="50" placeholder="6-50个数字和字符的组合，区分大小写"></el-input>
+              <el-input v-model="formData.originPassword" show-password maxlength="20" placeholder="请输入"></el-input>
             </el-form-item>
             <el-form-item label="新密码：" prop="newPassword">
-              <el-input v-model="formData.newPassword" maxlength="50" placeholder="6-50个数字和字符的组合，区分大小写"></el-input>
+              <el-input v-model="formData.newPassword" show-password maxlength="20" placeholder="8-20位字符，需包括大写字母、小写字母、数字、符号"></el-input>
             </el-form-item>
             <el-form-item label="确认新密码：" prop="confirmPassword">
-              <el-input v-model="formData.confirmPassword" maxlength="50" placeholder="再次输入新密码"></el-input>
+              <el-input v-model="formData.confirmPassword" show-password maxlength="20" placeholder="再次输入新密码"></el-input>
             </el-form-item>
           </el-form>
         </div>
@@ -134,7 +134,7 @@ export default {
       ];
 
       return {
-        originPassword: checks,
+        originPassword: [validateRequired()],
         newPassword: checks,
         confirmPassword: checks
       };

@@ -47,7 +47,7 @@
             </el-col>
             <el-col :span="12">
               <el-form-item label="密码：" prop="channelPassword">
-                <el-input v-model="formData.channelPassword" :disabled="disabled" maxlength="50"></el-input>
+                <el-input v-model="formData.channelPassword" show-password :disabled="disabled" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
           </el-row>

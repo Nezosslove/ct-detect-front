@@ -100,6 +100,7 @@ export default {
       ]),
       actionButtons: [],
       record: {},
+      brandModelList: [],
       searchForm: {
         laboratoryManagerName: '',
         name: '',
@@ -171,11 +172,13 @@ export default {
         });
 
         if (data.code === 200) {
-          const { operateBtn, codeStreamList, tableList } = data.data;
+          const { operateBtn, codeStreamList, brandModelList, tableList } = data.data;
           const map = (codeStreamList || []).reduce((total, curr) => {
             total[curr.displayValue] = curr.displayName;
             return total;
           }, Object.create(null));
+
+          this.brandModelList = brandModelList || [];
 
           tableList.forEach(item => {
             item._codeStream = map[item.codeStream] || map[item.codeStream];

@@ -15,7 +15,7 @@
           <el-row :gutter="24">
             <el-col :span="12">
               <el-form-item label="密码：" prop="password">
-                <el-input v-model="formData.password" maxlength="50" placeholder="6-50个数字和字符的组合，区分大小写"></el-input>
+                <el-input v-model="formData.password" show-password maxlength="20" placeholder="8-20位字符，需包括大写字母、小写字母、数字、符号"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -60,7 +60,7 @@
             </el-col>
             <el-col :span="12" v-if="isAddAction">
               <el-form-item label="密码：" prop="password">
-                <el-input v-model="formData.password" maxlength="50" :disabled="disabled" placeholder="6-50个数字和字符的组合，区分大小写"></el-input>
+                <el-input v-model="formData.password" show-password maxlength="20" :disabled="disabled" placeholder="8-20位字符，需包括大写字母、小写字母、数字、符号"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
