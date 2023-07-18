@@ -49,7 +49,12 @@ export default {
         },
         {
           prop: 'brandModel',
-          label: '品牌型号',
+          label: '品牌',
+          minWidth: 160
+        },
+        {
+          prop: 'modelNumber',
+          label: '型号',
           minWidth: 160
         },
         {
@@ -95,11 +100,13 @@ export default {
       ]),
       actionButtons: [],
       record: {},
+      brandModelList: [],
       searchForm: {
         laboratoryManagerName: '',
         name: '',
         ip: '',
-        brandModel: ''
+        brandModel: '',
+        modelNumber: ''
       },
       selection: [],
       showDialog: false,
@@ -165,11 +172,13 @@ export default {
         });
 
         if (data.code === 200) {
-          const { operateBtn, codeStreamList, tableList } = data.data;
+          const { operateBtn, codeStreamList, brandModelList, tableList } = data.data;
           const map = (codeStreamList || []).reduce((total, curr) => {
             total[curr.displayValue] = curr.displayName;
             return total;
           }, Object.create(null));
+
+          this.brandModelList = brandModelList || [];
 
           tableList.forEach(item => {
             item._codeStream = map[item.codeStream] || map[item.codeStream];
