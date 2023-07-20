@@ -77,7 +77,7 @@
                 <span>{{ monitorInfo.name }}</span>
               </div>
               <div class="vs-video__player" style="overflow: hidden;">
-                <Player ref="iPlayer" live :showTitle="false" style="height: 100%;" />
+                <Player ref="iPlayer" live :showHeader="false" style="height: 100%;" />
               </div>
               <div class="vs-video__list">
                 <div
@@ -1030,16 +1030,7 @@ export default {
 
       this.$nextTick(() => {
         this.$refs.iPlayer.play([{
-          szIP: record.ip,
-          iPort: record.port,
-          szUserName: record.userName,
-          szPassword: record.password,
-          iStreamType: record.codeStream,
-          iChannelID: record.channelCode,
-          iChannelName: record.channelName,
-          bZeroChannel: record.zeroChannel,
-          iRtspPort: record.rtspPort,
-          iDevicePort: record.devicePort
+          id: record.id
         }]);
       });
     },

@@ -210,17 +210,7 @@ export default {
     serialize (record) {
       return {
         title: record.title,
-        id: record.id,
-        szIP: record.ip,
-        iPort: record.port,
-        szUserName: record.userName,
-        szPassword: record.password,
-        iStreamType: record.codeStream,
-        iChannelID: record.channelCode,
-        iChannelName: record.channelName,
-        bZeroChannel: record.zeroChannel,
-        iRtspPort: record.rtspPort,
-        iDevicePort: record.devicePort
+        id: record.id
       };
     },
 

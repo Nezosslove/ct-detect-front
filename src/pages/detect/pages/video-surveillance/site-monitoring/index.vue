@@ -163,16 +163,7 @@ export default {
       this.$nextTick(() => {
         this.$refs.iPlayer.play([{
           title: `${data.videoRecorderManagerName} ${record.channelName}`,
-          szIP: record.ip,
-          iPort: record.port,
-          szUserName: record.userName,
-          szPassword: record.password,
-          iStreamType: record.codeStream,
-          iChannelID: record.channelCode,
-          iChannelName: record.channelName,
-          bZeroChannel: record.zeroChannel || false,
-          iRtspPort: record.rtspPort,
-          iDevicePort: record.devicePort
+          id: record.id
         }]);
       });
     },

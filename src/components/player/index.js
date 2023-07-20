@@ -1,3 +1,15 @@
+import { getToken } from '@/common/js/auth';
+
+const obj2Str = obj => {
+  const array = [];
+
+  Object.keys(obj).forEach(key => {
+    array.push(`${key}=${obj[key]}`);
+  });
+
+  return array.join('&');
+};
+
 export default {
   name: 'iPlayer',
 
@@ -6,7 +18,7 @@ export default {
       type: Boolean,
       default: true
     },
-    showTitle: {
+    showHeader: {
       type: Boolean,
       default: true
     },
@@ -67,8 +79,17 @@ export default {
   },
 
   render (h) {
-    const params = `?iWndowType=${this.iWndowType}&live=${Number(this.live)}&showTitle=${Number(this.showTitle)}&timestamp=${this.timestamp}`;
-    const url = process.env.NODE_ENV === 'development' ? `http://192.1.40.233:80${params}` : `/detect/iplayer/index.html${params}`;
+    const dev = process.env.NODE_ENV === 'development';
+    const obj = {
+      dev: Number(dev),
+      token: `CTtoken ${getToken()}`,
+      windowType: this.iWndowType,
+      playback: Number(!this.live),
+      showHeader: Number(this.showHeader),
+      timestamp: this.timestamp
+    };
+    const params = obj2Str(obj);
+    const url = dev ? `/iplayer/index.html?${params}` : `/detect/iplayer/index.html?${params}`;
 
     return (
       <iframe
