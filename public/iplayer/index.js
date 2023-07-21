@@ -7,8 +7,10 @@
     const [method, path] = url.split(/\s+/)
 
     return new Promise((resolve) => {
+      const ip = __DEV__ ? 'http://192.1.80.36:30701/api' : ''
+
       $.ajax({
-        url: `http://192.1.80.36:30701/api/${path}`,
+        url: `${ip}/${path}`,
         method,
         data: params,
         headers: {
@@ -638,7 +640,7 @@
       player = new WebVideoSDK({
         decoder: './sdk/decoder.js',
         container: $iPlayerVideo.get(0),
-        videoBuffer: 0,
+        videoBuffer: 0.1,
         isResize: false,
         text: "",
         loadingText: "加载中",
@@ -646,6 +648,8 @@
         forceNoOffscreen: true,
         isNotMute: false,
         isFlv: true,
+        timeout: 10,
+        useMSE: false,
       })
 
       if (__PLAYBACK__) {
@@ -653,8 +657,6 @@
           iPlayerProgressBar.running(ts)
         })
       }
-
-      console.log(player)
     }
 
     function getPlayerButton (action) {
