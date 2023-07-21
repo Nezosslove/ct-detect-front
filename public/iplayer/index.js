@@ -657,6 +657,15 @@
           iPlayerProgressBar.running(ts)
         })
       }
+
+      player.on("error", function (error) {
+        if (error === WebVideoSDK.ERROR.fetchError) {
+          //
+        } else if (error === WebVideoSDK.ERROR.webcodecsH265NotSupport) {
+          //
+        }
+        console.log('error:', error)
+      })
     }
 
     function getPlayerButton (action) {

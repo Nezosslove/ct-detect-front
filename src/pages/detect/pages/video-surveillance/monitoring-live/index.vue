@@ -2,8 +2,14 @@
   <div class="flex" style="height: 100%; min-width: 1200px; min-height: 800px;">
     <div class="flex flex-col shrink-0" style="width: 240px;">
       <div class="shrink-0 mb-16 tree-collapse-button-group">
-        <span class="el-icon-folder" @click="onExpandAll(true)"> 展开</span>
-        <span class="el-icon-folder-opened" @click="onExpandAll(false)"> 收起</span>
+        <el-dropdown @command="handleExpandLevel">
+          <span class="el-icon-folder"> 展开</span>
+          <el-dropdown-menu slot="dropdown">
+            <el-dropdown-item :command="1">第一级</el-dropdown-item>
+            <el-dropdown-item :command="2">第二级</el-dropdown-item>
+          </el-dropdown-menu>
+        </el-dropdown>
+        <span class="el-icon-folder-opened ml-16" @click="onExpandAll(false)"> 收起</span>
       </div>
       <div class="grow" style="overflow: auto;">
         <el-tree
@@ -212,6 +218,33 @@ export default {
         title: record.title,
         id: record.id
       };
+    },
+
+    handleExpandLevel (val) {
+      if (!this.$refs.elTree) {
+        return;
+      }
+
+      const level = +val;
+      const nodes = this.$refs.elTree.store._getAllNodes();
+
+      nodes.forEach(item => {
+        if (item.childNodes.length && item.level > level + 1) {
+          item.collapse();
+        }
+      });
+
+      nodes.forEach(item => {
+        if (item.level === level) {
+          if (item.parent) {
+            item.parent.expand();
+          }
+
+          if (item.childNodes.length) {
+            item.expand();
+          }
+        }
+      });
     },
 
     onExpandAll (expand) {
