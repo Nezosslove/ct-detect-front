@@ -2,8 +2,14 @@
   <div class="flex" style="height: 100%;">
     <div class="flex flex-col shrink-0" style="width: 240px;">
       <div class="shrink-0 tree-collapse-button-group mb-16">
-        <span class="el-icon-folder" @click="onExpandAll(true, 2)"> 展开</span>
-        <span class="el-icon-folder-opened" @click="onExpandAll(false, 2)"> 收起</span>
+        <el-dropdown @command="handleExpandLevel">
+          <span class="el-icon-folder"> 展开</span>
+          <el-dropdown-menu slot="dropdown">
+            <el-dropdown-item :command="0">第一级</el-dropdown-item>
+            <el-dropdown-item :command="1">第二级</el-dropdown-item>
+          </el-dropdown-menu>
+        </el-dropdown>
+        <span class="el-icon-folder-opened ml-16" @click="onExpandAll(false, 2)"> 收起</span>
       </div>
       <div class="grow" style="overflow: auto;">
         <ProxyTree
@@ -117,6 +123,26 @@ export default {
           this.cameras = data.data.tableList || [];
         }
       } catch (e) {}
+    },
+
+    handleExpandLevel (val) {
+      if (!this.zTreeObj) {
+        return;
+      }
+
+      const nodes = this.zTreeObj.getNodes();
+
+      this.zTreeObj.expandAll(false);
+
+      nodes.forEach(item => {
+        this.zTreeObj.expandNode(item);
+
+        if (val === 1) {
+          (item.children || []).forEach(item => {
+            this.zTreeObj.expandNode(item, true);
+          });
+        }
+      });
     },
 
     onExpandAll (expand, flag) {
