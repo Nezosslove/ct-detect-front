@@ -58,7 +58,7 @@ import { FieldMonitoringService } from '@/api/video-surveillance/field-monitorin
 import { fetchMapSDK } from '@/common/js/fetchMapSDK';
 import Player from '@/components/player';
 
-const ZoomLevel = 17;
+const ZoomLevel = 9;
 
 export default {
   name: 'index',
