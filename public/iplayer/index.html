@@ -36,6 +36,7 @@
             }
 
             const searchParams = getSearchURLParams(window.location.search)
+            const baseURL = searchParams.baseURL
 
             Object.defineProperties(window, {
                 __DEV__: serialize(searchParams.dev === '1'),
@@ -44,10 +45,10 @@
                 __MULTI__: serialize(+(searchParams.windowType || 1)),
                 __MOBILE__: serialize(navigator.userAgent.match(/mobile/i) != null),
                 __API__: serialize({
-                    live: 'POST /back/videorecordermanager/channelmanager/common/live',
-                    playback: 'POST /back/videorecordermanager/channelmanager/common/playback',
-                    ptzControl: 'POST /back/videorecordermanager/channelmanager/common/ptzControl',
-                    search: 'POST /back/videorecordermanager/channelmanager/common/backList'
+                    live: `POST ${baseURL}/back/videorecordermanager/channelmanager/common/live`,
+                    playback: `POST ${baseURL}/back/videorecordermanager/channelmanager/common/playback`,
+                    ptzControl: `POST ${baseURL}/back/videorecordermanager/channelmanager/common/ptzControl`,
+                    search: `POST ${baseURL}/back/videorecordermanager/channelmanager/common/backList`
                 }),
             })
 
