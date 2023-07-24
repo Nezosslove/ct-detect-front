@@ -1,4 +1,5 @@
 import { getToken } from '@/common/js/auth';
+import baseURL from '@/common/js/ip';
 
 const obj2Str = obj => {
   const array = [];
@@ -83,6 +84,7 @@ export default {
     const obj = {
       dev: Number(dev),
       token: `CTtoken ${getToken()}`,
+      baseURL,
       windowType: this.iWndowType,
       playback: Number(!this.live),
       showHeader: Number(this.showHeader),
