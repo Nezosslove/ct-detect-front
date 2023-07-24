@@ -7,10 +7,8 @@
     const [method, path] = url.split(/\s+/)
 
     return new Promise((resolve) => {
-      const ip = __DEV__ ? 'http://192.1.80.36:30701/api' : ''
-
       $.ajax({
-        url: `${ip}/${path}`,
+        url: path,
         method,
         data: params,
         headers: {
