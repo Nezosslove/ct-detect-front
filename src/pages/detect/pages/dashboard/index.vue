@@ -570,11 +570,11 @@ export default {
     },
 
     setLaboratoryCountInfo (data) {
-      const { certifiedPersonNum = 0, areaCovered = 0, authorizationNum = 0 } = data || {};
+      const { certifiedPersonNum = 0, instrumentNum = 0, areaCovered = 0, authorizationNum = 0 } = data || {};
       const { laboratoryCountInfo } = this;
 
       laboratoryCountInfo[0].value = numberFormatter(certifiedPersonNum);
-      laboratoryCountInfo[1].value = numberFormatter(certifiedPersonNum);
+      laboratoryCountInfo[1].value = numberFormatter(instrumentNum);
       laboratoryCountInfo[2].value = numberFormatter(areaCovered);
       laboratoryCountInfo[3].value = numberFormatter(authorizationNum);
     },
