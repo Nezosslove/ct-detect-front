@@ -21,5 +21,17 @@ export default {
   edit: obj => get(`${constant.systemCode.back}/testdetect/boardset/edit`, obj, true),
 
   /** 保存 */
-  save: obj => postAsRequestBody(`${constant.systemCode.back}/testdetect/boardset/save`, obj, true)
+  save: obj => postAsRequestBody(`${constant.systemCode.back}/testdetect/boardset/save`, obj, true),
+
+  /** 实验任务统计 */
+  getDataReturnRecord: obj => get(`${constant.systemCode.back}/testdetect/boardset/getDataReturnRecord`, obj, true),
+
+  /** 实验数据展示 */
+  getDetectMdbData: obj => get(`${constant.systemCode.back}/testdetect/boardset/getDetectMdbData`, obj, true),
+
+  /** 获取场所信息 */
+  getLaboratoryManager: obj => get(`${constant.systemCode.back}/testdetect/boardset/getLaboratoryManager`, obj, true),
+
+  /** 获取录像机通道信息 */
+  getVideoRecorderManager: obj => get(`${constant.systemCode.back}/testdetect/boardset/getVideoRecorderManager`, obj, true)
 };

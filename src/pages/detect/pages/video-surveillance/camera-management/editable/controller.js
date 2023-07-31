@@ -14,7 +14,8 @@ export default {
       formData: {},
       isLoading: false,
       deptTree: [],
-      codeStreamList: []
+      codeStreamList: [],
+      brandModelList: []
     };
   },
   computed: {
@@ -42,6 +43,9 @@ export default {
           validateRequired()
         ],
         codeStream: [
+          validateRequired('change')
+        ],
+        brandModel: [
           validateRequired('change')
         ],
         userName: [
@@ -82,10 +86,11 @@ export default {
       }
     },
     fmtResult (result) {
-      const { deptTree, codeStreamList, entity } = result;
+      const { deptTree, codeStreamList, brandModelList, entity } = result;
 
       this.deptTree = deptTree || [];
       this.codeStreamList = codeStreamList || [];
+      this.brandModelList = brandModelList || [];
       this.formData = entity;
     },
     async doShow ({ id }) {

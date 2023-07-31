@@ -2,8 +2,14 @@
   <div class="flex" style="height: 100%;">
     <div class="flex flex-col shrink-0" style="width: 240px;">
       <div class="shrink-0 tree-collapse-button-group mb-16">
-        <span class="el-icon-folder" @click="onExpandAll(true, 2)"> 展开</span>
-        <span class="el-icon-folder-opened" @click="onExpandAll(false, 2)"> 收起</span>
+        <el-dropdown @command="handleExpandLevel">
+          <span class="el-icon-folder"> 展开</span>
+          <el-dropdown-menu slot="dropdown">
+            <el-dropdown-item :command="0">第一级</el-dropdown-item>
+            <el-dropdown-item :command="1">第二级</el-dropdown-item>
+          </el-dropdown-menu>
+        </el-dropdown>
+        <span class="el-icon-folder-opened ml-16" @click="onExpandAll(false, 2)"> 收起</span>
       </div>
       <div class="grow" style="overflow: auto;">
         <ProxyTree
@@ -20,29 +26,56 @@
       <MonitoringPlanScene
         :sessionId="sessionId"
         :defaultCameras="cameras"
+        @camera-click="handleCameraClick"
       />
     </div>
+    <ct-dialog
+      title="查看监控"
+      :visible.sync="showDialog"
+      :close-on-click-modal="false"
+      :resizable="false"
+      class="iPlayer-dialog"
+      width="960px"
+      height="650px"
+      @close="onDialogClose"
+    >
+      <div class="flex flex-col" style="height: 100%;">
+        <div class="grow">
+          <Player v-if="rendered" ref="iPlayer" :live="live" style="height: 100%;" />
+        </div>
+        <div class="shrink-0 p-16" style="background-color: #fff;">
+          <ProxyButton v-if="showLiveButton" code="live" @click="handleActions">直播</ProxyButton>
+          <ProxyButton code="playback" @click="handleActions">回放</ProxyButton>
+        </div>
+      </div>
+    </ct-dialog>
   </div>
 </template>
 
 <script>
 import MonitoringPlanScene from '@/components/monitoring-plan-scene';
-import { MonitoringPlanSettingService } from '@/api/video-surveillance/monitoring-plan-settings';
+import { SiteMonitoringService } from '@/api/video-surveillance/site-monitoring';
+import Player from '@/components/player';
 
 export default {
   name: 'index',
   components: {
-    MonitoringPlanScene
+    MonitoringPlanScene,
+    Player
   },
   data () {
     return {
+      rendered: true,
       sessionId: '',
       dataSource: [],
       cameras: [],
       setting: {},
       cameraId: '',
       cameraTypeList: [],
-      channelList: []
+      channelList: [],
+      showDialog: false,
+      live: true,
+      showLiveButton: true
     };
   },
   mounted () {
@@ -51,18 +84,10 @@ export default {
   methods: {
     async getTree (treeNodeId) {
       try {
-        const { data } = await MonitoringPlanSettingService.getTree();
+        const { data } = await SiteMonitoringService.getTree();
 
         if (data.code === 200) {
-          this.dataSource = Object.freeze((data.data.list || []).map(item => {
-            if (item.type === 'FloorAreaSetting') {
-              item._text = item.text;
-              item.text = `${item._text}（${item.flag}）`;
-            } else {
-              item._text = item.text;
-            }
-            return item;
-          }));
+          this.dataSource = Object.freeze(data.data.list || []);
 
           setTimeout(() => {
             const zTreeObj = this.zTreeObj;
@@ -92,12 +117,32 @@ export default {
 
     async getCameraChannelListSet (floorAreaSettingId) {
       try {
-        const { data } = await MonitoringPlanSettingService.getCameraChannelListSet({ floorAreaSettingId });
+        const { data } = await SiteMonitoringService.getCameraChannelListSet({ floorAreaSettingId });
 
         if (data.code === 200) {
           this.cameras = data.data.tableList || [];
         }
       } catch (e) {}
+    },
+
+    handleExpandLevel (val) {
+      if (!this.zTreeObj) {
+        return;
+      }
+
+      const nodes = this.zTreeObj.getNodes();
+
+      this.zTreeObj.expandAll(false);
+
+      nodes.forEach(item => {
+        this.zTreeObj.expandNode(item);
+
+        if (val === 1) {
+          (item.children || []).forEach(item => {
+            this.zTreeObj.expandNode(item, true);
+          });
+        }
+      });
     },
 
     onExpandAll (expand, flag) {
@@ -125,6 +170,42 @@ export default {
 
     onRegister (zTreeObj) {
       this.zTreeObj = zTreeObj;
+    },
+
+    handleActions (type) {
+      this.live = type === 'live';
+
+      this.play();
+    },
+
+    onDialogClose () {
+      //
+    },
+
+    play () {
+      const { data } = this._dataCache || {};
+      const record = data.channelManager;
+
+      this.$nextTick(() => {
+        this.$refs.iPlayer.play([{
+          title: `${data.videoRecorderManagerName} ${record.channelName}`,
+          id: record.id
+        }]);
+      });
+    },
+
+    handleCameraClick (evt, data) {
+      const record = data.channelManager;
+
+      this._dataCache = { data };
+
+      this.showLiveButton = +record.isOnline === 1;
+      this.live = this.showLiveButton || false;
+      this.showDialog = true;
+
+      setTimeout(() => {
+        this.play();
+      }, 30);
     }
   }
 };

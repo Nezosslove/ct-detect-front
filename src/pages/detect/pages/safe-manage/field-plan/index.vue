@@ -1,6 +1,16 @@
 <template>
   <section class="t-layout">
+    <div v-if="showMonitor" class="flex flex-col" style="height: 100%;">
+      <div v-show="showMonitor" class="shrink-0" style="margin-bottom: 16px;">
+        <ProxyButton code="back" @click="handleActions">返回</ProxyButton>
+      </div>
+      <div class="grow" style="overflow: auto;">
+        <MonitoringLive v-if="live" entry="fieldPlan" :id="id"/>
+        <MonitoringPlayback v-else entry="fieldPlan" :id="id" />
+      </div>
+    </div>
     <ListEntry
+      v-else
       ref="listEntry"
       @dispatch="onDispatch"
     />
@@ -22,18 +32,25 @@
 <script>
 import ListEntry from './list-entry';
 import Editable from './editable';
+import MonitoringLive from '@/pages/detect/pages/video-surveillance/monitoring-live/index.vue';
+import MonitoringPlayback from '@/pages/detect/pages/video-surveillance/monitoring-playback/index.vue';
 
 export default {
   name: 'index',
   components: {
     ListEntry,
-    Editable
+    Editable,
+    MonitoringLive,
+    MonitoringPlayback
   },
   data () {
     return {
       params: {},
       dialogTitle: '',
-      showDialog: false
+      showDialog: false,
+      showMonitor: false,
+      live: true,
+      id: ''
     };
   },
   methods: {
@@ -55,11 +72,25 @@ export default {
           this.dialogTitle = '编辑';
           this.showDialog = true;
           break;
+        case 'broadcast':
+          this.live = true;
+          this.id = record.id;
+          this.showMonitor = true;
+          break;
+        case 'playback':
+          this.live = false;
+          this.id = record.id;
+          this.showMonitor = true;
+          break;
       }
     },
     afterSave () {
       this.showDialog = false;
       this.$refs.listEntry.init();
+    },
+
+    handleActions () {
+      this.showMonitor = false;
     }
   }
 };

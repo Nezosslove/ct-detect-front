@@ -2,7 +2,8 @@ import { ChannelManagementService } from '@/api/video-surveillance/camera-manage
 
 export default {
   props: {
-    videoRecorderManagerId: String
+    videoRecorderManagerId: String,
+    videoRecorderManagerName: String
   },
   data () {
     return {
@@ -60,7 +61,7 @@ export default {
       },
       selection: [],
       showDialog: false,
-      videoURL: ''
+      live: false
     };
   },
   computed: {
@@ -99,9 +100,11 @@ export default {
           this.doReset();
           break;
         case 'broadcast':
+          this.live = true;
           this.openVideoDialog(record);
           break;
         case 'playback':
+          this.live = false;
           this.openVideoDialog(record);
           break;
       }
@@ -119,8 +122,8 @@ export default {
         const { data } = await ChannelManagementService.list({
           pageSize,
           pageNum,
-          sort: sortColumn || 'createDate',
-          direction: sortOrder || 'desc',
+          sort: sortColumn || 'channelCode',
+          direction: sortOrder || 'asc',
           videoRecorderManagerId: this.videoRecorderManagerId,
           ...this.searchForm
         });
@@ -188,7 +191,12 @@ export default {
     openVideoDialog (record) {
       this.showDialog = true;
 
-      this.getVideo(record.id);
+      this.$nextTick(() => {
+        this.$refs.iPlayer.play([{
+          id: record.id,
+          title: `${this.videoRecorderManagerName} ${record.channelName}`
+        }]);
+      });
     }
   }
 };

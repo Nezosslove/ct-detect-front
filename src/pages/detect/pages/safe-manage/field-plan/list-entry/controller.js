@@ -77,7 +77,7 @@ export default {
           label: '操作',
           align: 'right',
           fixed: 'right',
-          width: 200,
+          width: 220,
           useSlot: true
         }
       ]),
@@ -89,9 +89,7 @@ export default {
         channelName: '',
         createBy: ''
       },
-      selection: [],
-      showDialog: false,
-      videoURL: ''
+      selection: []
     };
   },
   computed: {
@@ -129,8 +127,11 @@ export default {
         case $ActionTypes.RESET:
           this.doReset();
           break;
-        case 'showVideo':
-          this.openVideoDialog(record);
+        case 'broadcast':
+          this.$emit('dispatch', { action, record });
+          break;
+        case 'playback':
+          this.$emit('dispatch', { action, record });
           break;
       }
     },
@@ -198,24 +199,6 @@ export default {
 
     onDialogClose () {
       this.importResult = null;
-    },
-
-    async getVideo (id) {
-      try {
-        const { data } = await api.showVideo({ id });
-
-        if (data.code === 200) {
-          this.videoURL = data.data.entity;
-        } else {
-          this.$message.error(data.msg);
-        }
-      } catch (e) {}
-    },
-
-    openVideoDialog (record) {
-      this.showDialog = true;
-
-      this.getVideo(record.id);
     }
   }
 };

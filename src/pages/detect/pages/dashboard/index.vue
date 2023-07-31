@@ -1,6 +1,6 @@
 <template>
-  <section class="vs-wrapper">
-    <header class="vs-hd">
+  <section id="dashboard" class="vs-wrapper">
+    <header class="vs-hd" @dblclick="fullscreen">
       <div class="vs-today">{{ today }}</div>
       <div class="vs-title">
         <h2>试验检测一体化管理平台</h2>
@@ -18,7 +18,7 @@
           <div v-for="item of maternal" class="maternal-list__item" :key="item.title">
             <h4 class="maternal-list__item-title">{{ item.title }}</h4>
             <div class="maternal-list__item-content">
-              <svg-icon :size="64" :icon-class="item.icon" fill="currentColor" />
+              <svg-icon :size="56" :icon-class="item.icon" fill="currentColor" />
               <span class="maternal-list__item-value">
                 <span>{{ item.value }}</span>
                 <i>{{ item.unit }}</i>
@@ -61,6 +61,9 @@
           <div ref="mapChart" style="width: 100%; height: 100%;"></div>
         </div>
         <div class="vs-bd__bottom">
+          <span class="vs-message-button">
+            <svg-icon :size="30" icon-class="tips" title="动态信息提示" />
+          </span>
           <div class="vs-message">
             <div class="vs-message__title">
               <svg-icon :size="30" icon-class="tips" /> 动态信息提示
@@ -70,19 +73,32 @@
           <div class="vs-video-wrapper">
             <div class="vs-video__inner">
               <div class="vs-video__head">
-                <svg-icon :size="30" icon-class="camera" />
+                <svg-icon :size="30" icon-class="camera" style="color: #51D1FF" />
                 <span>{{ monitorInfo.name }}</span>
               </div>
-              <div class="vs-video__player">
-                <FlvPlayer :url="monitorInfo.url" style="width: 100%; height: 100%;" />
+              <div class="vs-video__player" style="overflow: hidden;">
+                <Player ref="iPlayer" live :showHeader="false" style="height: 100%;" />
               </div>
               <div class="vs-video__list">
-                <div class="vs-video__list__item" v-for="item of videoList" :key="item.id" @click="toggleVideo(item)">
-                  <span>
-                    <svg-icon :size="16" icon-class="camera" />
-                    {{ item.name }}
-                  </span>
-                  <div class="vs-video__list__item-thumbnail"></div>
+                <div
+                  v-for="(item, index) of videoList"
+                  class="vs-video__list__item"
+                  :key="item.id"
+                  @click="toggleVideo(item, index)"
+                >
+                  <header>
+                    <span style="color: #51D1FF">
+                      <svg-icon :size="16" icon-class="camera" />
+                    </span>
+                    <span :title="item.channelName">{{ item.channelName }}</span>
+                  </header>
+                  <div :class="[
+                    'vs-video__list__item-thumbnail',
+                    playVideoIndex === index && 'is-active',
+                    item.isOnline !== '1' && 'is-offline'
+                  ]">
+                    <span v-if="item.isOnline !== '1'">设备离线</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -106,11 +122,11 @@
               <div v-for="item of laboratoryCountInfo" class="laboratory-info-list__item" :key="item.title">
                 <div class="laboratory-info-list__item-content">
                   <svg-icon :size="22" :icon-class="item.icon" fill="currentColor" />
-                  <span class="laboratory-info-list__item-value">
+                  <span class="laboratory-info-list__item-value" :title="item.value">
                     {{ item.value }}
                   </span>
                 </div>
-                <h4 class="laboratory-info-list__item-title">{{ item.title }}</h4>
+                <h4 class="laboratory-info-list__item-title" :title="item.title">{{ item.title }}</h4>
               </div>
             </div>
           </div>
@@ -137,8 +153,13 @@
                 </div>
               </div>
               <div class="vs-tb__bd">
-                <div class="vs-tb__row" v-for="row of detectTasks" :key="row.id">
-                  <div class="vs-tb__cell" v-for="col of detectTaskColumns" :key="col.prop">
+                <div
+                  v-for="(row, index) of dataReturnRecordList"
+                  :key="row.id"
+                  :class="['vs-tb__row', index === activeRowIndex && 'is-active']"
+                  @click="handleShowDetectMdbDataClick(row.id, index)"
+                >
+                  <div class="vs-tb__cell" v-for="col of detectTaskColumns" :key="col.prop" :title="row[col.prop]">
                     {{ row[col.prop] }}
                   </div>
                 </div>
@@ -164,7 +185,7 @@ import './style.scss';
 import * as echarts from 'echarts';
 import DashboardAPI from '@/api/dashboard';
 import geoAtlas from '@public/geoAtlas.json';
-import FlvPlayer from '@/components/flv-player';
+import Player from '@/components/player';
 
 echarts.registerMap('gd', geoAtlas);
 
@@ -191,7 +212,7 @@ export default {
   name: 'index',
 
   components: {
-    FlvPlayer
+    Player
   },
 
   data () {
@@ -286,29 +307,21 @@ export default {
       detectTaskColumns: [
         {
           label: '试验类型',
-          prop: 'a'
+          prop: 'testType'
         },
         {
           label: '设备',
-          prop: 'b'
-        },
-        {
-          label: '人员',
-          prop: 'c'
+          prop: 'instrumentName'
         },
         {
           label: '试验时间',
-          prop: 'd'
+          prop: 'testDate'
         }
       ],
-      detectTasks: Array.from({ length: 10 }).map((_, i) => ({
-        id: i,
-        a: '混凝土抗压试验',
-        b: '万能压力机1',
-        c: '张三、李四',
-        d: '2022-15-22 15:55:55'
-      })),
-      videoList: []
+      activeRowIndex: 0,
+      videoList: [],
+      dataReturnRecordList: [],
+      playVideoIndex: 0
     };
   },
 
@@ -323,10 +336,15 @@ export default {
       this.today = getDate();
       this.getWeather();
     }, 60 * 1000);
+
+    window.addEventListener('resize', this.resize, false);
   },
 
   beforeDestroy () {
     this.clearTimer();
+    clearTimeout(this._detectMdbDataTimer);
+    this.clearTooltipTimer();
+    window.removeEventListener('resize', this.resize, false);
   },
 
   methods: {
@@ -336,13 +354,33 @@ export default {
         this.getWeather();
         this.getMaternal();
         this.getLaboratoryInfo();
-        this.renderTaskNumberChart();
-        this.renderDetectDataChart();
       };
 
       this.getDashboardConfig().finally(() => {
         initGetData();
       });
+    },
+
+    resize () {
+      clearTimeout(this.chartTimer);
+
+      this.chartTimer = setTimeout(() => {
+        if (this.percentChart) {
+          this.percentChart.resize();
+        }
+
+        if (this.taskNumberChart) {
+          this.taskNumberChart.resize();
+        }
+
+        if (this.detectDataChart) {
+          this.detectDataChart.resize();
+        }
+
+        if (this.mapChart) {
+          this.mapChart.resize();
+        }
+      }, 100);
     },
 
     async getDashboardConfig () {
@@ -412,9 +450,8 @@ export default {
     /** 母体信息总览 */
     async getLaboratoryInfo () {
       try {
-        const { data } = await DashboardAPI.getLaboratoryInfo({
-          pageSize: 300,
-          pageNum: 1
+        const { data } = await DashboardAPI.getLaboratoryManager({
+          type: '实验室'
         });
 
         if (data.code === 200) {
@@ -427,59 +464,117 @@ export default {
             labList: null
           }));
 
+          console.log('tableList', tableList);
+
           this.renderMapChart(this.labSourceData);
         }
       } catch (e) {}
     },
 
-    toggleVideo (item) {
-      this.getVideo(item);
+    toggleVideo (item, index) {
+      this.playVideoIndex = index || 0;
+      this.play(item);
     },
 
     /** 视频列表 */
     async getVideoList (lab) {
+      const findOnlineVideo = () => {
+        const index = this.videoList.findIndex(item => +item.isOnline === 1);
+
+        if (index > -1) {
+          this.playVideoIndex = index;
+          this.play(this.videoList[index]);
+        } else {
+          this.playVideoIndex = 0;
+        }
+      };
+
       if (lab.labList) {
         this.videoList = Object.freeze(lab.labList);
-        this.getVideo(lab);
+        findOnlineVideo();
         return;
       }
 
       try {
-        const { data } = await DashboardAPI.getVideoList({
-          pageSize: 300,
-          pageNum: 1,
-          id: lab.id
+        const { data } = await DashboardAPI.getVideoRecorderManager({
+          laboratoryManagerId: lab.id
         });
 
         if (data.code === 200) {
           lab.labList = data.data.tableList || [];
           this.videoList = lab.labList;
 
-          if (this.videoList.length) {
-            this.getVideo(this.videoList[0]);
-          }
+          findOnlineVideo();
         }
       } catch (e) {}
     },
 
-    async getVideo (item) {
+    handleShowDetectMdbDataClick (dataReturnRecordId, index) {
+      this.showDetectMdbData(dataReturnRecordId, index);
+      this.autoRunDataReturnRecord();
+    },
+
+    showDetectMdbData (dataReturnRecordId, index) {
+      this.activeRowIndex = index;
+      this.getDetectMdbData(dataReturnRecordId);
+    },
+
+    autoRunDataReturnRecord () {
+      const dataReturnRecordList = this.dataReturnRecordList;
+
+      clearInterval(this._detectMdbDataTimer);
+
+      if (dataReturnRecordList.length > 1) {
+        this._detectMdbDataTimer = setInterval(() => {
+          this.activeRowIndex = (this.activeRowIndex + 1) % dataReturnRecordList.length;
+          this.showDetectMdbData(dataReturnRecordList[this.activeRowIndex].id, this.activeRowIndex);
+        }, 1000 * 3);
+      }
+    },
+
+    async getDataReturnRecord (deptId) {
+      clearTimeout(this._detectMdbDataTimer);
+
+      if (this.detectDataChart) {
+        this.detectDataChart.dispose();
+        this.detectDataChart = null;
+      }
+
       try {
-        const { data } = await DashboardAPI.showVideo({ id: item.id });
+        const { data } = await DashboardAPI.getDataReturnRecord({ deptId });
 
         if (data.code === 200) {
-          item.videoURL = data.data.entity;
-          this.monitorInfo.name = item.name;
-          this.monitorInfo.url = item.videoURL;
+          const { dataReturnRecordNum, dataReturnRecordList } = data.data.entity;
+          const _dataReturnRecordList = dataReturnRecordList || [];
+
+          this.renderTaskNumberChart(dataReturnRecordNum);
+          this.dataReturnRecordList = _dataReturnRecordList;
+
+          if (_dataReturnRecordList.length) {
+            this.showDetectMdbData(_dataReturnRecordList[0].id, 0);
+          }
+
+          this.autoRunDataReturnRecord();
+        }
+      } catch (e) {}
+    },
+
+    async getDetectMdbData (dataReturnRecordId) {
+      try {
+        const { data } = await DashboardAPI.getDetectMdbData({ dataReturnRecordId });
+
+        if (data.code === 200) {
+          this.renderDetectMdbDataChart(data.data.entity);
         }
       } catch (e) {}
     },
 
     setLaboratoryCountInfo (data) {
-      const { certifiedPersonNum = 0, areaCovered = 0, authorizationNum = 0 } = data || {};
+      const { certifiedPersonNum = 0, instrumentNum = 0, areaCovered = 0, authorizationNum = 0 } = data || {};
       const { laboratoryCountInfo } = this;
 
       laboratoryCountInfo[0].value = numberFormatter(certifiedPersonNum);
-      laboratoryCountInfo[1].value = numberFormatter(certifiedPersonNum);
+      laboratoryCountInfo[1].value = numberFormatter(instrumentNum);
       laboratoryCountInfo[2].value = numberFormatter(areaCovered);
       laboratoryCountInfo[3].value = numberFormatter(authorizationNum);
     },
@@ -604,21 +699,24 @@ export default {
       this.percentChart.setOption(options);
     },
 
-    renderTaskNumberChart () {
+    renderTaskNumberChart (data) {
       if (!this.taskNumberChart) {
         this.taskNumberChart = echarts.init(this.$refs.taskNumber);
       }
+
+      data = data || {};
+
       const options = {
         grid: {
           containLabel: true,
           top: 30,
           right: 0,
           bottom: 0,
-          left: 0
+          left: 10
         },
         xAxis: {
           type: 'category',
-          data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          data: Object.keys(data),
           axisLine: {
             show: true,
             lineStyle: { color: '#CAE8EA', type: 'solid' }
@@ -668,7 +766,7 @@ export default {
                 { offset: 1, color: '#058FE7' }
               ])
             },
-            data: [132, 66, 54, 37, 88, 136, 12]
+            data: Object.values(data)
           }
         ]
       };
@@ -676,21 +774,27 @@ export default {
       this.taskNumberChart.setOption(options);
     },
 
-    renderDetectDataChart () {
+    renderDetectMdbDataChart ({ xData, detectMdbData, xDataType, yDataType }) {
       if (!this.detectDataChart) {
         this.detectDataChart = echarts.init(this.$refs.detectData);
       }
+
       const options = {
         grid: {
           containLabel: true,
           top: 30,
-          right: 0,
-          bottom: 10,
-          left: 0
+          right: 20,
+          bottom: 30,
+          left: 10
         },
         xAxis: {
+          name: xDataType,
+          nameTextStyle: {
+            fontSize: 12,
+            color: '#E6F7FFB2'
+          },
+          nameLocation: 'center',
           type: 'category',
-          data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
           axisLine: {
             show: true,
             lineStyle: { color: '#CAE8EA', type: 'solid' }
@@ -700,15 +804,15 @@ export default {
           },
           axisLabel: {
             show: false
-          }
+          },
+          data: xData
         },
         yAxis: {
-          name: '力学钢绞线试验曲线',
+          name: yDataType,
           nameTextStyle: {
             fontSize: 12,
             color: '#E6F7FFB2'
           },
-          minInterval: 1,
           axisLine: {
             show: false
           },
@@ -728,20 +832,22 @@ export default {
             }
           }
         },
-        series: [
-          {
+        series: Object.values(detectMdbData).map((item) => {
+          return {
             type: 'line',
-            symbolSize: 0,
+            symbol: 'none',
             smooth: true,
             lineStyle: {
+              width: 1,
               color: '#fff'
             },
-            data: [132, 66, 54, 37, 88, 136, 12]
-          }
-        ]
+            connectNulls: true,
+            data: item.yData
+          };
+        })
       };
 
-      this.detectDataChart.setOption(options);
+      this.detectDataChart.setOption(options, true);
     },
 
     clearTooltipTimer () {
@@ -785,11 +891,12 @@ export default {
         this.curLaboratoryName = lab.deptName;
         this.setLaboratoryCountInfo(lab);
         this.getVideoList(lab);
+        this.getDataReturnRecord(lab.deptId);
       };
 
       showTip(dataIndex);
 
-      if (length) {
+      if (length > 1) {
         this.tooltipTimer = setInterval(() => {
           dataIndex = (dataIndex + 1) % length;
           showTip(dataIndex);
@@ -880,11 +987,19 @@ export default {
             },
             symbolSize: 16,
             itemStyle: {
-              color: 'rgba(250,226,129,1)'
+              color: 'rgb(250,226,129)'
+            },
+            label: {
+              show: true,
+              offset: [0, 24],
+              color: '#fff',
+              formatter (params) {
+                return params.data.deptName;
+              }
             },
             emphasis: {
               itemStyle: {
-                color: 'rgba(39,255,234,1)'
+                color: 'rgb(39,255,234)'
               }
             },
             data
@@ -907,6 +1022,39 @@ export default {
     clearTimer () {
       for (const key in this.timerMap) {
         clearInterval(this.timerMap[key]);
+      }
+    },
+
+    play (record) {
+      this.monitorInfo.name = record.channelName;
+
+      this.$nextTick(() => {
+        this.$refs.iPlayer.play([{
+          id: record.id
+        }]);
+      });
+    },
+
+    fullscreen () {
+      const isFullscreen = document.fullscreen || document.webkitIsFullScreen || document.mozFullScreen || false;
+      const el = document.querySelector('#dashboard');
+
+      if (isFullscreen) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.webkitCancelFullScreen) {
+          document.webkitCancelFullScreen();
+        } else if (document.mozCancelFullScreen) {
+          document.mozCancelFullScreen();
+        }
+      } else {
+        if (el.requestFullScreen) {
+          el.requestFullScreen();
+        } else if (el.webkitRequestFullScreen) {
+          el.webkitRequestFullScreen();
+        } else if (el.mozRequestFullScreen) {
+          el.mozRequestFullScreen();
+        }
       }
     }
   }

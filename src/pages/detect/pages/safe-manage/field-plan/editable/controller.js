@@ -117,11 +117,11 @@ export default {
       };
 
       return {
+        ...others,
         planStartDate,
         planEndDate,
         realStartDate,
-        realEndDate,
-        ...others
+        realEndDate
       };
     },
     async doShow ({ id }) {

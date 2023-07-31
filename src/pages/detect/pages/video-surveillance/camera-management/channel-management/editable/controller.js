@@ -29,16 +29,13 @@ export default {
           {
             trigger: 'blur',
             validator: (rule, value, callback) => {
-              if (!value || !/^[1-9]\d*$/.test(value)) {
-                callback(new Error('请输入正整数'));
+              if (!value || !/^[0-9a-zA-Z]+$/.test(value)) {
+                callback(new Error('请输入数字或字母'));
               } else {
                 callback();
               }
             }
           }
-        ],
-        ipAddress: [
-          validateRequired()
         ],
         channelName: [
           validateRequired()

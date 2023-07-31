@@ -3,6 +3,7 @@
     <ProxyTable
       ref="proxyTable"
       :columns="columns"
+      :pagination="false"
       :dataSource="fetchData"
       @selection-change="onSelectionChange"
     >
@@ -17,6 +18,9 @@
         </div>
       </template>
       <template v-slot:actions="{ row }">
+        <Authorized include="show" :canIAccess="actionButtons">
+          <ProxyButton :code="$ActionTypes.SHOW" type="text" @click="action => handleActions(action, row)" />
+        </Authorized>
         <Authorized include="edit" :canIAccess="actionButtons">
           <ProxyButton :code="$ActionTypes.EDIT" type="text" @click="action => handleActions(action, row)" />
         </Authorized>
@@ -29,16 +33,16 @@
       </template>
     </ProxyTable>
     <ct-dialog
-      title="监控视频"
+      :title="`${live ? '直播' : '回放'}`"
       :visible.sync="showDialog"
       :close-on-click-modal="false"
       :resizable="false"
-      class="video-dialog"
+      class="iPlayer-dialog"
       width="960px"
       height="650px"
       @close="onDialogClose"
     >
-      <Player :url="videoURL" style="height: 100%;" />
+      <Player ref="iPlayer" :live="live" style="height: 100%;" />
     </ct-dialog>
   </div>
 </template>
@@ -55,15 +59,3 @@ export default {
   mixins: [controller]
 };
 </script>
-
-<style lang="scss">
-.video-dialog {
-  .content-container {
-    border: 0 !important;
-  }
-
-  .dialog-wrapper {
-    background: #000 !important;
-  }
-}
-</style>
