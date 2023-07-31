@@ -58,7 +58,7 @@ import { FieldMonitoringService } from '@/api/video-surveillance/field-monitorin
 import { fetchMapSDK } from '@/common/js/fetchMapSDK';
 import Player from '@/components/player';
 
-const ZoomLevel = 17;
+const ZoomLevel = 9;
 
 export default {
   name: 'index',
@@ -226,16 +226,7 @@ export default {
       this.$nextTick(() => {
         this.$refs.iPlayer.play([{
           title: `${record.videoName} ${record.channelName}`,
-          szIP: record.ip,
-          iPort: record.port,
-          szUserName: record.userName,
-          szPassword: record.password,
-          iStreamType: record.codeStream,
-          iChannelID: record.channelCode,
-          iChannelName: record.channelName,
-          bZeroChannel: record.zeroChannel,
-          iRtspPort: record.rtspPort,
-          iDevicePort: record.devicePort
+          id: record.id
         }]);
       });
     },

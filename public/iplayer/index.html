@@ -3,6 +3,7 @@
 <head>
     <title></title>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Expires" content="0" />
@@ -27,24 +28,40 @@
                 return obj
             }
 
-            const searchParams = getSearchURLParams(window.location.search)
-
-            const __STATIC_LOCAL_STATES__ = window.__STATIC_LOCAL_STATES__ = {
-                manufacturer: searchParams.manufacturer || 'hk',
-                isLive: searchParams.live !== '0',
-                iWndowType: +searchParams.iWndowType,
-                showTitle: searchParams.showTitle !== '0',
-                isMobile: searchParams.mobile === '1',
-                playList: []
+            function serialize (value) {
+                return {
+                    value,
+                    writable: false
+                }
             }
+
+            const searchParams = getSearchURLParams(window.location.search)
+            const baseURL = searchParams.baseURL || '/'
+
+            Object.defineProperties(window, {
+                __DEV__: serialize(searchParams.dev === '1'),
+                __TOKEN__: serialize(searchParams.token),
+                __PLAYBACK__: serialize(searchParams.playback === '1'),
+                __MULTI__: serialize(+(searchParams.windowType || 1)),
+                __MOBILE__: serialize(navigator.userAgent.match(/mobile/i) != null),
+                __API__: serialize({
+                    live: `POST ${baseURL}/back/videorecordermanager/channelmanager/common/live`,
+                    playback: `POST ${baseURL}/back/videorecordermanager/channelmanager/common/playback`,
+                    ptzControl: `POST ${baseURL}/back/videorecordermanager/channelmanager/common/ptzControl`,
+                    search: `POST ${baseURL}/back/videorecordermanager/channelmanager/common/backList`
+                }),
+            })
+
+            document.title = window.__PLAYBACK__ ? '回放' : '直播'
+
 
             window.addEventListener('message', function (e) {
                 const data = e.data || {}
 
                 switch (data.command) {
                     case 'play':
-                        if ((__STATIC_LOCAL_STATES__.playList = data.params || []).length) {
-                            window.createVideoControls && window.createVideoControls(__STATIC_LOCAL_STATES__.playList)
+                        if ((data.params || []).length) {
+                            window.initPlayerControls && window.initPlayerControls(data.params)
                         }
                         break
                 }
@@ -70,7 +87,7 @@
     <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" id="iPlayer-svg-icon__talk">
         <g clip-path="url(#master_svg0_38_2095)"><g><rect x="0" y="0" width="24" height="24" rx="0" fill="currentColor" fill-opacity="0.009999999776482582"/></g><g><path d="M7.5,12L7.5,5.5Q7.5,3.63604,8.818019,2.318019Q10.13604,1,12,1Q13.863959999999999,1,15.18198,2.318019Q16.5,3.63604,16.5,5.5L16.5,12Q16.5,13.864,15.18198,15.182Q13.863959999999999,16.5,12,16.5Q10.13604,16.5,8.818019,15.182Q7.5,13.864,7.5,12ZM9.5,12Q9.5,13.0355,10.23223,13.7678Q10.96447,14.5,12,14.5Q13.03553,14.5,13.767769999999999,13.7678Q14.5,13.0355,14.5,12L14.5,5.5Q14.5,4.46447,13.767769999999999,3.73223Q13.03553,3,12,3Q10.96447,3,10.23223,3.73223Q9.5,4.46447,9.5,5.5L9.5,12Z" fill="currentColor" fill-opacity="1"/></g><g><path d="M20.5,11.5Q20.5,13.22866,19.8316,14.8089Q19.1864,16.33446,18.0104,17.51041Q16.8345,18.68636,15.3089,19.33162Q13.72866,20,12,20Q10.27134,20,8.691099999999999,19.33162Q7.16554,18.68636,5.98959,17.51041Q4.81364,16.33447,4.16838,14.80889Q3.5,13.22866,3.5,11.5Q3.5,11.4015086,3.519215,11.30491Q3.53843,11.208311,3.576121,11.117317Q3.6138120000000002,11.026322,3.66853,10.94443Q3.723249,10.862537,3.792893,10.792893Q3.862537,10.723249,3.94443,10.66853Q4.026322,10.613812,4.117317,10.576121Q4.208311,10.53843,4.30491,10.519214999999999Q4.4015086,10.5,4.5,10.5Q4.5984914,10.5,4.69509,10.519214999999999Q4.791689,10.53843,4.882683,10.576121Q4.973678,10.613812,5.05557,10.66853Q5.137463,10.723249,5.207107,10.792893Q5.276751,10.862537,5.33147,10.94443Q5.386188,11.026322,5.423879,11.117317Q5.46157,11.208311,5.480785,11.30491Q5.5,11.4015086,5.5,11.5Q5.5,14.1924,7.4038,16.0962Q9.3076,18,12,18Q14.6924,18,16.5962,16.0962Q18.5,14.1924,18.5,11.5Q18.5,11.4015086,18.519199999999998,11.30491Q18.5384,11.208311,18.5761,11.117317Q18.613799999999998,11.026322,18.6685,10.94443Q18.7232,10.862537,18.7929,10.792893Q18.8625,10.723249,18.9444,10.66853Q19.0263,10.613812,19.1173,10.576121Q19.2083,10.53843,19.3049,10.519214999999999Q19.4015,10.5,19.5,10.5Q19.5985,10.5,19.6951,10.519214999999999Q19.7917,10.53843,19.8827,10.576121Q19.9737,10.613812,20.0556,10.66853Q20.1375,10.723249,20.2071,10.792893Q20.276699999999998,10.862537,20.3315,10.94443Q20.386200000000002,11.026322,20.4239,11.117317Q20.4616,11.208311,20.480800000000002,11.30491Q20.5,11.4015086,20.5,11.5ZM20.5,11.5Q20.5,11.5984914,20.480800000000002,11.69509Q20.4616,11.791689,20.4239,11.882683Q20.386200000000002,11.973678,20.3315,12.05557Q20.276699999999998,12.137463,20.2071,12.207107Q20.1375,12.276751,20.0556,12.33147Q19.9737,12.386188,19.8827,12.423879Q19.7917,12.46157,19.6951,12.480785000000001Q19.5985,12.5,19.5,12.5Q19.4015,12.5,19.3049,12.480785000000001Q19.2083,12.46157,19.1173,12.423879Q19.0263,12.386188,18.9444,12.33147Q18.8625,12.276751,18.7929,12.207107Q18.7232,12.137463,18.6685,12.05557Q18.613799999999998,11.973678,18.5761,11.882683Q18.5384,11.791689,18.519199999999998,11.69509Q18.5,11.5984914,18.5,11.5Q18.5,11.4015086,18.519199999999998,11.30491Q18.5384,11.208311,18.5761,11.117317Q18.613799999999998,11.026322,18.6685,10.94443Q18.7232,10.862537,18.7929,10.792893Q18.8625,10.723249,18.9444,10.66853Q19.0263,10.613812,19.1173,10.576121Q19.2083,10.53843,19.3049,10.519214999999999Q19.4015,10.5,19.5,10.5Q19.5985,10.5,19.6951,10.519214999999999Q19.7917,10.53843,19.8827,10.576121Q19.9737,10.613812,20.0556,10.66853Q20.1375,10.723249,20.2071,10.792893Q20.276699999999998,10.862537,20.3315,10.94443Q20.386200000000002,11.026322,20.4239,11.117317Q20.4616,11.208311,20.480800000000002,11.30491Q20.5,11.4015086,20.5,11.5ZM5.5,11.5Q5.5,11.5984914,5.480785,11.69509Q5.46157,11.791689,5.423879,11.882683Q5.386188,11.973678,5.33147,12.05557Q5.276751,12.137463,5.207107,12.207107Q5.137463,12.276751,5.05557,12.33147Q4.973678,12.386188,4.882683,12.423879Q4.791689,12.46157,4.69509,12.480785000000001Q4.5984914,12.5,4.5,12.5Q4.4015086,12.5,4.30491,12.480785000000001Q4.208311,12.46157,4.117317,12.423879Q4.026322,12.386188,3.94443,12.33147Q3.862537,12.276751,3.792893,12.207107Q3.723249,12.137463,3.66853,12.05557Q3.6138120000000002,11.973678,3.576121,11.882683Q3.53843,11.791689,3.519215,11.69509Q3.5,11.5984914,3.5,11.5Q3.5,11.4015086,3.519215,11.30491Q3.53843,11.208311,3.576121,11.117317Q3.6138120000000002,11.026322,3.66853,10.94443Q3.723249,10.862537,3.792893,10.792893Q3.862537,10.723249,3.94443,10.66853Q4.026322,10.613812,4.117317,10.576121Q4.208311,10.53843,4.30491,10.519214999999999Q4.4015086,10.5,4.5,10.5Q4.5984914,10.5,4.69509,10.519214999999999Q4.791689,10.53843,4.882683,10.576121Q4.973678,10.613812,5.05557,10.66853Q5.137463,10.723249,5.207107,10.792893Q5.276751,10.862537,5.33147,10.94443Q5.386188,11.026322,5.423879,11.117317Q5.46157,11.208311,5.480785,11.30491Q5.5,11.4015086,5.5,11.5Z" fill="currentColor" fill-opacity="1"/></g><g><path d="M11,22L11,19Q11,18.9015086,11.019214999999999,18.80491Q11.03843,18.708311,11.076121,18.617317Q11.113812,18.526322,11.16853,18.44443Q11.223249,18.362537,11.292893,18.292893Q11.362537,18.223249,11.44443,18.16853Q11.526322,18.113812,11.617317,18.076121Q11.708311,18.038429999999998,11.80491,18.019215Q11.9015086,18,12,18Q12.0984914,18,12.19509,18.019215Q12.291689,18.038429999999998,12.382683,18.076121Q12.473678,18.113812,12.55557,18.16853Q12.637463,18.223249,12.707107,18.292893Q12.776751,18.362537,12.83147,18.44443Q12.886188,18.526322,12.923879,18.617317Q12.96157,18.708311,12.980785000000001,18.80491Q13,18.9015086,13,19L13,22Q13,22.098489999999998,12.980785000000001,22.19509Q12.96157,22.29169,12.923879,22.38268Q12.886188,22.47368,12.83147,22.55557Q12.776751,22.63746,12.707107,22.70711Q12.637463,22.77675,12.55557,22.83147Q12.473678,22.88619,12.382683,22.92388Q12.291689,22.961570000000002,12.19509,22.98078Q12.0984914,23,12,23Q11.9015086,23,11.80491,22.98078Q11.708311,22.961570000000002,11.617317,22.92388Q11.526322,22.88619,11.44443,22.83147Q11.362537,22.77675,11.292893,22.70711Q11.223249,22.63746,11.16853,22.55557Q11.113812,22.47368,11.076121,22.38268Q11.03843,22.29169,11.019214999999999,22.19509Q11,22.098489999999998,11,22ZM13,22Q13,22.098489999999998,12.980785000000001,22.19509Q12.96157,22.29169,12.923879,22.38268Q12.886188,22.47368,12.83147,22.55557Q12.776751,22.63746,12.707107,22.70711Q12.637463,22.77675,12.55557,22.83147Q12.473678,22.88619,12.382683,22.92388Q12.291689,22.961570000000002,12.19509,22.98078Q12.0984914,23,12,23Q11.9015086,23,11.80491,22.98078Q11.708311,22.961570000000002,11.617317,22.92388Q11.526322,22.88619,11.44443,22.83147Q11.362537,22.77675,11.292893,22.70711Q11.223249,22.63746,11.16853,22.55557Q11.113812,22.47368,11.076121,22.38268Q11.03843,22.29169,11.019214999999999,22.19509Q11,22.098489999999998,11,22Q11,21.901510000000002,11.019214999999999,21.80491Q11.03843,21.70831,11.076121,21.61732Q11.113812,21.52632,11.16853,21.44443Q11.223249,21.36254,11.292893,21.29289Q11.362537,21.22325,11.44443,21.16853Q11.526322,21.11381,11.617317,21.07612Q11.708311,21.038429999999998,11.80491,21.01921Q11.9015086,21,12,21Q12.0984914,21,12.19509,21.01921Q12.291689,21.038429999999998,12.382683,21.07612Q12.473678,21.11381,12.55557,21.16853Q12.637463,21.22325,12.707107,21.29289Q12.776751,21.36254,12.83147,21.44443Q12.886188,21.52632,12.923879,21.61732Q12.96157,21.70831,12.980785000000001,21.80491Q13,21.901510000000002,13,22ZM13,19Q13,19.0984914,12.980785000000001,19.19509Q12.96157,19.291689,12.923879,19.382683Q12.886188,19.473678,12.83147,19.55557Q12.776751,19.637463,12.707107,19.707107Q12.637463,19.776751,12.55557,19.83147Q12.473678,19.886188,12.382683,19.923879Q12.291689,19.961570000000002,12.19509,19.980785Q12.0984914,20,12,20Q11.9015086,20,11.80491,19.980785Q11.708311,19.961570000000002,11.617317,19.923879Q11.526322,19.886188,11.44443,19.83147Q11.362537,19.776751,11.292893,19.707107Q11.223249,19.637463,11.16853,19.55557Q11.113812,19.473678,11.076121,19.382683Q11.03843,19.291689,11.019214999999999,19.19509Q11,19.0984914,11,19Q11,18.9015086,11.019214999999999,18.80491Q11.03843,18.708311,11.076121,18.617317Q11.113812,18.526322,11.16853,18.44443Q11.223249,18.362537,11.292893,18.292893Q11.362537,18.223249,11.44443,18.16853Q11.526322,18.113812,11.617317,18.076121Q11.708311,18.038429999999998,11.80491,18.019215Q11.9015086,18,12,18Q12.0984914,18,12.19509,18.019215Q12.291689,18.038429999999998,12.382683,18.076121Q12.473678,18.113812,12.55557,18.16853Q12.637463,18.223249,12.707107,18.292893Q12.776751,18.362537,12.83147,18.44443Q12.886188,18.526322,12.923879,18.617317Q12.96157,18.708311,12.980785000000001,18.80491Q13,18.9015086,13,19Z" fill="currentColor" fill-opacity="1"/></g></g>
     </symbol>
-    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" id="iPlayer-svg-icon__ptz">
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" id="iPlayer-svg-icon__PTZ">
         <g clip-path="url(#master_svg0_38_2095)"><g><g><path d="M11.64620140625,5.28266746875L10.02489840625,6.90397046875C9.70989940625,7.218970468749999,9.93299870625,7.75752046875,10.37844840625,7.75752046875L13.62110140625,7.75752046875C14.06655140625,7.75752046875,14.28960140625,7.218970468749999,13.97465140625,6.90397046875L12.35330140625,5.28266746875C12.15805140625,5.08741806875,11.84145140625,5.08741806875,11.64620140625,5.28266746875Z" fill="currentColor" fill-opacity="1"/></g><g><path d="M5.282424328125,12.353545546875L6.903726328125,13.974895546875C7.218726328124999,14.289845546875,7.757276328125,14.066795546875,7.757276328125,13.621295546875L7.757276328125,10.378692546875C7.757276328125,9.933242846875,7.218726328124999,9.710142546875,6.903726328125,10.025142546875L5.282424328125,11.646445546875C5.087173928125,11.841695546875,5.087173928125,12.158295546875,5.282424328125,12.353545546875Z" fill="currentColor" fill-opacity="1"/></g><g><path d="M12.353077265625,18.71752578125L13.974377265625,17.09622778125C14.289377265625,16.78122678125,14.066277265625,16.24267578125,13.620827265625,16.24267578125L10.378230265625,16.24267578125C9.932730665625,16.24267578125,9.709680265625,16.78122678125,10.024630265625,17.09622778125L11.645977265625,18.71752578125C11.841227265625,18.91277578125,12.157827265625,18.91277578125,12.353077265625,18.71752578125Z" fill="currentColor" fill-opacity="1"/></g><g><path d="M18.7170375,11.646465546875L17.0957375,10.025118546875C16.7807365,9.710168546875,16.2421875,9.933218946875,16.2421875,10.378719546875L16.2421875,13.621315546875C16.2421875,14.066765546875,16.7807365,14.289865546875,17.0957375,13.974865546875L18.7170375,12.353565546875C18.9122875,12.158315546875,18.9122875,11.841715546875,18.7170375,11.646465546875Z" fill="currentColor" fill-opacity="1"/></g><g><path d="M3,12Q3,13.8317,3.70685,15.5029Q4.38991,17.117800000000003,5.6360399999999995,18.364Q6.88216,19.6101,8.4971,20.2931Q10.1683,21,12,21Q13.8317,21,15.5029,20.2931Q17.117800000000003,19.6101,18.364,18.364Q19.6101,17.117800000000003,20.2931,15.5029Q21,13.8317,21,12Q21,10.16829,20.2931,8.4971Q19.6101,6.88217,18.364,5.6360399999999995Q17.117800000000003,4.38991,15.5029,3.70685Q13.8317,3,12,3Q10.16829,3,8.4971,3.70685Q6.88216,4.38991,5.6360399999999995,5.6360399999999995Q4.38992,6.88216,3.70685,8.4971Q3,10.16829,3,12ZM1,12Q1,9.76272,1.864845,7.718Q2.6998670000000002,5.74378,4.22182,4.22182Q5.74378,2.699866,7.718,1.864845Q9.76272,1,12,1Q14.2373,1,16.282,1.864845Q18.2562,2.699866,19.7782,4.22182Q21.3001,5.74378,22.1352,7.718Q23,9.76272,23,12Q23,14.2373,22.1352,16.282Q21.3001,18.2562,19.7782,19.7782Q18.2562,21.3001,16.282,22.1352Q14.2373,23,12,23Q9.76272,23,7.718,22.1352Q5.74378,21.3001,4.22182,19.7782Q2.699865,18.2562,1.864845,16.282Q1,14.2373,1,12Z" fill="currentColor" fill-opacity="1"/></g></g></g>
     </symbol>
     <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" id="iPlayer-svg-icon__e_zoom_in">
@@ -127,159 +144,287 @@
     <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" id="iPlayer-svg-icon__close">
         <path d="M738.56 738.56c16.26-16.26 16.26-42.62 0-58.88L570.88 512l167.68-167.68c16.26-16.26 16.26-42.62 0-58.88-16.26-16.26-42.62-16.26-58.88 0L512 453.12 344.32 285.44c-16.26-16.26-42.62-16.26-58.88 0-16.26 16.26-16.26 42.62 0 58.88L453.12 512 285.44 679.68c-16.26 16.26-16.26 42.62 0 58.88 16.26 16.26 42.62 16.26 58.88 0L512 570.88l167.68 167.68c16.26 16.26 42.62 16.26 58.88 0z"></path>
     </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" id="iPlayer-svg-icon__PTZ_arrow">
+        <path d="M573.056 272l308.8 404.608A76.8 76.8 0 0 1 820.736 800H203.232a76.8 76.8 0 0 1-61.056-123.392L450.976 272a76.8 76.8 0 0 1 122.08 0z" fill="currentColor"/>
+    </symbol>
+    <symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" id="iPlayer-svg-icon__PTZ_arrow_auto">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M135.351 25H112.331H106.351C104.142 25 102.351 26.7909 102.351 29V35.39V59.3431C102.351 62.9068 106.66 64.6914 109.18 62.1716L119.643 51.7083C123.897 58.6307 126.351 66.7788 126.351 75.5C126.351 100.629 105.98 121 80.8512 121C55.7222 121 35.3512 100.629 35.3512 75.5C35.3512 67.0393 37.6604 59.118 41.6831 52.3319L51.5227 62.1716C54.0412 64.6901 58.3465 62.9087 58.3512 59.349L58.3512 59.3431V35.9435L58.3512 29C58.3512 26.7909 56.5603 25 54.3512 25H49.3718H24.008C20.4444 25 18.6597 29.3086 21.1796 31.8284L31.5416 42.1904C25.1085 51.695 21.3512 63.1587 21.3512 75.5C21.3512 108.361 47.9902 135 80.8512 135C113.712 135 140.351 108.361 140.351 75.5C140.351 62.9009 136.435 51.2163 129.754 41.5972L139.523 31.8284C142.043 29.3086 140.258 25 136.694 25H135.351Z" fill="currentColor"/>
+    </symbol>
 </svg>
-<div id="iPlayer_unsupported"></div>
-<div id="iPlayer" style="width: 100%; height: 100%;"></div>
-<script type="text/html" id="iPlayer_template">
-    <div>
-        <div class="iPlayer-header">
-            <span class="iPlayer-title"></span>
-            <span class="iPlayer-close">
-                <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__close"></use></svg>
-            </span>
-        </div>
-        <div class="iPlayer-controls">
-            <div class="iPlayer-ctrl">
-                <div class="iPlayer-ctrl__left">
-                    <div class="iPlayer-ctrl-btn">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="播放" data-action="play">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__play"></use></svg>
-                    </span>
-                        <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="暂停" data-action="pause" style="display: none;">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__pause"></use></svg>
-                    </span>
-                    </div>
-                    <div class="iPlayer-ctrl-btn iPlayer-ctrl-btn__volume">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="声音" data-action="sound" style="display: none;">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__sound"></use></svg>
-                    </span>
-                        <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="静音" data-action="mute">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__mute"></use></svg>
-                    </span>
-                        <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__volume">
-                            <div class="iPlayer-ctrl__volume__box">
-                                <span class="iPlayer-ctrl__volume__text">0</span>
-                                <div class="iPlayer-ctrl__volume__level">
-                                    <span class="iPlayer-ctrl__volume__thumb"></span>
-                                    <span class="iPlayer-ctrl__volume__track">
-                                    <span class="iPlayer-ctrl__volume__bar"></span>
+<div class="iPlayer-root"></div>
+<script type="text/html" id="iPlayerTemplate">
+    <div class="iPlayer">
+        <div class="iPlayer-content">
+            <div class="iPlayer-header">
+                <span class="iPlayer-title"></span>
+                <span class="iPlayer-close">
+                    <svg class="iPlayer-svg-icon">
+                        <use href="#iPlayer-svg-icon__close"></use>
+                    </svg>
+                </span>
+            </div>
+            <div class="iPlayer-body">
+                <div class="iPlayer-video"></div>
+                <div class="iPlayer-EZoom-panel">
+                    <div class="iPlayer-EZoom-outline"></div>
+                </div>
+            </div>
+            <div class="iPlayer-footer">
+                <div class="iPlayer-control-bar iPlayer-controls">
+                    <div class="iPlayer-control-bar__inner">
+                        <div class="iPlayer-control-bar__left">
+                            <div class="iPlayer-ctrl-btn">
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="播放" data-action="play">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__play"></use>
+                                    </svg>
                                 </span>
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="暂停" data-action="pause" style="display: none;">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__pause"></use>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="iPlayer-ctrl-btn iPlayer-ctrl-btn__volume">
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="声音" data-action="sound" style="display: none;">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__sound"></use>
+                                    </svg>
+                                </span>
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="静音" data-action="mute">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__mute"></use>
+                                    </svg>
+                                </span>
+                                <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__volume">
+                                    <div class="iPlayer-ctrl__volume__box">
+                                        <span class="iPlayer-ctrl__volume__text">0</span>
+                                        <div class="iPlayer-ctrl__volume__level">
+                                            <span class="iPlayer-ctrl__volume__thumb"></span>
+                                            <span class="iPlayer-ctrl__volume__track">
+                                                <span class="iPlayer-ctrl__volume__bar"></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="iPlayer-ctrl-btn">
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="对讲" data-action="talk">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__talk"></use>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="iPlayer-ctrl-btn">
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="云台控制" data-action="PTZ">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__PTZ"></use>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="iPlayer-ctrl-btn">
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="电子放大" data-action="EZoom">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__e_zoom_in"></use>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="iPlayer-ctrl-btn">
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="截图" data-action="capture">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__capture"></use>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="iPlayer-ctrl-btn">
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="录屏" data-action="startRecord">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__record"></use>
+                                    </svg>
+                                </span>
+                                <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__record">
+                                    <div class="iPlayer-ctrl-btn__record__box">
+                                        <span class="iPlayer-ctrl-btn__record__stop"></span>
+                                        <span class="iPlayer-ctrl-btn__record__duration">00:00</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="iPlayer-ctrl-btn">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="对讲" data-action="talk">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__talk"></use></svg>
-                    </span>
-                        <div class="iPlayer-ctrl-btn__layer"></div>
-                    </div>
-                    <div class="iPlayer-ctrl-btn">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="云台控制" data-action="PTZ">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__ptz"></use></svg>
-                    </span>
-                        <div class="iPlayer-ctrl-ptz-wrapper">
-                            <div class="iPlayer-ctrl-ptz-btn-group">
-                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="tl" data-value="5">左上</span>
-                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="t" data-value="1">上</span>
-                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="tr" data-value="7">右上</span>
-                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="l" data-value="3">左</span>
-                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="auto" data-value="9">自动</span>
-                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="r" data-value="4">右</span>
-                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="bl" data-value="6">左下</span>
-                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="b" data-value="2">下</span>
-                                <span class="iPlayer-ctrl-ptz-btn js-ctrl-btn" data-direction="br" data-value="8">右下</span>
+                        <div class="iPlayer-control-bar__right">
+                            <div class="iPlayer-ctrl-btn">
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="倍数" data-action="playSpeed">
+                                    <svg class="iPlayer-svg-icon" style="font-size: 24px;">
+                                        <use href="#iPlayer-svg-icon__play_speed"></use>
+                                    </svg>
+                                </span>
+                                <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__play-speed">
+                                    <ul class="iPlayer-ctrl-btn__play-speed__box">
+                                        <li data-value="fast">快放</li>
+                                        <li data-value="slow">慢放</li>
+                                    </ul>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="iPlayer-ctrl-btn">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="电子放大" data-action="EZoom">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__e_zoom_in"></use></svg>
-                    </span>
-                    </div>
-                    <div class="iPlayer-ctrl-btn">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="截图" data-action="capture">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__capture"></use></svg>
-                    </span>
-                    </div>
-                    <div class="iPlayer-ctrl-btn">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="录屏" data-action="startRecord">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__record"></use></svg>
-                    </span>
-                        <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__record">
-                            <div class="iPlayer-ctrl-btn__record__box">
-                                <span class="iPlayer-ctrl-btn__record__stop"></span>
-                                <span class="iPlayer-ctrl-btn__record__duration">00:00</span>
+                            <div class="iPlayer-ctrl-btn" style="display: none;">
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="画面清晰度" data-action="hd">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__hd"></use>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="iPlayer-ctrl-btn" style="display: none;">
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="页面全屏" data-action="webFullscreen">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__web_fullscreen"></use>
+                                    </svg>
+                                </span>
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="推出页面全屏" data-action="exitWebFullscreen" style="display: none;">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__web_fullscreen_exit"></use>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="iPlayer-ctrl-btn">
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="全局全屏" data-action="fullscreen">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__fullscreen"></use>
+                                    </svg>
+                                </span>
+                                <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="推出全局全屏" data-action="exitFullscreen" style="display: none;">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__fullscreen_exit"></use>
+                                    </svg>
+                                </span>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="iPlayer-ctrl__right">
-                    <div class="iPlayer-ctrl-btn">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="倍数" data-action="playSpeed">
-                        <svg class="iPlayer-svg-icon" style="font-size: 24px;"><use href="#iPlayer-svg-icon__play_speed"></use></svg>
-                    </span>
-                        <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__play-speed">
-                            <ul class="iPlayer-ctrl-btn__play-speed__box">
-                                <li data-value="fast">快放</li>
-                                <li data-value="slow">慢放</li>
-                            </ul>
+                <div class="iPlayer-progress-bar">
+                    <div class="iPlayer-progress-bar__inner">
+                        <div class="iPlayer-progress-bar__left">
+                            <canvas class="progress-chart" style="width: 100%; height: 100%; background-color: #000000;"></canvas>
                         </div>
-                    </div>
-                    <div class="iPlayer-ctrl-btn" style="display: none;">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="画面清晰度" data-action="hd">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__hd"></use></svg>
-                    </span>
-                    </div>
-                    <div class="iPlayer-ctrl-btn" style="display: none;">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="页面全屏" data-action="webFullscreen">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__web_fullscreen"></use></svg>
-                    </span>
-                        <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="推出页面全屏" data-action="exitWebFullscreen" style="display: none;">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__web_fullscreen_exit"></use></svg>
-                    </span>
-                    </div>
-                    <div class="iPlayer-ctrl-btn">
-                    <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="全局全屏" data-action="fullscreen">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__fullscreen"></use></svg>
-                    </span>
-                        <span class="iPlayer-ctrl-btn__result js-ctrl-btn" title="推出全局全屏" data-action="exitFullscreen" style="display: none;">
-                        <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__fullscreen_exit"></use></svg>
-                    </span>
+                        <div class="iPlayer-progress-bar__right">
+                            <div class="iPlayer-scale-btn">
+                                <span class="iPlayer-scale-btn__result js-ctrl-btn">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__increase"></use>
+                                    </svg>
+                                </span>
+                                <span class="iPlayer-scale-btn__result js-ctrl-btn">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__decrease"></use>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="iPlayer-date-btn">
+                                <span class="iPlayer-date-btn__result js-ctrl-btn">
+                                    <svg class="iPlayer-svg-icon">
+                                        <use href="#iPlayer-svg-icon__calendar"></use>
+                                    </svg>
+                                </span>
+                                <div class="iPlayer-date-btn__datepicker"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="iPlayer-scheduler-wrapper" style="display: none;">
-                <div class="iPlayer-scheduler">
-                    <div class="iPlayer-timeline">
-                        <canvas style="background-color: #000000;"></canvas>
-                    </div>
-                    <div class="iPlayer-timeline-ctrl">
-                        <div class="iPlayer-scale-btn">
-                        <span class="iPlayer-scale-btn__result js-ctrl-btn">
-                            <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__increase"></use></svg>
+            <div class="iPlayer-PTZ-panel">
+                <div class="iPlayer-PTZ-panel__inner">
+                    <span class="iPlayer-PTZ-btn js-ctrl-btn" data-direction="TL" data-cmd="左上">
+                        <svg class="iPlayer-svg-icon" style="font-size: 10px;">
+                            <use xlink:href="#iPlayer-svg-icon__PTZ_arrow"></use>
+                        </svg>
+                    </span>
+                    <span class="iPlayer-PTZ-btn js-ctrl-btn" data-direction="T" data-cmd="上">
+                        <svg class="iPlayer-svg-icon">
+                            <use xlink:href="#iPlayer-svg-icon__PTZ_arrow"></use>
+                        </svg>
+                    </span>
+                    <span class="iPlayer-PTZ-btn js-ctrl-btn" data-direction="TR" data-cmd="右上">
+                        <svg class="iPlayer-svg-icon" style="font-size: 10px;">
+                            <use xlink:href="#iPlayer-svg-icon__PTZ_arrow"></use>
+                        </svg>
+                    </span>
+                    <span class="iPlayer-PTZ-btn js-ctrl-btn" data-direction="L" data-cmd="左">
+                        <svg class="iPlayer-svg-icon">
+                            <use xlink:href="#iPlayer-svg-icon__PTZ_arrow"></use>
+                        </svg>
+                    </span>
+                    <span class="iPlayer-PTZ-btn js-ctrl-btn" data-direction="AUTO" data-cmd="自动">
+                        <span>
+                            <svg class="iPlayer-svg-icon" style="font-size: 24px;">
+                                <use xlink:href="#iPlayer-svg-icon__PTZ_arrow_auto"></use>
+                            </svg>
                         </span>
-                            <span class="iPlayer-scale-btn__result js-ctrl-btn">
-                            <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__decrease"></use></svg>
-                        </span>
-                        </div>
-                        <div class="iPlayer-date-btn">
-                        <span class="iPlayer-date-btn__result js-ctrl-btn">
-                            <svg class="iPlayer-svg-icon"><use href="#iPlayer-svg-icon__calendar"></use></svg>
-                        </span>
-                            <div class="iPlayer-date-btn__datepicker"></div>
-                        </div>
-                    </div>
+                    </span>
+                    <span class="iPlayer-PTZ-btn js-ctrl-btn" data-direction="R" data-cmd="右">
+                        <svg class="iPlayer-svg-icon">
+                            <use xlink:href="#iPlayer-svg-icon__PTZ_arrow"></use>
+                        </svg>
+                    </span>
+                    <span class="iPlayer-PTZ-btn js-ctrl-btn" data-direction="BL" data-cmd="右下">
+                        <svg class="iPlayer-svg-icon" style="font-size: 10px;">
+                            <use xlink:href="#iPlayer-svg-icon__PTZ_arrow"></use>
+                        </svg>
+                    </span>
+                    <span class="iPlayer-PTZ-btn js-ctrl-btn" data-direction="B" data-cmd="下">
+                        <svg class="iPlayer-svg-icon">
+                            <use xlink:href="#iPlayer-svg-icon__PTZ_arrow"></use>
+                        </svg>
+                    </span>
+                    <span class="iPlayer-PTZ-btn js-ctrl-btn" data-direction="BR" data-cmd="左下">
+                        <svg class="iPlayer-svg-icon" style="font-size: 10px;">
+                            <use xlink:href="#iPlayer-svg-icon__PTZ_arrow"></use>
+                        </svg>
+                    </span>
                 </div>
             </div>
         </div>
     </div>
 </script>
+<script type="text/html" id="iPlayerDatePickerTemplate">
+    <div class="iPlayer-datepicker">
+        <div class="iPlayer-datepicker__header">
+            <div>
+                <span>
+                    <svg class="iPlayer-svg-icon" data-btn="prevYear">
+                        <use href="#iPlayer-svg-icon__arrow_left_double"></use>
+                    </svg>
+                </span>
+                <span>
+                    <svg class="iPlayer-svg-icon" data-btn="prevMonth">
+                        <use href="#iPlayer-svg-icon__arrow_left"></use>
+                    </svg>
+                </span>
+            </div>
+            <div class="iPlayer-datepicker__view-selected"></div>
+            <div>
+                <span>
+                    <svg class="iPlayer-svg-icon" data-btn="nextMonth">
+                        <use href="#iPlayer-svg-icon__arrow_right"></use>
+                    </svg>
+                </span>
+                <span>
+                    <svg class="iPlayer-svg-icon" data-btn="nextYear">
+                        <use href="#iPlayer-svg-icon__arrow_right_double"></use>
+                    </svg>
+                </span>
+            </div>
+        </div>
+        <div class="iPlayer-datepicker__week">
+            <span>日</span>
+            <span>一</span>
+            <span>二</span>
+            <span>三</span>
+            <span>四</span>
+            <span>五</span>
+            <span>六</span>
+        </div>
+        <div class="iPlayer-datepicker__body"></div>
+    </div>
+</script>
 </body>
 <script src="./jquery-3.6.0.min.js"></script>
-<script src="./hkplayer/encryption/AES.js"></script>
-<script src="./hkplayer/encryption/cryptico.min.js"></script>
-<script src="./hkplayer/encryption/crypto-3.1.2.min.js"></script>
-<script src="./hkplayer/webVideoCtrl.js"></script>
+<script src="./sdk/jessibuca.js"></script>
 <script src="./index.js"></script>
 </html>
