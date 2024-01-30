@@ -48,12 +48,6 @@ export default {
       this.showVideoDialog = true;
     },
 
-    play () {
-      this.$nextTick(() => {
-        this.$refs.iPlayer.play(this.videoList);
-      });
-    },
-
     onTabClick () {
       const videoInfoList = this.videoInfoList.slice();
 
@@ -65,10 +59,6 @@ export default {
     },
 
     onDialogClose () {
-      if (this.activeName !== 'live') {
-        this.$refs.iPlayer.stopPlayback();
-      }
-
       setTimeout(() => {
         this.showVideoDialog = false;
         this.$emit('close');
