@@ -4,11 +4,8 @@
       <ProxyButton code="back" @click="handleActions">返回</ProxyButton>
     </div>
     <div class="flex grow">
-      <div class="grow" style="height: 100%;">
-        <div :id="mapId" class="td-map" style="width: 100%; height: 100%;"></div>
-      </div>
-      <div class="shrink-0" style="width: 280px; margin-left: 16px;">
-        <div v-if="showMonitor" class="channel-details-mod">
+      <div v-show="showMonitor" class="shrink-0" style="width: 280px; margin-right: 16px;">
+        <div class="channel-details-mod">
           <div class="project-details-mod">
             <div>外检项目名称：{{ projectDetails.name }}</div>
             <div>现场负责人：{{ projectDetails.principal }}</div>
@@ -18,45 +15,39 @@
             <div>实际开始时间：{{ projectDetails.realStartDate }}</div>
           </div>
           <div class="channel-mod">
+            <div style="font-size: 16px; font-weight: bold; margin-bottom: 16px;">监控设备：</div>
             <ul>
-              <li v-for="item of channelManagerList" :key="item.id">
-                <header><span :class="{ 'channel-online-flag': 1, 'is-active': +item.isOnline === 1 }"></span>{{ item.channelName }}</header>
-                <div>
-                  <ProxyButton v-if="+item.isOnline === 1" code="live" @click="action => handleActions(action, item)">直播</ProxyButton>
-                  <ProxyButton code="playback" @click="action => handleActions(action, item)">回放</ProxyButton>
-                </div>
+              <li :class="{ 'is-disabled': +item.online === 0 }" v-for="item of channelManagerList" :key="item.id" @click="openMonitor(item)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4z" /><path d="M3 6m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z" /></svg>
+                <span style="margin-left: 10px;" :title="item.name">{{ item.name }}</span>
               </li>
             </ul>
           </div>
         </div>
-        <div v-else class="project-mod">
-          <ul>
+      </div>
+      <div class="grow" style="height: 100%;">
+        <div :id="mapId" class="td-map" style="width: 100%; height: 100%;"></div>
+      </div>
+      <div v-show="!showMonitor" class="shrink-0" style="width: 280px; margin-left: 16px;">
+        <div class="project-mod">
+          <div style="font-size: 16px; font-weight: bold; margin-bottom: 16px;">外检项目：</div>
+          <ul v-if="list.length">
             <li v-for="item of list" :key="item.id" @click="handleClick(item)">
               <span>{{ item.name }}{{ item.channelSize }}</span>
             </li>
           </ul>
+          <div v-else style="font-size: 16px;">当前时间暂无外检项目</div>
         </div>
       </div>
     </div>
-    <ct-dialog
-      :title="`${live ? '直播' : '回放'}`"
-      :visible.sync="showDialog"
-      :close-on-click-modal="false"
-      :resizable="false"
-      class="iPlayer-dialog"
-      width="960px"
-      height="650px"
-      @close="onDialogClose"
-    >
-      <Player ref="iPlayer" :live="live" style="height: 100%;" />
-    </ct-dialog>
+    <MonitorVideoView ref="MonitorVideoView" @close="onVideoClose" />
   </div>
 </template>
 
 <script>
 import { FieldMonitoringService } from '@/api/video-surveillance/field-monitoring';
 import { fetchMapSDK } from '@/common/js/fetchMapSDK';
-import Player from '@/components/player';
+import MonitorVideoView from '@/components/monitor-video-view';
 
 const ZoomLevel = 9;
 
@@ -64,7 +55,7 @@ export default {
   name: 'index',
 
   components: {
-    Player
+    MonitorVideoView
   },
 
   data () {
@@ -208,7 +199,7 @@ export default {
         planEndDate: data.planEndDate,
         realStartDate: data.realStartDate
       };
-      this.channelManagerList = Object.freeze(data.channelManagerList || []);
+      this.channelManagerList = Object.freeze(data.easycvrChannelList || []);
       this.addMonitorMarker();
       this.showMonitor = true;
     },
@@ -217,21 +208,27 @@ export default {
       if (type === 'back') {
         this.showMonitor = false;
         this.addProjectMarker();
-        return;
+      }
+    },
+
+    openMonitor (data) {
+      if (+data.online === 0) {
+        return this.$message.info('通道已离线，无法播放');
       }
 
-      this.live = type === 'live';
-      this.showDialog = true;
-
       this.$nextTick(() => {
-        this.$refs.iPlayer.play([{
-          title: `${record.videoName} ${record.channelName}`,
-          id: record.id
+        this.$refs.MonitorVideoView.open([{
+          channelId: data.channelID,
+          deviceId: data.parentDeviceID
         }]);
       });
     },
 
     onDialogClose () {
+      //
+    },
+
+    onVideoClose () {
       //
     }
   }
@@ -293,26 +290,26 @@ ul {
 
   ul {
     li {
+      display: flex;
+      align-items: center;
+      padding: 8px 0;
       font-size: 14px;
-      margin-bottom: 16px;
+      color: #242424;
+      cursor: pointer;
 
-      header {
-        display: flex;
-        align-items: center;
-        padding: 12px 0;
+      svg {
+        flex-shrink: 0;
+      }
 
-        .channel-online-flag {
-          display: inline-block;
-          width: 12px;
-          height: 12px;
-          border-radius: 50%;
-          background-color: #dddddd;
-          margin-right: 8px;
+      span {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
 
-          &.is-active {
-            background-color: #1C7C0F;
-          }
-        }
+      &.is-disabled {
+        opacity: 0.5;
       }
     }
   }

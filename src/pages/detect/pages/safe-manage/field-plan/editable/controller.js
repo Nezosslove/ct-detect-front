@@ -83,6 +83,13 @@ export default {
       const { deptTree, videoRecorderManagerList, entity } = result;
       const { planStartDate, planEndDate, realStartDate, realEndDate, channelIdList } = entity;
       this.deptTree = deptTree;
+
+      if (channelIdList && channelIdList.length > 0) {
+        entity.jiankon = channelIdList.slice();
+      } else {
+        entity.jiankon = [];
+      }
+
       this.formData = entity;
       this.videoRecorderManagerList = videoRecorderManagerList || [];
 
@@ -93,9 +100,6 @@ export default {
       if (realStartDate && realEndDate) {
         this.$set(this.formData, 'realDate', [realStartDate, realEndDate] || '');
         // this.formData.realDate = [realStartDate, realEndDate];
-      }
-      if (channelIdList && channelIdList.length > 0) {
-        this.formData.jiankon = channelIdList.join(',');
       }
       console.log('this.formData', this.formData);
     },
@@ -181,6 +185,18 @@ export default {
       if (obj && obj.label) {
         this.formData.deptName = obj.label;
       }
+    },
+    onChannelChange (val) {
+      if (val && val.length) {
+        const result = this.videoRecorderManagerList.filter(item => val.includes(item.channelID));
+
+        this.formData.channelName = result.map(item => item.name).join(',');
+        this.formData.easycvrChannelList = result.slice();
+      } else {
+        this.formData.channelName = '';
+        this.formData.easycvrChannelList = [];
+      }
+      this.formData.channelIdList = val;
     },
     videoSelect (obj) {
       console.log('value', obj);

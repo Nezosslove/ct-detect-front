@@ -29,39 +29,20 @@
         @camera-click="handleCameraClick"
       />
     </div>
-    <ct-dialog
-      title="查看监控"
-      :visible.sync="showDialog"
-      :close-on-click-modal="false"
-      :resizable="false"
-      class="iPlayer-dialog"
-      width="960px"
-      height="650px"
-      @close="onDialogClose"
-    >
-      <div class="flex flex-col" style="height: 100%;">
-        <div class="grow">
-          <Player v-if="rendered" ref="iPlayer" :live="live" style="height: 100%;" />
-        </div>
-        <div class="shrink-0 p-16" style="background-color: #fff;">
-          <ProxyButton v-if="showLiveButton" code="live" @click="handleActions">直播</ProxyButton>
-          <ProxyButton code="playback" @click="handleActions">回放</ProxyButton>
-        </div>
-      </div>
-    </ct-dialog>
+    <MonitorVideoView ref="MonitorVideoView" @close="onVideoClose" />
   </div>
 </template>
 
 <script>
 import MonitoringPlanScene from '@/components/monitoring-plan-scene';
 import { SiteMonitoringService } from '@/api/video-surveillance/site-monitoring';
-import Player from '@/components/player';
+import MonitorVideoView from '@/components/monitor-video-view';
 
 export default {
   name: 'index',
   components: {
     MonitoringPlanScene,
-    Player
+    MonitorVideoView
   },
   data () {
     return {
@@ -105,22 +86,20 @@ export default {
       } catch (e) {}
     },
 
-    onCameraSelect (val) {
-      const result = this.cameraTypeList.find(item => item.id === val);
-
-      if (result) {
-        this.videoRecorderManagerId = val;
-        this.videoRecorderManagerName = result.name;
-        this.channelList = result.channelManagerList || [];
-      }
-    },
-
     async getCameraChannelListSet (floorAreaSettingId) {
       try {
         const { data } = await SiteMonitoringService.getCameraChannelListSet({ floorAreaSettingId });
 
         if (data.code === 200) {
-          this.cameras = data.data.tableList || [];
+          const tableList = data.data.tableList || [];
+
+          tableList.forEach(item => {
+            if (item.easycvrChannel) {
+              item.videoRecorderManagerName = item.easycvrChannel.parentDeviceName;
+            }
+          });
+
+          this.cameras = tableList;
         }
       } catch (e) {}
     },
@@ -172,40 +151,31 @@ export default {
       this.zTreeObj = zTreeObj;
     },
 
-    handleActions (type) {
-      this.live = type === 'live';
-
-      this.play();
-    },
-
     onDialogClose () {
       //
     },
 
-    play () {
-      const { data } = this._dataCache || {};
-      const record = data.channelManager;
-
-      this.$nextTick(() => {
-        this.$refs.iPlayer.play([{
-          title: `${data.videoRecorderManagerName} ${record.channelName}`,
-          id: record.id
-        }]);
-      });
-    },
-
     handleCameraClick (evt, data) {
-      const record = data.channelManager;
+      const { easycvrChannel } = data;
 
-      this._dataCache = { data };
+      if (!easycvrChannel) {
+        return;
+      }
 
-      this.showLiveButton = +record.isOnline === 1;
-      this.live = this.showLiveButton || false;
-      this.showDialog = true;
+      if (+easycvrChannel.online === 0) {
+        return this.$message.info('通道已离线，无法播放');
+      }
 
       setTimeout(() => {
-        this.play();
+        this.$refs.MonitorVideoView.open([{
+          channelId: easycvrChannel.channelID,
+          deviceId: easycvrChannel.parentDeviceID
+        }]);
       }, 30);
+    },
+
+    onVideoClose () {
+      //
     }
   }
 };
