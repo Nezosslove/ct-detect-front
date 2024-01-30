@@ -42,7 +42,7 @@
     <div class="flex flex-col shrink-0 ml-16" style="width: 240px;">
       <p class="shrink-0">请选择监控并拖到平面图的正确位置</p>
       <div class="shrink-0">
-        <el-select v-model="cameraId" size="small" placeholder="请选择录像机选择" style="width: 100%;" @change="onCameraSelect">
+        <el-select v-model="cameraId" size="small" filterable placeholder="请选择录像机选择" style="width: 100%;" @change="onCameraSelect">
           <el-option
             v-for="item of cameraTypeList"
             :key="item.id"
@@ -59,7 +59,7 @@
             :draggable="canSave && !item.disabled"
             :class="{ disabled: item.disabled }"
             @dragstart.stop="evt => onDragStart(item, evt)"
-          >{{ item.channelName }}</li>
+          >{{ item.name }}</li>
         </ul>
       </div>
     </div>
@@ -132,7 +132,24 @@ export default {
         const { data } = await MonitoringPlanSettingService.getVideoRecorderManager({ laboratoryManagerId });
 
         if (data.code === 200) {
-          this.cameraTypeList = Object.freeze(data.data.list || []);
+          this.cameraTypeList = Object.freeze((data.data.list || []).map(item => {
+            const { parentDeviceID, parentDeviceName, channelList } = item;
+            const channelManagerList = (channelList || []).map(item2 => {
+              return {
+                ...item2,
+                id: item2.channelID,
+                name: item2.name,
+                videoRecorderManagerName: item2.parentDeviceName,
+                channelName: item2.name
+              };
+            });
+
+            return {
+              id: parentDeviceID,
+              name: parentDeviceName,
+              channelManagerList
+            };
+          }));
 
           const idx = this.cameraTypeList.map(item => item.id);
 
@@ -167,7 +184,15 @@ export default {
 
         if (data.code === 200) {
           this.actionButtons = Object.freeze(data.data.operateBtn || []);
-          this.cameras = data.data.tableList || [];
+          const tableList = data.data.tableList || [];
+
+          tableList.forEach(item => {
+            if (item.easycvrChannel) {
+              item.videoRecorderManagerName = item.easycvrChannel.parentDeviceName;
+            }
+          });
+
+          this.cameras = tableList;
         }
       } catch (e) {}
     },
@@ -275,7 +300,7 @@ export default {
 
       if (index > -1) {
         this.save({
-          channelId: camera.id,
+          easycvrChannelId: camera.id,
           channelName: camera.name,
           floorAreaSettingId: this.floorAreaSettingId,
           laboratoryManagerId: this.laboratoryManagerId,

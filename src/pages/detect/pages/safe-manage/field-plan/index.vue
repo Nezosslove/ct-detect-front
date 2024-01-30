@@ -6,7 +6,7 @@
       </div>
       <div class="grow" style="overflow: auto;">
         <MonitoringLive v-if="live" entry="fieldPlan" :id="id"/>
-        <MonitoringPlayback v-else entry="fieldPlan" :id="id" />
+        <MonitoringPlayback v-else entry="fieldPlan" :id="id" :startPlayTime="planStartDate" />
       </div>
     </div>
     <ListEntry
@@ -50,7 +50,8 @@ export default {
       showDialog: false,
       showMonitor: false,
       live: true,
-      id: ''
+      id: '',
+      planStartDate: ''
     };
   },
   methods: {
@@ -75,11 +76,19 @@ export default {
         case 'broadcast':
           this.live = true;
           this.id = record.id;
+
           this.showMonitor = true;
           break;
         case 'playback':
           this.live = false;
           this.id = record.id;
+
+          if (record.planStartDate) {
+            this.planStartDate = record.planStartDate.slice(0, 10);
+          } else {
+            this.planStartDate = '';
+          }
+
           this.showMonitor = true;
           break;
       }
