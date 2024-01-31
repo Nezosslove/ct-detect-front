@@ -117,7 +117,7 @@ export default {
 
               if (item.nodeType !== 'directory' && item.nodeType !== 'device') {
                 item.id = `channel_${item.parentDeviceID}_${item.channelID}`;
-                item.disabled = +data.online === 0;
+                item.disabled = +item.online === 0;
 
                 if (!item.disabled) {
                   item.isPlaying = !!playList.find(i => i && (i.channelId === item.channelID && i.deviceId === item.parentDeviceID));
@@ -125,7 +125,7 @@ export default {
                 item.isChannel = true;
               } else {
                 item.id = `channel_${item.id}_${item.name}`;
-                item.name = `${item.name}（监控${item.sum}/在线${item.number}）`;
+                item.name = `${item.name}（${item.sum}/在线${item.number}）`;
 
                 run(item.children, l + 1);
               }
@@ -155,7 +155,7 @@ export default {
 
             list.forEach(item => {
               item.id = `channel_${item.parentDeviceID}_${item.channelID}`;
-              item.disabled = +data.online === 0;
+              item.disabled = +item.online === 0;
 
               if (!item.disabled) {
                 item.isPlaying = !!playList.find(i => i && (i.channelId === item.channelID && i.deviceId === item.parentDeviceID));
@@ -186,7 +186,7 @@ export default {
 
             list.forEach(item => {
               item.id = `channel_${item.parentDeviceID}_${item.channelID}`;
-              item.disabled = +data.online === 0;
+              item.disabled = +item.online === 0;
 
               if (!item.disabled) {
                 item.isPlaying = !!playList.find(i => i && (i.channelId === item.channelID && i.deviceId === item.parentDeviceID));

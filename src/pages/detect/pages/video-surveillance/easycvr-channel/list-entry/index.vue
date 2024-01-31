@@ -52,7 +52,8 @@
       </template>
       <template v-slot:snapUrl="{ row }">
         <el-image
-          style="width: 48px; height: 48px"
+          v-if="row.snapUrl"
+          style="width: 60px; height: 40px"
           :src="row.snapUrl"
           :preview-src-list="[row.snapUrl]"
         />
