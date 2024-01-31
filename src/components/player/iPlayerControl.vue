@@ -800,6 +800,9 @@ export default {
 
     /** 点击播放倍数按钮 */
     onClickVideoPlayRate (value) {
+      if (!this.playerInstance || !this.videoURL) {
+        return;
+      }
       this._reqPlaySpeed(value);
     },
 
@@ -1333,13 +1336,19 @@ export default {
     /** 回放速度 后台接口 */
     async _reqPlaySpeed (scale) {
       try {
-        const { data } = await EasyCVRChannelService.ptzControl({
+        const video = this.playbackList[this.currPlaybackIndex];
+        const { data } = await EasyCVRChannelService.playbackControl({
           ...this.videoInfo,
           channel: this.videoInfo.channelId,
           device: this.videoInfo.deviceId,
+          protocol: 'flv',
           command: 'scale',
           url: this.videoURL,
-          scale
+          scale,
+          duration: video.duration,
+          file: video.name,
+          stime: this.playStartAt,
+          etime: this.playEndAt
         });
 
         if (data.code === 200) {
