@@ -44,12 +44,6 @@
                   </div>
                 </div>
               </div>
-              <div v-if="live" class="iPlayer-ctrl-btn">
-                <span class="iPlayer-ctrl-btn__result" title="对讲" @click="onClickVideoTalk">
-                  <svg v-show="isTalking" class="iPlayer-svg-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 2m0 3a3 3 0 0 1 3 -3h0a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3z" /><path d="M5 10a7 7 0 0 0 14 0" /><path d="M8 21l8 0" /><path d="M12 17l0 4" /></svg>
-                  <svg v-show="!isTalking" class="iPlayer-svg-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 3l18 18" /><path d="M9 5a3 3 0 0 1 6 0v5a3 3 0 0 1 -.13 .874m-2 2a3 3 0 0 1 -3.87 -2.872v-1" /><path d="M5 10a7 7 0 0 0 10.846 5.85m2 -2a6.967 6.967 0 0 0 1.152 -3.85" /><path d="M8 21l8 0" /><path d="M12 17l0 4" /></svg>
-                </span>
-              </div>
               <div class="iPlayer-ctrl-btn">
                 <span :class="['iPlayer-ctrl-btn__result', showEZoomPanel && 'is-active']" title="电子放大" @click="onClickVideoEZoom">
                   <svg class="iPlayer-svg-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M7 10l6 0" /><path d="M10 7l0 6" /><path d="M21 21l-6 -6" /></svg>
@@ -127,7 +121,7 @@
       <div v-if="live" v-show="isPlayerMouseenter" class="iPlayer-PTZ-panel">
         <div class="iPlayer-PTZ-panel__inner">
           <span v-for="item in ptzButtons" :key="item.value" :class="['iPlayer-PTZ-btn', item.value === 'AUTO' && 'is-disabled']">
-            <span v-if="item.value === 'AUTO'">
+            <span v-if="item.value === 'AUTO'" @click="onClickVideoTalk">
               <svg class="iPlayer-svg-icon" xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
                 <path d="M13 8c0 .564-.094 1.107-.266 1.613l-.814-.814A4 4 0 0 0 12 8V7a.5.5 0 0 1 1 0zm-5 4c.818 0 1.578-.245 2.212-.667l.718.719a5 5 0 0 1-2.43.923V15h3a.5.5 0 0 1 0 1h-7a.5.5 0 0 1 0-1h3v-2.025A5 5 0 0 1 3 8V7a.5.5 0 0 1 1 0v1a4 4 0 0 0 4 4m3-9v4.879L5.158 2.037A3.001 3.001 0 0 1 11 3"/>
                 <path d="M9.486 10.607 5 6.12V8a3 3 0 0 0 4.486 2.607m-7.84-9.253 12 12 .708-.708-12-12z"/>
@@ -642,7 +636,9 @@ export default {
     /** 点击暂停按钮 */
     onClickVideoPause () {
       if (this.playerInstance) {
-        this.playerInstance.pause();
+        if (this.playerInstance.isPlaying()) {
+          this.playerInstance.pause();
+        }
       }
     },
 
@@ -716,7 +712,7 @@ export default {
 
     /** 点击对讲按钮 */
     onClickVideoTalk () {
-      //
+      return this.$message.info('浏览器不支持音频输入');
     },
 
     onPTZSpeedInput (evt) {
@@ -968,7 +964,8 @@ export default {
           this.setStartPlayTime(new Date(middle), true);
           this._reqPlayback();
         } else {
-          //
+          this.onClickVideoPause();
+          this._reqStopPlayback();
         }
       }
 
