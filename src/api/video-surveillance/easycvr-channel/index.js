@@ -84,4 +84,9 @@ export class EasyCVRChannelService {
   static getSnapURL (obj) {
     return postAsFormData(`${prefix}/common/getsnapurlApiconfig`, obj, true);
   }
+
+  /** 录像回看控制 */
+  static playbackControl (obj) {
+    return postAsFormData(`${prefix}/common/playbackControlApiconfig`, obj, true);
+  }
 }

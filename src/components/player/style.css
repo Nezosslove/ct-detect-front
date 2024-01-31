@@ -208,6 +208,20 @@ ul {
   display: block;
 }
 
+.iPlayer-ctrl-btn__EZoom:hover .iPlayer-ctrl-btn__layer__EZoom {
+  display: block;
+}
+
+.iPlayer-ctrl-btn__layer__EZoom {
+  width: 140px;
+  padding: 8px;
+  line-height: 1.5;
+  font-size: 12px;
+  color: #242424;
+  background-color: #fff;
+  display: none;
+}
+
 .iPlayer-ctrl-btn__layer__volume {
   padding: 0 0 14px;
 }
