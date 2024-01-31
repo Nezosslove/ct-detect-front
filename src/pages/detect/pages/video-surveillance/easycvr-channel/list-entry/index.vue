@@ -22,7 +22,7 @@
           inline
         >
           <el-form-item class="mb--0" prop="parentDeviceID">
-            <el-select v-model="searchForm.parentDeviceID" clearable filterable placeholder="设备名称">
+            <el-select v-model="searchForm.parentDeviceID" multiple clearable filterable placeholder="设备名称">
               <el-option
                 v-for="item in devicesList"
                 :label="item.deviceName"
