@@ -35,14 +35,42 @@ ul {
 }
 
 .iPlayer-root {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   background-color: rgb(0, 0, 0);
 }
 
 .iPlayer-layout {
-  flex: none;
+  width: 100%;
+  height: 100%;
   box-sizing: border-box;
+}
+
+.iPlayer-root.iPlayer-grid--1 {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+
+.iPlayer-root.iPlayer-grid--4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.iPlayer-root.iPlayer-grid--9 {
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+}
+
+.iPlayer-root.iPlayer-grid--16 {
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr 1fr;
+}
+
+.iPlayer-root:not(.iPlayer-grid--1) .iPlayer-layout {
+  border: 1px solid #fff;
+}
+
+.iPlayer-root:not(.iPlayer-grid--1) .iPlayer-layout.is-selected {
+  border-color: #1788F1;
 }
 
 .iPlayer {
@@ -50,10 +78,6 @@ ul {
   width: 100%;
   height: 100%;
   user-select: none;
-}
-
-.iPlayer-layout.is-selected {
-  border-color: var(--iPlayer-color-primary) !important;
 }
 
 .iPlayer-content {
