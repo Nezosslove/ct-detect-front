@@ -1,5 +1,5 @@
 <template>
-  <div class="flex" style="height: 100%; min-width: 1200px; min-height: 800px;">
+  <div class="flex" style="height: 100%; min-width: 1000px; min-height: 600px;">
     <div class="flex flex-col shrink-0" style="width: 320px;">
       <div v-if="!entry" class="shrink-0 mb-16 tree-collapse-button-group">
         <el-dropdown @command="handleExpandLevel">

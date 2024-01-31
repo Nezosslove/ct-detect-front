@@ -7,14 +7,13 @@
         'iPlayer-layout',
         windowInfo.index === activeWindow && 'is-selected'
       ]"
-      :style="windowStyle"
       @mousedown="onWindowMousedown(windowInfo)"
     >
       <iPlayerControl
         v-if="videoInfoList[windowInfo.index]"
         :windowIndex="windowInfo.index"
         :live="live"
-        :showCloseButton="isMultiWindow"
+        :showCloseButton="playerCount > 1"
         :videoInfo="videoInfoList[windowInfo.index]"
         @player-created="player => onPlayerCreated(windowInfo.index, player)"
         @player-destroyed="() => onPlayerDestroyed(windowInfo.index)"
@@ -56,11 +55,15 @@ export default {
   },
 
   data () {
+    const playerCount = Math.max(1, Math.pow(this.windowType, 2));
+
     this.playerInstanceList = [];
 
     return {
+      playerCount,
+
       /** 窗口信息列表 */
-      windowInfoList: Array.from({ length: Math.pow(this.windowType, 2) }).map((_, index) => {
+      windowInfoList: Array.from({ length: playerCount }).map((_, index) => {
         return {
           index,
           hasInstance: false
@@ -73,22 +76,11 @@ export default {
   },
 
   computed: {
-    isMultiWindow ({ windowType }) {
-      return windowType > 1;
-    },
-
-    rootClassName ({ isMultiWindow }) {
+    rootClassName ({ playerCount }) {
       return [
         'iPlayer-root',
-        isMultiWindow && 'iPlayer-multi-window'
+        `iPlayer-grid--${playerCount}`
       ];
-    },
-
-    windowStyle ({ windowType }) {
-      return {
-        width: `${100 / windowType}%`,
-        height: `${100 / windowType}%`
-      };
     }
   },
 
@@ -129,21 +121,5 @@ export default {
 </script>
 
 <style scoped>
-.iPlayer-root {
-  display: flex;
-  flex-wrap: wrap;
-  background-color: rgb(0, 0, 0);
-}
 
-.iPlayer-layout {
-  box-sizing: border-box;
-}
-
-.iPlayer-multi-window .iPlayer-layout {
-  border: 1px solid #595959;
-}
-
-.iPlayer-multi-window .iPlayer-layout.is-selected {
-  border-color: #1788F1;
-}
 </style>

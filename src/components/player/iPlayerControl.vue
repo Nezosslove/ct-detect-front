@@ -48,7 +48,7 @@
                 <span :class="['iPlayer-ctrl-btn__result', showEZoomPanel && 'is-active']" title="电子放大" @click="onClickVideoEZoom">
                   <svg class="iPlayer-svg-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M7 10l6 0" /><path d="M10 7l0 6" /><path d="M21 21l-6 -6" /></svg>
                 </span>
-                <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__EZoom">电子放大操作方法，使用鼠标框选需要放大的区域。</div>
+                <div class="iPlayer-ctrl-btn__layer iPlayer-ctrl-btn__layer__EZoom">电子放大操作方法：使用鼠标框选需要放大的区域。</div>
               </div>
               <div class="iPlayer-ctrl-btn">
                 <span class="iPlayer-ctrl-btn__result" title="截图" @click="onClickVideoCapture">
@@ -350,7 +350,6 @@ export default {
         { value: 0.5 },
         { value: 1 },
         { value: 2 },
-        { value: 3 },
         { value: 4 }
       ],
 
