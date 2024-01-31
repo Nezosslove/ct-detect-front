@@ -213,6 +213,7 @@ export default {
         const { data } = await EasyCVRChannelService.getChannelConfig();
 
         if (data.code === 200) {
+          this.$message.success('操作成功');
           this.init();
         }
       } catch (e) {}
