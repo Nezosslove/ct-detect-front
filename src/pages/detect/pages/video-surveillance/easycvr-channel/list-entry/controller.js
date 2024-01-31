@@ -44,6 +44,11 @@ export default {
           useSlot: true
         },
         {
+          prop: 'createBy',
+          label: '获取人',
+          minWidth: 130
+        },
+        {
           prop: 'createDate',
           label: '获取时间',
           minWidth: 180
@@ -59,12 +64,12 @@ export default {
           minWidth: 180
         },
         {
-          prop: 'updateBy',
+          prop: 'exitBy',
           label: '编辑人',
           minWidth: 130
         },
         {
-          prop: 'updateDate',
+          prop: 'exitDate',
           label: '编辑时间',
           minWidth: 180
         },
@@ -81,7 +86,7 @@ export default {
       record: {},
       searchForm: {
         name: '',
-        parentDeviceID: '',
+        parentDeviceID: [],
         online: ''
       },
       devicesList: [],
@@ -148,7 +153,8 @@ export default {
           pageNum,
           sort: sortColumn,
           direction: sortOrder,
-          ...this.searchForm
+          ...this.searchForm,
+          parentDeviceID: (this.searchForm.parentDeviceID || []).join(',')
         });
 
         if (data.code === 200) {

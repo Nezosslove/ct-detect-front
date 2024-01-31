@@ -1344,6 +1344,7 @@ export default {
           protocol: 'flv',
           command: 'scale',
           url: this.videoURL,
+          backurl: this.videoURL,
           scale,
           duration: video.duration,
           file: video.name,
