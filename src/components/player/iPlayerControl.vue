@@ -67,7 +67,7 @@
               </div>
             </div>
             <div class="iPlayer-control-bar__right">
-              <div v-if="!live" class="iPlayer-ctrl-btn" @mouseenter="onPlayRateMouseenter" @mouseleave="onPlayRateMouseleave">
+              <div v-if="!live" style="display: none;" class="iPlayer-ctrl-btn" @mouseenter="onPlayRateMouseenter" @mouseleave="onPlayRateMouseleave">
                 <span class="iPlayer-ctrl-btn__result" title="倍数" @click="onClickVideoPlayRate">
                   <svg class="iPlayer-svg-icon" width="22" height="22" viewBox="0 0 36 22">
                     <defs><clipPath id="master_svg0_38_2095"><rect x="0" y="0" width="24" height="24" rx="0"/></clipPath></defs>
