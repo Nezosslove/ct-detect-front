@@ -98,8 +98,8 @@
                       playVideoIndex === index && 'is-active',
                       item.online !== '1' && 'is-offline'
                     ]"
-                    :style="item.snapURL ? {
-                      'background-image': `url(${item.snapURL})`
+                    :style="item.snapUrl ? {
+                      'background-image': `url(${item.snapUrl})`
                     }: {}"
                   >
                     <span v-if="item.online !== '1'">设备离线</span>
@@ -191,7 +191,6 @@ import * as echarts from 'echarts';
 import DashboardAPI from '@/api/dashboard';
 import geoAtlas from '@public/geoAtlas.json';
 import Player from '@/components/player';
-import { EasyCVRChannelService } from '@/api/video-surveillance/easycvr-channel';
 
 echarts.registerMap('gd', geoAtlas);
 
@@ -390,18 +389,6 @@ export default {
       }, 100);
     },
 
-    async getSnapURL (item) {
-      try {
-        const { data } = await EasyCVRChannelService.getSnapURL({
-          channel: item.channelID
-        });
-
-        if (data.code === 200) {
-          item.snapURL = data.data.entity;
-        }
-      } catch (e) {}
-    },
-
     async getDashboardConfig () {
       try {
         const { data } = await DashboardAPI.edit();
@@ -522,14 +509,9 @@ export default {
 
           lab.labList.forEach(item => {
             item.channelName = item.name;
-            item.snapURL = null;
-
-            this.getSnapURL(item);
           });
 
           this.videoList = lab.labList;
-
-          console.log('256', this.videoList);
 
           findOnlineVideo();
         }
@@ -1053,12 +1035,20 @@ export default {
     },
 
     play (record) {
+      if (+record.online === 0) {
+        return this.$message.info('通道已离线，无法播放');
+      }
+
       this.monitorInfo.name = record.channelName;
 
-      this.videoInfoList = [{
-        channelId: record.channelID,
-        deviceId: record.parentDeviceID
-      }];
+      this.videoInfoList = [];
+
+      setTimeout(() => {
+        this.videoInfoList = [{
+          channelId: record.channelID,
+          deviceId: record.parentDeviceID
+        }];
+      });
     },
 
     fullscreen () {
