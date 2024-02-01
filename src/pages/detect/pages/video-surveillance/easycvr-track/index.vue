@@ -20,11 +20,11 @@
         <el-form-item class="mb--0" prop="date">
           <el-date-picker
             v-model="searchForm.date"
-            type="daterange"
+            type="datetimerange"
             range-separator="至"
             start-placeholder="定位时间"
             end-placeholder="定位时间"
-            value-format="yyyy-MM-dd"
+            value-format="yyyy-MM-dd HH:mm:ss"
             clearable
           />
         </el-form-item>
@@ -39,25 +39,14 @@
         <div :id="mapId" class="td-map" style="width: 100%; height: 100%;"></div>
       </div>
     </div>
-    <ct-dialog
-      :title="`${live ? '直播' : '回放'}`"
-      :visible.sync="showDialog"
-      :close-on-click-modal="false"
-      :resizable="false"
-      class="iPlayer-dialog"
-      width="960px"
-      height="650px"
-      @close="onDialogClose"
-    >
-      <Player ref="iPlayer" :live="live" style="height: 100%;" />
-    </ct-dialog>
+    <MonitorVideoView ref="MonitorVideoView" :showTabs="false" @close="onVideoClose" />
   </div>
 </template>
 
 <script>
 import { EasyCVRChannelService } from '@/api/video-surveillance/easycvr-channel';
 import { fetchMapSDK } from '@/common/js/fetchMapSDK';
-import Player from '@/components/player';
+import MonitorVideoView from '@/components/monitor-video-view';
 
 const ZoomLevel = 9;
 
@@ -65,11 +54,12 @@ export default {
   name: 'index',
 
   components: {
-    Player
+    MonitorVideoView
   },
 
   data () {
     this.defaultCenter = { lng: 113.289381, lat: 23.053098 };
+    this.map = {};
 
     return {
       mapId: 'map_' + Date.now(),
@@ -111,9 +101,12 @@ export default {
 
         if (data.code === 200) {
           const { tableList } = data.data;
+          const map = this.map = {};
 
           // 只显示外业监控=是的通道
           this.channelList = tableList.map(item => {
+            map[`${item.parentDeviceID}_${item.channelID}`] = +item.online === 1;
+
             return {
               channelId: item.channelID,
               name: item.name,
@@ -134,6 +127,14 @@ export default {
           this.searchForm.device = obj.deviceId;
         }
       }
+    },
+
+    openVideoDialog (record) {
+      this.$refs.MonitorVideoView.open([{
+        channelId: record.deviceID,
+        deviceId: record.parentDeviceID,
+        startPlayTime: record.createdAt
+      }], false);
     },
 
     search (isReset) {
@@ -161,7 +162,18 @@ export default {
         });
 
         if (data.code === 200) {
-          this.list = data.data.tableList || [];
+          const tableList = data.data.tableList || [];
+          const map = this.map;
+          let online = false;
+
+          if (tableList.length) {
+            online = map[`${tableList[0].deviceID}_${tableList[0].channelID}`] || false;
+          }
+
+          this.list = tableList.map(item => {
+            item.online = online;
+            return item;
+          });
           this.addProjectMarker();
         }
       } catch (e) {}
@@ -174,21 +186,12 @@ export default {
 
       this._map.clearOverLays();
 
-      // this.list = [
-      //   { longitude: 116.41136, latitude: 39.97569, time: '', online: 1 },
-      //   { longitude: 116.411794, latitude: 39.9068, time: '', online: 1 },
-      //   { longitude: 116.32969, latitude: 39.92940, time: '', online: 1 },
-      //   { longitude: 116.385438, latitude: 39.90610, time: '', online: 0 }
-      // ];
-
       const points = this.list.map(item => {
         return {
           ...item,
-          point: new this._MapUtil.LngLat(+item.longitude, +item.gpsLatitude)
+          point: new this._MapUtil.LngLat(+item.longitude, +item.latitude)
         };
       });
-
-      console.log(points);
 
       // 创建线对象
       var line = new this._MapUtil.Polyline(points.map(item => item.point), {
@@ -203,14 +206,14 @@ export default {
 
         const infoWin = new this._MapUtil.InfoWindow();
 
-        window._on_map_click_showMonitor = (online, id) => {
-          if (+online === 0) {
+        window._on_map_click_showMonitor = (online, index) => {
+          if (!online) {
             return this.$message.info('通道已离线，无法播放');
           }
-          console.log(id);
+          this.openVideoDialog(this.list[index]);
         };
 
-        points.forEach(item => {
+        points.forEach((item, index) => {
           const circle = new this._MapUtil.Circle(item.point, 100, {
             color: 'red',
             weight: 3,
@@ -229,7 +232,7 @@ export default {
                 <div>定位时间：2023-15-10 15:00:25</div>
                 <div>经度：${item.longitude}</div>
                 <div>纬度：${item.latitude}</div>
-                <span style="color: #2849BB; cursor: pointer;" onclick="_on_map_click_showMonitor(${item.online}, ${item.id})">查看监控</span>
+                <span style="color: #2849BB; cursor: pointer;" onclick="_on_map_click_showMonitor(${item.online}, ${index})">查看监控</span>
               </div>
             `);
             circle.openInfoWindow(infoWin);
@@ -240,6 +243,10 @@ export default {
 
     setCenterAndZoom (point) {
       this._map.centerAndZoom(point, ZoomLevel);
+    },
+
+    onVideoClose () {
+      //
     },
 
     onDialogClose () {

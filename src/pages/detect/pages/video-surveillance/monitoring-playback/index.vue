@@ -112,6 +112,7 @@ export default {
               if (item.nodeType === 'device') {
                 if (+item.online === 0) {
                   item.children = [];
+                  item.disabled = true;
                 }
               }
 

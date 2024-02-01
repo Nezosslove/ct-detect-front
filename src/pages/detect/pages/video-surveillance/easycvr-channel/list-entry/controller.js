@@ -33,7 +33,7 @@ export default {
           minWidth: 160
         },
         {
-          prop: 'online',
+          prop: '_online',
           label: '通道状态',
           minWidth: 100
         },
@@ -119,6 +119,9 @@ export default {
           this.getChannelConfig();
           break;
         case $ActionTypes.SHOW:
+          if (+record.online === 0) {
+            return this.$message.info('通道已离线，无法播放');
+          }
           this.openVideoDialog(record);
           break;
         case $ActionTypes.EDIT:
@@ -171,7 +174,7 @@ export default {
           });
 
           tableList.forEach(item => {
-            item.online = obj[item.online] || item.online;
+            item._online = obj[item.online] || item.online;
             item.isField = obj2[item.isField] || item.isField;
           });
 

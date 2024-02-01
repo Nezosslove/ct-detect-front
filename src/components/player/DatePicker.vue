@@ -1,5 +1,5 @@
 <template>
-  <div class="iPlayer-datepicker">
+  <div v-show="visible" class="iPlayer-datepicker">
     <div class="iPlayer-datepicker__header">
       <div>
         <span @click="prevYear">
@@ -63,7 +63,11 @@ export default {
   name: 'DatePicker',
 
   props: {
-    value: String
+    value: String,
+    visible: {
+      type: Boolean,
+      default: false
+    }
   },
 
   data () {
@@ -134,6 +138,14 @@ export default {
     }
   },
 
+  mounted () {
+    document.addEventListener('click', this.clickOutside, false);
+  },
+
+  beforeDestroy () {
+    document.removeEventListener('click', this.clickOutside, false);
+  },
+
   methods: {
     prevMonth () {
       if (this.month - 1 < 0) {
@@ -166,7 +178,14 @@ export default {
         return;
       }
       this.selected = item.date;
+      this.$emit('update:visible', false);
       this.$emit('change', item.date);
+    },
+
+    clickOutside (evt) {
+      if (!this.$el.contains(evt.target)) {
+        this.$emit('update:visible', false);
+      }
     }
   }
 };
