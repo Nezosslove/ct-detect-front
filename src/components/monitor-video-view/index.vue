@@ -10,7 +10,7 @@
     @close="onDialogClose"
   >
     <div style="display: flex; flex-direction: column; height: 100%; padding: 8px 20px 20px; box-sizing: border-box; background-color: #fff;">
-      <div style="flex-shrink: 0;">
+      <div v-if="showTabs" style="flex-shrink: 0;">
         <el-tabs v-model="activeName" @tab-click="onTabClick">
           <el-tab-pane label="直播" name="live"></el-tab-pane>
           <el-tab-pane label="回放" name="playback"></el-tab-pane>
@@ -31,6 +31,12 @@ export default {
   components: {
     Player
   },
+  props: {
+    showTabs: {
+      type: Boolean,
+      default: true
+    }
+  },
   data () {
     return {
       showVideoDialog: false,
@@ -42,10 +48,14 @@ export default {
     //
   },
   methods: {
-    open (videoInfoList) {
-      this.activeName = 'live';
-      this.videoInfoList = videoInfoList || [];
-      this.showVideoDialog = true;
+    open (videoInfoList, live = true) {
+      this.videoInfoList = [];
+      this.activeName = live ? 'live' : 'playback';
+
+      Promise.resolve().then(() => {
+        this.videoInfoList = videoInfoList || [];
+        this.showVideoDialog = true;
+      });
     },
 
     onTabClick () {

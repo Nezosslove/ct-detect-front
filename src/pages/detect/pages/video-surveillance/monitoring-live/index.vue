@@ -107,6 +107,7 @@ export default {
             list.forEach(item => {
               if (item.nodeType === 'device') {
                 if (+item.online === 0) {
+                  item.disabled = true;
                   item.children = [];
                 }
               }
