@@ -425,3 +425,28 @@ export function downloadBlob (filename, blob) {
 
   document.body.removeChild(link);
 }
+
+export const transformTree = list => {
+  if (!Array.isArray(list)) {
+    return [];
+  }
+
+  const map = {};
+  const treeList = [];
+
+  list.forEach((item) => {
+    map[item.id] = item;
+  });
+
+  list.forEach((item) => {
+    const parent = map[item.parentId];
+
+    if (!parent || item === parent) {
+      treeList.push(item);
+    } else {
+      (parent.children || (parent.children = [])).push(item);
+    }
+  });
+
+  return treeList;
+};

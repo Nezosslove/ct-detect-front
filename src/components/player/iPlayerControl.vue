@@ -234,35 +234,17 @@ const AxisZoomInfoOptions = [
     level: 1,
     divider: 5,
     itemWidth: 36,
-    timeSpan: 300,
-    timePer: (5 * 36) / 300,
-    alignTickMark,
-    fmtTickText
-  },
-  {
-    level: 2,
-    divider: 5,
-    itemWidth: 36,
     timeSpan: 1800,
     timePer: (5 * 36) / 1800,
     alignTickMark,
     fmtTickText
   },
   {
-    level: 3,
-    divider: 5,
-    itemWidth: 36,
-    timeSpan: 3600,
-    timePer: (5 * 36) / 3600,
-    alignTickMark,
-    fmtTickText
-  },
-  {
-    level: 4,
-    divider: 2,
+    level: 2,
+    divider: 1,
     itemWidth: 72,
-    timeSpan: 7200,
-    timePer: (2 * 72) / 7200,
+    timeSpan: 3600,
+    timePer: 72 / 3600,
     alignTickMark,
     fmtTickText
   }
@@ -300,7 +282,7 @@ export default {
 
   data () {
     this.playerInstance = null;
-    this.currZoomLevel = 0;
+    this.currZoomLevel = 2;
     this.ctx = null;
     this.playbackList = [];
 
@@ -388,6 +370,7 @@ export default {
             playbackDate = fmtDate(new Date(replaceSlash(this.videoInfo.startPlayTime)));
           }
         }
+
         this.setAxisOptions({
           startPlayTime: playbackDate
         });
@@ -720,7 +703,7 @@ export default {
 
     /** 点击对讲按钮 */
     onClickVideoTalk () {
-      return this.$message.info('浏览器不支持音频输入');
+      return this.$message.warning('浏览器不支持音频输入');
     },
 
     onPTZSpeedInput (evt) {
@@ -879,7 +862,7 @@ export default {
     onDatePickerChange (date) {
       this.playbackDate = date;
       this.showDatePicker = false;
-      this._reqPlaybackList(date);
+      this._reqPlaybackList(`${date} 00:00:00`);
     },
 
     /** 放大时间范围 */
@@ -932,13 +915,13 @@ export default {
       const zoomLevelInfo = AxisZoomInfoOptions[currZoomLevel];
       const center = (viewWidth / 2 / zoomLevelInfo.timePer) * 1000;
 
-      this.currPosition = parseInt(zoomLevelInfo.alignTickMark(
+      this.currPosition = zoomLevelInfo.alignTickMark(
         toSeconds(startPlayTime.getTime() - fromAxisTime.getTime() - center) * zoomLevelInfo.timePer
-      ));
+      );
     },
 
     setAxisRunningPosition (value) {
-      this.currPosition = AxisZoomInfoOptions[this.currZoomLevel].alignTickMark(value);
+      this.currPosition = parseInt(AxisZoomInfoOptions[this.currZoomLevel].alignTickMark(value));
       this.drawProgress();
     },
 
@@ -957,8 +940,12 @@ export default {
       });
     },
 
-    _onCanvasMouseup () {
+    _onCanvasMouseup (evt) {
       const { middle } = this.getTimeAxisThreePoint();
+
+      if (!this.isHandleAxisTime || Math.abs(evt.clientX - this.touchStartX) < 1) {
+        return;
+      }
 
       this.isHandleAxisTime = false;
 
@@ -1008,7 +995,7 @@ export default {
 
     setAxisOptions (options = {}) {
       this.updateProgressCanvasSize();
-      this.currZoomLevel = 0;
+      this.currZoomLevel = 2;
 
       this.setStartPlayTime(options.startPlayTime, true);
     },
@@ -1184,8 +1171,11 @@ export default {
 
     /** 获取回放列表 后台接口 */
     async _reqPlaybackList (date) {
-      clearTimeout(this._playbackKeepAliveTimer);
+      if (!date) {
+        return;
+      }
 
+      clearTimeout(this._playbackKeepAliveTimer);
       this._reqStopPlayback();
 
       this.currPlaybackIndex = 0;
@@ -1193,24 +1183,23 @@ export default {
       this.playEndAt = '';
       this.videoURL = null;
 
-      const _date = date.slice(0, 10);
-      let startPlayTime = `${_date} 00:00:01`;
-      const today = new Date(replaceSlash(startPlayTime)).getTime();
-
-      date = _date.replace(/[-\s]/g, '');
+      const [dd, tt = '00:00:00'] = date.split(/\s+/);
+      const [hh = '00', mm = '00', ss = '00'] = tt.split(':');
+      let startPlayTime = `${dd} ${hh}:${mm}:${ss}`;
+      const _startPlayTime = new Date(replaceSlash(startPlayTime)).getTime();
 
       try {
         const { data } = await EasyCVRChannelService.queryPlaybackList({
           ...this.videoInfo,
           protocol: 'flv',
-          date
+          date: dd.replace(/-/g, '')
         });
 
         if (data.code === 200) {
           const { tableList = [] } = data.data;
 
           if (!tableList || !tableList.length) {
-            this.$message.info('暂无数据');
+            this.$message.warning('暂无数据');
           }
 
           const playbackList = this.playbackList = (tableList || []).map((item, index) => {
@@ -1223,11 +1212,11 @@ export default {
           });
 
           if (playbackList.length) {
-            const result = playbackList.find(item => item.startTime <= today && today <= item.endTime);
+            const result = playbackList.find(item => item.startTime <= _startPlayTime && _startPlayTime <= item.endTime);
 
             if (result) {
               this.currPlaybackIndex = result.index;
-              this.playStartAt = date + '000000';
+              this.playStartAt = startPlayTime.replace(/[^0-9]/g, '');
               this.playEndAt = result.endAt;
             } else {
               this.playStartAt = playbackList[0].startAt;
