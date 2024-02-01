@@ -1286,18 +1286,16 @@ export default {
       clearTimeout(this._playbackKeepAliveTimer);
 
       try {
-        const { data } = await EasyCVRChannelService.stopPlayback({
+        await EasyCVRChannelService.stopPlayback({
           ...this.videoInfo,
           stream_type: 'playback',
           protocol: 'flv',
           url: this.videoURL
         });
-
-        if (data.code === 200) {
-          this.videoURL = null;
-        }
       } catch (e) {
         console.log(e);
+      } finally {
+        this.videoURL = null;
       }
     },
 
