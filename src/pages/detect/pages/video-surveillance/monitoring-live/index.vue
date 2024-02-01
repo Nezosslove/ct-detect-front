@@ -5,7 +5,7 @@
         <el-dropdown @command="handleExpandLevel">
           <span class="el-icon-folder"> 展开</span>
           <el-dropdown-menu slot="dropdown">
-            <el-dropdown-item v-for="i in level" :key="i" :command="i">第{{ i }}级</el-dropdown-item>
+            <el-dropdown-item v-for="i in level" :key="i" :command="i">展开到第{{ i }}级</el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
         <span class="el-icon-folder-opened ml-16" @click="onCollapseAll()"> 收起</span>
