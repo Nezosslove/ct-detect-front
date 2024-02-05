@@ -1193,7 +1193,7 @@ export default {
         const { data } = await EasyCVRChannelService.queryPlaybackList({
           ...this.videoInfo,
           protocol: 'flv',
-          date: dd.replace(/-/g, '')
+          date: dd
         });
 
         if (data.code === 200) {
