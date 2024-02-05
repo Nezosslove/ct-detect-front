@@ -44,6 +44,11 @@ export default {
           useSlot: true
         },
         {
+          prop: 'longLat',
+          label: '经纬度',
+          minWidth: 130
+        },
+        {
           prop: 'createBy',
           label: '获取人',
           minWidth: 130
@@ -176,6 +181,7 @@ export default {
           tableList.forEach(item => {
             item._online = obj[item.online] || item.online;
             item.isField = obj2[item.isField] || item.isField;
+            item.longLat = `(${item.longitude}, ${item.latitude})`;
           });
 
           this.actionButtons = Object.freeze(operateBtn || []);
