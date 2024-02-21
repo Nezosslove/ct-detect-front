@@ -80,6 +80,7 @@ export default {
       searchForm: {
         channel: '',
         date: '',
+        // temp
         time: ['00:00:00', '23:59:59']
       },
       channelList: []
@@ -103,12 +104,7 @@ export default {
   methods: {
     async getChannelList () {
       try {
-        const { data } = await EasyCVRChannelService.list({
-          pageSize: 2000,
-          pageNum: 1,
-          name: '',
-          parentDeviceID: ''
-        });
+        const { data } = await EasyCVRChannelService.findList();
 
         if (data.code === 200) {
           const { tableList } = data.data;
