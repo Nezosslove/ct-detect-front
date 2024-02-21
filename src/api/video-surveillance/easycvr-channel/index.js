@@ -9,6 +9,11 @@ export class EasyCVRChannelService {
     return get(`${prefix}/listJson`, obj, true);
   }
 
+  /** 列表 */
+  static findList (obj) {
+    return get(`${prefix}/findList`, obj, true);
+  }
+
   /** 获取通道 */
   static getChannelConfig (obj) {
     return postAsFormData(`${prefix}/common/channelsconfig`, obj, true);
