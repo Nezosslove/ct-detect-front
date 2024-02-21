@@ -20,12 +20,21 @@
         <el-form-item class="mb--0" prop="date">
           <el-date-picker
             v-model="searchForm.date"
-            type="datetimerange"
-            range-separator="至"
-            start-placeholder="定位时间"
-            end-placeholder="定位时间"
-            value-format="yyyy-MM-dd HH:mm:ss"
+            type="date"
+            placeholder="定位时间"
+            value-format="yyyy-MM-dd"
             clearable
+          />
+        </el-form-item>
+        <el-form-item class="mb--0" prop="time">
+          <el-time-picker
+            is-range
+            v-model="searchForm.time"
+            range-separator="至"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            placeholder="选择时间范围"
+            value-format="HH:mm:ss"
           />
         </el-form-item>
         <el-form-item class="mb--0">
@@ -69,7 +78,9 @@ export default {
       live: true,
       showDialog: false,
       searchForm: {
-        date: []
+        channel: '',
+        date: '',
+        time: ['00:00:00', '23:59:59']
       },
       channelList: []
     };
@@ -141,24 +152,31 @@ export default {
       if (isReset) {
         this.searchForm.channel = '';
         this.searchForm.device = '';
-        this.searchForm.date = [];
+        this.searchForm.date = '';
+        this.searchForm.time = ['00:00:00', '23:59:59'];
+        return;
       }
       this.getGPSConfig();
     },
 
     async getGPSConfig () {
-      const { channel, device, date } = this.searchForm;
+      const { channel, device, date, time } = this.searchForm;
 
       if (!channel) {
         return this.$message.info('请选择通道');
       }
 
+      if (!date) {
+        return this.$message.info('请选择定位时间');
+      }
+
       try {
+        const [start = '00:00:00', end = '23:59:59'] = time;
         const { data } = await EasyCVRChannelService.getGPSConfig({
           channel,
           device,
-          starttime: date[0] || '',
-          endtime: date[1] || ''
+          starttime: date + ' ' + start,
+          endtime: date + ' ' + end
         });
 
         if (data.code === 200) {
