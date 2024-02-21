@@ -371,6 +371,8 @@ export default {
           }
         }
 
+        this.playbackDate = playbackDate;
+
         this.setAxisOptions({
           startPlayTime: playbackDate
         });
@@ -437,10 +439,11 @@ export default {
         /** 当前视频帧pts，单位毫秒ms */
         playerInstance.on('timeUpdate', (ts) => {
           const t = parseInt(ts / 1000);
-          const diff = t - this._playDuration;
+          let diff = t - this._playDuration;
 
           if (diff > 0 && !this.isHandleAxisTime) {
-            this.setAxisRunningPosition(this.currPosition + diff * AxisZoomInfoOptions[this.currZoomLevel].timePer);
+            diff = diff * AxisZoomInfoOptions[this.currZoomLevel].timePer;
+            this.setAxisRunningPosition(this.currPosition + diff);
             this._playDuration = t;
           }
         });
@@ -492,10 +495,13 @@ export default {
       if (!this.live) {
         const { middle } = this.getTimeAxisThreePoint();
 
+        this.isHandleAxisTime = true;
         this.setStartPlayTime(new Date(middle));
         this.updateProgressCanvasSize();
         this.resetAxisRunningPosition();
         this.drawProgress();
+        this.isHandleAxisTime = false;
+        console.log(middle);
       }
     },
 
@@ -922,7 +928,7 @@ export default {
     },
 
     setAxisRunningPosition (value) {
-      this.currPosition = parseInt(AxisZoomInfoOptions[this.currZoomLevel].alignTickMark(value));
+      this.currPosition = AxisZoomInfoOptions[this.currZoomLevel].alignTickMark(value);
       this.drawProgress();
     },
 
@@ -1085,8 +1091,9 @@ export default {
 
     /** 绘制进度 */
     drawProgress () {
-      const { ctx, currPosition, viewWidth, viewHeight, currZoomLevel } = this;
+      const { ctx, viewWidth, viewHeight, currZoomLevel } = this;
       const { itemWidth, divider, timeSpan, fmtTickText } = AxisZoomInfoOptions[currZoomLevel];
+      const currPosition = parseInt(this.currPosition);
       let offset = 0;
 
       if (currPosition > 0) {
