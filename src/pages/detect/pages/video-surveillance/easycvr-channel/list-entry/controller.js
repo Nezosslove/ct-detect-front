@@ -110,7 +110,7 @@ export default {
     }
   },
   mounted () {
-    this.init();
+    this.getChannelConfig();
   },
   methods: {
     init () {
@@ -223,9 +223,10 @@ export default {
 
         if (data.code === 200) {
           this.$message.success('操作成功');
-          this.init();
         }
-      } catch (e) {}
+      } catch (e) {} finally {
+        this.init();
+      }
     },
     doRemove (selection) {
       this.$confirm('此操作将永久删除被选中的数据, 是否继续?', '提示', {
