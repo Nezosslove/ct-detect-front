@@ -112,6 +112,9 @@ export default {
   mounted () {
     this.getChannelConfig();
   },
+  beforeDestroy () {
+    clearInterval(this.channelConfigTimer);
+  },
   methods: {
     init () {
       this.$refs.proxyTable.fetch({ currentPage: 1 });
@@ -223,6 +226,10 @@ export default {
 
         if (data.code === 200) {
           this.$message.success('操作成功');
+
+          this.channelConfigTimer = setInterval(() => {
+            this.getChannelConfig();
+          }, 1000 * 60 * 10);
         }
       } catch (e) {} finally {
         this.init();
