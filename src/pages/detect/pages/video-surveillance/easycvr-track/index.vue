@@ -265,7 +265,7 @@ export default {
             evt.originalEvent && evt.originalEvent.preventDefault();
             infoWin.setContent(`
               <div style="font-size: 14px; line-height: 24px;">
-                <div>定位时间：2023-15-10 15:00:25</div>
+                <div>定位时间：${item.createdAt}</div>
                 <div>经度：${item.longitude}</div>
                 <div>纬度：${item.latitude}</div>
                 <span style="color: #2849BB; cursor: pointer;" onclick="_on_map_click_showMonitor(${item.online}, ${index})">查看监控</span>
