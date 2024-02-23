@@ -57,7 +57,7 @@ import { EasyCVRChannelService } from '@/api/video-surveillance/easycvr-channel'
 import { fetchMapSDK } from '@/common/js/fetchMapSDK';
 import MonitorVideoView from '@/components/monitor-video-view';
 
-const ZoomLevel = 9;
+const ZoomLevel = 12;
 
 export default {
   name: 'index',
@@ -207,8 +207,10 @@ export default {
       });
 
       // 创建线对象
-      var line = new this._MapUtil.Polyline(points.map(item => item.point), {
-        color: 'red'
+      const line = new this._MapUtil.Polyline(points.map(item => item.point), {
+        color: 'red',
+        weight: 2,
+        opacity: 0.5
       });
 
       // 向地图上添加线
@@ -216,6 +218,26 @@ export default {
 
       if (points.length) {
         this.setCenterAndZoom(points[0].point);
+
+        // 创建图片对象
+        const icon1 = new this._MapUtil.Icon({
+          iconUrl: '/detect/static/icons/start.png',
+          iconSize: new this._MapUtil.Point(21, 30),
+          iconAnchor: new this._MapUtil.Point(10, 25)
+        });
+
+        const icon2 = new this._MapUtil.Icon({
+          iconUrl: '/detect/static/icons/end.png',
+          iconSize: new this._MapUtil.Point(21, 30),
+          iconAnchor: new this._MapUtil.Point(10, 25)
+        });
+
+        // 向地图上添加自定义标注
+        const marker1 = new this._MapUtil.Marker(points[0].point, { icon: icon1 });
+        const marker2 = new this._MapUtil.Marker(points[points.length - 1].point, { icon: icon2 });
+
+        this._map.addOverLay(marker1);
+        this._map.addOverLay(marker2);
 
         const infoWin = new this._MapUtil.InfoWindow();
 
@@ -227,18 +249,19 @@ export default {
         };
 
         points.forEach((item, index) => {
-          const circle = new this._MapUtil.Circle(item.point, 100, {
+          const circle = new this._MapUtil.Circle(item.point, 0, {
             color: 'red',
-            weight: 3,
+            weight: 12,
             opacity: 1,
             fillColor: '#f5f4ee',
             fillOpacity: 1,
             lineStyle: 'solid'
           });
+
           // 向地图上添加圆
           this._map.addOverLay(circle);
 
-          circle.addEventListener('click', (evt) => {
+          circle.addEventListener('mousedown', (evt) => {
             evt.originalEvent && evt.originalEvent.preventDefault();
             infoWin.setContent(`
               <div style="font-size: 14px; line-height: 24px;">
