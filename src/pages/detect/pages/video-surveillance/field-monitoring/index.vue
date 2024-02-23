@@ -49,7 +49,7 @@ import { FieldMonitoringService } from '@/api/video-surveillance/field-monitorin
 import { fetchMapSDK } from '@/common/js/fetchMapSDK';
 import MonitorVideoView from '@/components/monitor-video-view';
 
-const ZoomLevel = 9;
+const ZoomLevel = 12;
 
 export default {
   name: 'index',
@@ -169,7 +169,7 @@ export default {
 
           let url = `${baseUrl}/static/icons/camera_offline.svg`;
 
-          if (+item.isOnline === 1) {
+          if (+item.online === 1) {
             url = `${baseUrl}/static/icons/camera_online.svg`;
           }
 
