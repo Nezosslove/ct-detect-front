@@ -149,24 +149,21 @@ export default {
       }
     },
 
-    addMonitorMarker () {
+    addMonitorMarker (data) {
       if (!this._map) {
         return;
       }
       this._map.clearOverLays();
 
       const baseUrl = process.env.NODE_ENV === 'development' ? '' : '/detect';
+      const channelManagerList = this.channelManagerList.filter(item => (item.longitude && item.latitude));
 
-      if (this.channelManagerList.length) {
-        const item = this.channelManagerList[0];
+      if (channelManagerList.length) {
+        const item = channelManagerList[0] || data;
 
         this.setCenterAndZoom(item.longitude, item.latitude);
 
-        this.channelManagerList.forEach(item => {
-          if (!item.longitude || !item.latitude) {
-            return;
-          }
-
+        channelManagerList.forEach(item => {
           let url = `${baseUrl}/static/icons/camera_offline.svg`;
 
           if (+item.online === 1) {
@@ -200,7 +197,7 @@ export default {
         realStartDate: data.realStartDate
       };
       this.channelManagerList = Object.freeze(data.easycvrChannelList || []);
-      this.addMonitorMarker();
+      this.addMonitorMarker(data);
       this.showMonitor = true;
     },
 
