@@ -197,6 +197,7 @@ export default {
         this.formData.easycvrChannelList = [];
       }
       this.formData.channelIdList = val;
+      this.formData.channelId = val.map(item => item.channelID).join(',');
     },
     videoSelect (obj) {
       console.log('value', obj);
