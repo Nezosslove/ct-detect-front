@@ -179,7 +179,7 @@ export default {
 
           this._map.addOverLay(marker);
           this._map.addOverLay(new this._MapUtil.Label({
-            text: item.channelName,
+            text: item.name,
             position: marker.getLngLat(),
             offset: new this._MapUtil.Point(-80, -55)
           }));
