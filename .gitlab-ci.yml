@@ -107,6 +107,7 @@ tag-build:
     - npm install -g yarn
     - yarn config set registry http://192.1.80.37:8081/repository/npm-group/
     - yarn config set sass_binary_site http://cdn.npm.taobao.org/dist/node-sass -g
+    - yarn config set ignore-engines true
     - yarn add increase-memory-limit -g
     - yarn install --verbose
     - echo -e '\n========（build）========'
