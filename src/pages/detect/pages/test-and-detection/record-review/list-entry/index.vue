@@ -9,7 +9,7 @@
         @selection-change="onSelectionChange"
       >
         <template v-slot:header>
-          <h3>记录表</h3>
+          <h3 style="margin-bottom: 16px;">记录表</h3>
           <div class="t-layout-inline">
             <div class="t-layout--auto">
               <Authorized include="add" :canIAccess="actionButtons">
@@ -182,6 +182,12 @@ export default {
         sortOrder = 'desc'
       } = query;
       const { taskRegisterId, searchForm } = this;
+
+      if (!taskRegisterId) {
+        this.actionButtons = [];
+        resolve({ data: [], total: 0 });
+        return;
+      }
 
       try {
         const { data } = await api.listJson({
