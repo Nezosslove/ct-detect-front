@@ -84,15 +84,21 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="使用的监控：" prop="jiankon">
-              <ProxyTreeSelect
-                  v-model="formData.jiankon"
-                  :data-source="videoRecorderManagerList"
-                  :disabled="disabled"
-                  :filter="filterTreeNode"
-                  :checkStrictly="true"
-                  @change="videoSelect"
-                  multiple
+              <el-select
+                v-model="formData.jiankon"
+                :disabled="disabled"
+                multiple
+                filterable
+                placeholder="使用的监控"
+                @change="onChannelChange"
+              >
+                <el-option
+                  v-for="type in videoRecorderManagerList"
+                  :label="type.name"
+                  :value="type.channelID"
+                  :key="type.channelID"
                 />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>

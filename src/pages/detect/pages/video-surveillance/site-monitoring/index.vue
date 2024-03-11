@@ -5,20 +5,22 @@
         <el-dropdown @command="handleExpandLevel">
           <span class="el-icon-folder"> 展开</span>
           <el-dropdown-menu slot="dropdown">
-            <el-dropdown-item :command="0">第一级</el-dropdown-item>
-            <el-dropdown-item :command="1">第二级</el-dropdown-item>
+            <el-dropdown-item :command="1">展开到第1级</el-dropdown-item>
+            <el-dropdown-item :command="2">展开到第2级</el-dropdown-item>
+            <el-dropdown-item :command="3">展开到第3级</el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
-        <span class="el-icon-folder-opened ml-16" @click="onExpandAll(false, 2)"> 收起</span>
+        <span class="el-icon-folder-opened ml-16" @click="onCollapseAll"> 收起</span>
       </div>
       <div class="grow" style="overflow: auto;">
-        <ProxyTree
-          ref="proxyTree"
-          :setting="setting"
-          :dataSource="dataSource"
-          transform
-          @click="onNodeClick"
-          @register="onRegister"
+        <el-tree
+          ref="elTree"
+          node-key="id"
+          highlight-current
+          default-expand-all
+          :data="dataSource"
+          :props="defaultProps"
+          @node-click="onNodeClick"
         />
       </div>
     </div>
@@ -29,42 +31,29 @@
         @camera-click="handleCameraClick"
       />
     </div>
-    <ct-dialog
-      title="查看监控"
-      :visible.sync="showDialog"
-      :close-on-click-modal="false"
-      :resizable="false"
-      class="iPlayer-dialog"
-      width="960px"
-      height="650px"
-      @close="onDialogClose"
-    >
-      <div class="flex flex-col" style="height: 100%;">
-        <div class="grow">
-          <Player v-if="rendered" ref="iPlayer" :live="live" style="height: 100%;" />
-        </div>
-        <div class="shrink-0 p-16" style="background-color: #fff;">
-          <ProxyButton v-if="showLiveButton" code="live" @click="handleActions">直播</ProxyButton>
-          <ProxyButton code="playback" @click="handleActions">回放</ProxyButton>
-        </div>
-      </div>
-    </ct-dialog>
+    <MonitorVideoView ref="MonitorVideoView" @close="onVideoClose" />
   </div>
 </template>
 
 <script>
 import MonitoringPlanScene from '@/components/monitoring-plan-scene';
 import { SiteMonitoringService } from '@/api/video-surveillance/site-monitoring';
-import Player from '@/components/player';
+import MonitorVideoView from '@/components/monitor-video-view';
+import { transformTree } from '@/common/js/utils';
 
 export default {
   name: 'index',
   components: {
     MonitoringPlanScene,
-    Player
+    MonitorVideoView
   },
   data () {
     return {
+      defaultProps: {
+        children: 'children',
+        label: 'text',
+        disabled: 'disabled'
+      },
       rendered: true,
       sessionId: '',
       dataSource: [],
@@ -87,17 +76,34 @@ export default {
         const { data } = await SiteMonitoringService.getTree();
 
         if (data.code === 200) {
-          this.dataSource = Object.freeze(data.data.list || []);
+          this.dataSource = Object.freeze(transformTree(data.data.list));
+
+          const getFirstNode = (item) => {
+            if (item) {
+              if (item.children && item.children[0]) {
+                return getFirstNode(item.children[0]);
+              } else {
+                return item.type === 'FloorAreaSetting' ? item.id : null;
+              }
+            }
+            return null;
+          };
 
           setTimeout(() => {
-            const zTreeObj = this.zTreeObj;
+            const elTree = this.$refs.elTree;
 
-            if (zTreeObj && treeNodeId) {
-              const node = zTreeObj.getNodeByParam('id', treeNodeId);
+            if (elTree) {
+              if (!treeNodeId) {
+                treeNodeId = getFirstNode(this.dataSource[0]);
+              }
 
-              if (node) {
-                zTreeObj.selectNode(node);
-                this.onNodeClick(null, null, node);
+              if (treeNodeId) {
+                const node = elTree.getNode(treeNodeId);
+
+                if (node) {
+                  this.$refs.elTree.setCurrentKey(treeNodeId);
+                  this.onNodeClick(null, node);
+                }
               }
             }
           }, 300);
@@ -105,107 +111,90 @@ export default {
       } catch (e) {}
     },
 
-    onCameraSelect (val) {
-      const result = this.cameraTypeList.find(item => item.id === val);
-
-      if (result) {
-        this.videoRecorderManagerId = val;
-        this.videoRecorderManagerName = result.name;
-        this.channelList = result.channelManagerList || [];
-      }
-    },
-
     async getCameraChannelListSet (floorAreaSettingId) {
       try {
         const { data } = await SiteMonitoringService.getCameraChannelListSet({ floorAreaSettingId });
 
         if (data.code === 200) {
-          this.cameras = data.data.tableList || [];
+          const tableList = data.data.tableList || [];
+
+          tableList.forEach(item => {
+            if (item.easycvrChannel) {
+              item.videoRecorderManagerName = item.easycvrChannel.parentDeviceName;
+            }
+          });
+
+          this.cameras = tableList;
         }
       } catch (e) {}
     },
 
     handleExpandLevel (val) {
-      if (!this.zTreeObj) {
+      if (!this.$refs.elTree) {
         return;
       }
 
-      const nodes = this.zTreeObj.getNodes();
+      const level = +val;
 
-      this.zTreeObj.expandAll(false);
-
-      nodes.forEach(item => {
-        this.zTreeObj.expandNode(item);
-
-        if (val === 1) {
-          (item.children || []).forEach(item => {
-            this.zTreeObj.expandNode(item, true);
-          });
+      Object.values(this.$refs.elTree.store.nodesMap).forEach(node => {
+        if (!node.isLeaf) {
+          node.expanded = node.level < level;
         }
       });
     },
 
-    onExpandAll (expand, flag) {
-      if (!this.zTreeObj) {
+    onCollapseAll () {
+      if (!this.$refs.elTree) {
         return;
       }
 
-      if (flag === 1) {
-        this.zTreeObj.expandAll(expand);
-      } else {
-        this.zTreeObj.expandAll(expand);
-      }
+      Object.values(this.$refs.elTree.store.nodesMap).forEach(node => {
+        if (!node.isLeaf) {
+          node.expanded = false;
+        }
+      });
     },
 
-    onNodeClick (evt, treeId, treeNode) {
-      if (treeNode.type === 'FloorAreaSetting') {
-        const parent = treeNode.getParentNode();
+    onNodeClick (data, treeNode) {
+      if (!data) {
+        data = treeNode.data;
+      }
 
-        this.floorAreaSettingId = treeNode.id;
+      if (data.type === 'FloorAreaSetting') {
+        const parent = treeNode.parent.data;
+
+        this.floorAreaSettingId = data.id;
         this.laboratoryManagerId = parent.sourceId;
-        this.sessionId = treeNode.sourceId;
+        this.sessionId = data.sourceId;
         this.getCameraChannelListSet(this.floorAreaSettingId);
       }
-    },
-
-    onRegister (zTreeObj) {
-      this.zTreeObj = zTreeObj;
-    },
-
-    handleActions (type) {
-      this.live = type === 'live';
-
-      this.play();
     },
 
     onDialogClose () {
       //
     },
 
-    play () {
-      const { data } = this._dataCache || {};
-      const record = data.channelManager;
-
-      this.$nextTick(() => {
-        this.$refs.iPlayer.play([{
-          title: `${data.videoRecorderManagerName} ${record.channelName}`,
-          id: record.id
-        }]);
-      });
-    },
-
     handleCameraClick (evt, data) {
-      const record = data.channelManager;
+      const { easycvrChannel } = data;
 
-      this._dataCache = { data };
+      if (!easycvrChannel) {
+        return;
+      }
 
-      this.showLiveButton = +record.isOnline === 1;
-      this.live = this.showLiveButton || false;
-      this.showDialog = true;
+      if (+easycvrChannel.online === 0) {
+        return this.$message.info('通道已离线，无法播放');
+      }
 
       setTimeout(() => {
-        this.play();
+        this.$refs.MonitorVideoView.open([{
+          channelId: easycvrChannel.channelID,
+          deviceId: easycvrChannel.parentDeviceID
+        }]);
       }, 30);
+    },
+
+    onVideoClose () {
+      //
     }
   }
 };

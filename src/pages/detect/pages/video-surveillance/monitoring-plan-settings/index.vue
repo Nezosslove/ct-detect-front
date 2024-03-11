@@ -5,20 +5,22 @@
         <el-dropdown @command="handleExpandLevel">
           <span class="el-icon-folder"> 展开</span>
           <el-dropdown-menu slot="dropdown">
-            <el-dropdown-item :command="0">第一级</el-dropdown-item>
-            <el-dropdown-item :command="1">第二级</el-dropdown-item>
+            <el-dropdown-item :command="1">展开到第1级</el-dropdown-item>
+            <el-dropdown-item :command="2">展开到第2级</el-dropdown-item>
+            <el-dropdown-item :command="3">展开到第3级</el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
-        <span class="el-icon-folder-opened ml-16" @click="onExpandAll(false, 2)"> 收起</span>
+        <span class="el-icon-folder-opened ml-16" @click="onCollapseAll"> 收起</span>
       </div>
       <div class="grow" style="overflow: auto;">
-        <ProxyTree
-          ref="proxyTree"
-          :setting="setting"
-          :dataSource="dataSource"
-          transform
-          @click="onNodeClick"
-          @register="onRegister"
+        <el-tree
+          ref="elTree"
+          node-key="id"
+          highlight-current
+          default-expand-all
+          :data="dataSource"
+          :props="defaultProps"
+          @node-click="onNodeClick"
         />
       </div>
     </div>
@@ -42,7 +44,7 @@
     <div class="flex flex-col shrink-0 ml-16" style="width: 240px;">
       <p class="shrink-0">请选择监控并拖到平面图的正确位置</p>
       <div class="shrink-0">
-        <el-select v-model="cameraId" size="small" placeholder="请选择录像机选择" style="width: 100%;" @change="onCameraSelect">
+        <el-select v-model="cameraId" size="small" filterable placeholder="请选择录像机选择" style="width: 100%;" @change="onCameraSelect">
           <el-option
             v-for="item of cameraTypeList"
             :key="item.id"
@@ -59,7 +61,7 @@
             :draggable="canSave && !item.disabled"
             :class="{ disabled: item.disabled }"
             @dragstart.stop="evt => onDragStart(item, evt)"
-          >{{ item.channelName }}</li>
+          >{{ item.name }}</li>
         </ul>
       </div>
     </div>
@@ -69,6 +71,7 @@
 <script>
 import MonitoringPlanScene from '@/components/monitoring-plan-scene';
 import { MonitoringPlanSettingService } from '@/api/video-surveillance/monitoring-plan-settings';
+import { transformTree } from '@/common/js/utils';
 
 export default {
   name: 'index',
@@ -77,6 +80,11 @@ export default {
   },
   data () {
     return {
+      defaultProps: {
+        children: 'children',
+        label: 'text',
+        disabled: 'disabled'
+      },
       sessionId: '',
       dataSource: [],
       cameras: [],
@@ -101,7 +109,7 @@ export default {
         const { data } = await MonitoringPlanSettingService.getTree();
 
         if (data.code === 200) {
-          this.dataSource = Object.freeze((data.data.list || []).map(item => {
+          this.dataSource = Object.freeze(transformTree((data.data.list || []).map(item => {
             if (item.type === 'FloorAreaSetting') {
               item._text = item.text;
               item.text = `${item._text}（${item.flag}）`;
@@ -109,17 +117,34 @@ export default {
               item._text = item.text;
             }
             return item;
-          }));
+          })));
+
+          const getFirstNode = (item) => {
+            if (item) {
+              if (item.children && item.children[0]) {
+                return getFirstNode(item.children[0]);
+              } else {
+                return item.type === 'FloorAreaSetting' ? item.id : null;
+              }
+            }
+            return null;
+          };
 
           setTimeout(() => {
-            const zTreeObj = this.zTreeObj;
+            const elTree = this.$refs.elTree;
 
-            if (zTreeObj && treeNodeId) {
-              const node = zTreeObj.getNodeByParam('id', treeNodeId);
+            if (elTree) {
+              if (!treeNodeId) {
+                treeNodeId = getFirstNode(this.dataSource[0]);
+              }
 
-              if (node) {
-                zTreeObj.selectNode(node);
-                this.onNodeClick(null, null, node);
+              if (treeNodeId) {
+                const node = elTree.getNode(treeNodeId);
+
+                if (node) {
+                  this.$refs.elTree.setCurrentKey(treeNodeId);
+                  this.onNodeClick(null, node);
+                }
               }
             }
           }, 300);
@@ -132,7 +157,24 @@ export default {
         const { data } = await MonitoringPlanSettingService.getVideoRecorderManager({ laboratoryManagerId });
 
         if (data.code === 200) {
-          this.cameraTypeList = Object.freeze(data.data.list || []);
+          this.cameraTypeList = Object.freeze((data.data.list || []).map(item => {
+            const { parentDeviceID, parentDeviceName, channelList } = item;
+            const channelManagerList = (channelList || []).map(item2 => {
+              return {
+                ...item2,
+                id: item2.channelID,
+                name: item2.name,
+                videoRecorderManagerName: item2.parentDeviceName,
+                channelName: item2.name
+              };
+            });
+
+            return {
+              id: parentDeviceID,
+              name: parentDeviceName,
+              channelManagerList
+            };
+          }));
 
           const idx = this.cameraTypeList.map(item => item.id);
 
@@ -167,55 +209,57 @@ export default {
 
         if (data.code === 200) {
           this.actionButtons = Object.freeze(data.data.operateBtn || []);
-          this.cameras = data.data.tableList || [];
+          const tableList = data.data.tableList || [];
+
+          tableList.forEach(item => {
+            if (item.easycvrChannel) {
+              item.videoRecorderManagerName = item.easycvrChannel.parentDeviceName;
+            }
+          });
+
+          this.cameras = tableList;
         }
       } catch (e) {}
     },
 
     handleExpandLevel (val) {
-      if (!this.zTreeObj) {
+      if (!this.$refs.elTree) {
         return;
       }
 
-      const nodes = this.zTreeObj.getNodes();
+      const level = +val;
 
-      this.zTreeObj.expandAll(false);
-
-      nodes.forEach(item => {
-        this.zTreeObj.expandNode(item);
-
-        if (val === 1) {
-          (item.children || []).forEach(item => {
-            this.zTreeObj.expandNode(item, true);
-          });
+      Object.values(this.$refs.elTree.store.nodesMap).forEach(node => {
+        if (!node.isLeaf) {
+          node.expanded = node.level < level;
         }
       });
     },
 
-    onExpandAll (expand, flag) {
-      if (!this.zTreeObj) {
+    onCollapseAll () {
+      if (!this.$refs.elTree) {
         return;
       }
 
-      if (flag === 1) {
-        this.zTreeObj.expandAll(expand);
-      } else {
-        this.zTreeObj.expandAll(expand);
-      }
+      Object.values(this.$refs.elTree.store.nodesMap).forEach(node => {
+        if (!node.isLeaf) {
+          node.expanded = false;
+        }
+      });
     },
 
-    onNodeClick (evt, treeId, treeNode) {
-      if (treeNode.type === 'FloorAreaSetting') {
-        this.floorAreaSettingId = treeNode.id;
-        this.laboratoryManagerId = treeNode.parentId;
-        this.sessionId = treeNode.sourceId;
+    onNodeClick (data, treeNode) {
+      if (!data) {
+        data = treeNode.data;
+      }
+
+      if (data.type === 'FloorAreaSetting') {
+        this.floorAreaSettingId = data.id;
+        this.laboratoryManagerId = data.parentId;
+        this.sessionId = data.sourceId;
         this.getCameraChannelListSet(this.floorAreaSettingId);
         this.getVideoRecorderManager(this.laboratoryManagerId);
       }
-    },
-
-    onRegister (zTreeObj) {
-      this.zTreeObj = zTreeObj;
     },
 
     async save (formData, callback) {
@@ -275,7 +319,7 @@ export default {
 
       if (index > -1) {
         this.save({
-          channelId: camera.id,
+          easycvrChannelId: camera.id,
           channelName: camera.name,
           floorAreaSettingId: this.floorAreaSettingId,
           laboratoryManagerId: this.laboratoryManagerId,

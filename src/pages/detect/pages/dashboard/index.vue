@@ -77,7 +77,7 @@
                 <span>{{ monitorInfo.name }}</span>
               </div>
               <div class="vs-video__player" style="overflow: hidden;">
-                <Player ref="iPlayer" live :showHeader="false" style="height: 100%;" />
+                <Player ref="iPlayer" :videoInfoList="videoInfoList" live style="height: 100%;" />
               </div>
               <div class="vs-video__list">
                 <div
@@ -92,12 +92,17 @@
                     </span>
                     <span :title="item.channelName">{{ item.channelName }}</span>
                   </header>
-                  <div :class="[
-                    'vs-video__list__item-thumbnail',
-                    playVideoIndex === index && 'is-active',
-                    item.isOnline !== '1' && 'is-offline'
-                  ]">
-                    <span v-if="item.isOnline !== '1'">设备离线</span>
+                  <div
+                    :class="[
+                      'vs-video__list__item-thumbnail',
+                      playVideoIndex === index && 'is-active',
+                      item.online !== '1' && 'is-offline'
+                    ]"
+                    :style="item.snapUrl ? {
+                      'background-image': `url(${item.snapUrl})`
+                    }: {}"
+                  >
+                    <span v-if="item.online !== '1'">设备离线</span>
                   </div>
                 </div>
               </div>
@@ -321,7 +326,8 @@ export default {
       activeRowIndex: 0,
       videoList: [],
       dataReturnRecordList: [],
-      playVideoIndex: 0
+      playVideoIndex: 0,
+      videoInfoList: []
     };
   },
 
@@ -464,8 +470,6 @@ export default {
             labList: null
           }));
 
-          console.log('tableList', tableList);
-
           this.renderMapChart(this.labSourceData);
         }
       } catch (e) {}
@@ -479,7 +483,7 @@ export default {
     /** 视频列表 */
     async getVideoList (lab) {
       const findOnlineVideo = () => {
-        const index = this.videoList.findIndex(item => +item.isOnline === 1);
+        const index = this.videoList.findIndex(item => +item.online === 1);
 
         if (index > -1) {
           this.playVideoIndex = index;
@@ -502,6 +506,11 @@ export default {
 
         if (data.code === 200) {
           lab.labList = data.data.tableList || [];
+
+          lab.labList.forEach(item => {
+            item.channelName = item.name;
+          });
+
           this.videoList = lab.labList;
 
           findOnlineVideo();
@@ -1026,12 +1035,19 @@ export default {
     },
 
     play (record) {
+      if (+record.online === 0) {
+        return this.$message.info('通道已离线，无法播放');
+      }
+
       this.monitorInfo.name = record.channelName;
 
-      this.$nextTick(() => {
-        this.$refs.iPlayer.play([{
-          id: record.id
-        }]);
+      this.videoInfoList = [];
+
+      setTimeout(() => {
+        this.videoInfoList = [{
+          channelId: record.channelID,
+          deviceId: record.parentDeviceID
+        }];
       });
     },
 
