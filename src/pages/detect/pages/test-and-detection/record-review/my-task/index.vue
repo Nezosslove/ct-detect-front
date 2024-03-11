@@ -1,6 +1,6 @@
 <template>
   <div class="t-layout">
-    <h3>我的任务</h3>
+    <h3 style="margin-bottom: 16px;">我的任务</h3>
     <div class="flex" style="margin-bottom: 10px;">
       <el-select
         class="w-full"
@@ -20,7 +20,7 @@
       </el-select>
       <el-input v-model="searchForm.search" size="small" placeholder="搜索" style="margin-left: 8px;" @input="query"/>
     </div>
-    <div class="t-layout--auto">
+    <div class="t-layout--auto" style="font-size: 14px; line-height: 1.57;">
       <el-card
         v-for="task in taskRegisterList"
         class="card-box"
@@ -55,7 +55,7 @@ export default {
       statusList: [],
       activeTaskRegisterID: '',
       searchForm: {
-        status: '',
+        status: '0',
         search: ''
       }
     };
@@ -79,7 +79,12 @@ export default {
         if (data.code === constant.responseCode.OK) {
           this.taskRegisterList = data.data.tableList || [];
           this.statusList = data.data.taskRegisterStatusList || [];
-          this.activeTaskRegisterID = this.taskRegisterList[0].id || '';
+
+          if (this.taskRegisterList[0]) {
+            this.activeTaskRegisterID = this.taskRegisterList[0].id || '';
+          } else {
+            this.activeTaskRegisterID = '';
+          }
         }
       } catch (e) {
         console.log(e);
@@ -95,7 +100,7 @@ export default {
 
 <style scoped lang="scss">
 .card-box {
-  width: 300px;
+  min-width: 300px;
   margin-bottom: 20px;
   cursor: pointer;
 }
