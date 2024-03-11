@@ -38,6 +38,7 @@ job-build:
     - npm install -g yarn
     - yarn config set registry http://192.1.80.37:8081/repository/npm-group/
     - yarn config set sass_binary_site http://cdn.npm.taobao.org/dist/node-sass -g
+    - yarn config set ignore-engines true
     - yarn add increase-memory-limit -g
     - yarn install --verbose
     - echo -e '\n========（build）========'
@@ -113,7 +114,7 @@ tag-build:
     - ls -l /bin | grep sh
     - sed -i "s/shName/bash/" deploy.sh
     - chmod -R 777 deploy.sh
-    - sh deploy.sh "yarnBuild" "192.1.80.36" $COMMIT_TAG "tag" $systemList
+    - sh deploy.sh "yarnBuild" "192.1.80.171" $COMMIT_TAG "tag" $systemList
   artifacts:
     paths:
       - dist
@@ -121,7 +122,7 @@ tag-build:
 
 tag_docker-build:
   before_script:
-    - docker login http://192.1.80.102:5000 -u "admin" -p "chengtai123.com"
+    - docker login http://192.1.80.171:5000 -u "admin" -p "GdCt@413.com"
   variables:
     DOCKER_HOST: tcp://192.1.80.102:2375/
   only:
@@ -136,7 +137,7 @@ tag_docker-build:
     - ls -l /bin | grep sh
     - sed -i "s/shName/bash/" deploy.sh
     - chmod -R 777 deploy.sh
-    - sh deploy.sh "dockerBuild" "192.1.80.102" $COMMIT_TAG "tag" $systemList
+    - sh deploy.sh "dockerBuild" "192.1.80.171" $COMMIT_TAG "tag" $systemList
 
 tag_k8s-deploy:
   when: manual
@@ -152,5 +153,5 @@ tag_k8s-deploy:
     - mkdir -p ~.kube
     - echo ${CI_JOB_KUBE_CONFIG} | base64 -d > ~.kube/config
     - sed -i "s/shName/bash/" deploy.sh
-    - bash deploy.sh "deploy" "192.1.80.102" $COMMIT_TAG "tag" $systemList
+    - bash deploy.sh "deploy" "192.1.80.171" $COMMIT_TAG "tag" $systemList
     - kubectl apply -f ingress

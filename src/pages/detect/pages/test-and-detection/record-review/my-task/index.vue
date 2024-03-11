@@ -1,6 +1,25 @@
 <template>
   <div class="t-layout">
     <h3>我的任务</h3>
+    <div class="flex" style="margin-bottom: 10px;">
+      <el-select
+        class="w-full"
+        v-model="searchForm.status"
+        clearable
+        placeholder="请选择"
+        filterable
+        size="small"
+        @change="query"
+      >
+        <el-option
+          v-for="item in statusList"
+          :key="item.id"
+          :label="item.displayName"
+          :value="item.displayValue"
+        />
+      </el-select>
+      <el-input v-model="searchForm.search" size="small" placeholder="搜索" style="margin-left: 8px;" @input="query"/>
+    </div>
     <div class="t-layout--auto">
       <el-card
         v-for="task in taskRegisterList"
@@ -33,7 +52,12 @@ export default {
   data () {
     return {
       taskRegisterList: [],
-      activeTaskRegisterID: ''
+      statusList: [],
+      activeTaskRegisterID: '',
+      searchForm: {
+        status: '',
+        search: ''
+      }
     };
   },
   mounted () {
@@ -47,14 +71,23 @@ export default {
   methods: {
     async init () {
       try {
-        const { data } = await api.getTaskRegisterList();
+        const { status, search } = this.searchForm;
+        const { data } = await api.getTaskRegisterList({
+          status,
+          search: search.trim()
+        });
         if (data.code === constant.responseCode.OK) {
           this.taskRegisterList = data.data.tableList || [];
+          this.statusList = data.data.taskRegisterStatusList || [];
           this.activeTaskRegisterID = this.taskRegisterList[0].id || '';
         }
       } catch (e) {
         console.log(e);
       }
+    },
+
+    query () {
+      this.init();
     }
   }
 };
