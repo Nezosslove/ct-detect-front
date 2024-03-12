@@ -1,15 +1,17 @@
 <template>
-  <div class="flex" style="height: 100%; min-width: 1200px; min-height: 800px;">
-    <div class="flex flex-col shrink-0" style="width: 240px;">
-      <div class="shrink-0 mb-16 tree-collapse-button-group">
+  <div class="flex" style="height: 100%; min-width: 1000px; min-height: 600px;">
+    <div class="flex flex-col shrink-0" style="width: 320px;">
+      <div v-if="!entry" class="shrink-0 mb-16 tree-collapse-button-group">
         <el-dropdown @command="handleExpandLevel">
           <span class="el-icon-folder"> 展开</span>
           <el-dropdown-menu slot="dropdown">
-            <el-dropdown-item :command="1">第一级</el-dropdown-item>
-            <el-dropdown-item :command="2">第二级</el-dropdown-item>
+            <el-dropdown-item v-for="i in level" :key="i" :command="i">展开到第{{ i }}级</el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
-        <span class="el-icon-folder-opened ml-16" @click="onExpandAll(false)"> 收起</span>
+        <span class="el-icon-folder-opened ml-16" @click="onCollapseAll()"> 收起</span>
+      </div>
+      <div v-if="!entry" class="shrink-0 mb-16 tree-collapse-button-group">
+        <el-input v-model="search" clearable prefix-icon="el-icon-search" size="small" placeholder="搜索" @input="onSearch"/>
       </div>
       <div class="grow" style="overflow: auto;">
         <el-tree
@@ -17,26 +19,30 @@
           node-key="id"
           :data="dataSource"
           :props="defaultProps"
-          default-expand-all
-          :default-expanded-keys="defaultExpandedKeys"
-          :expand-on-click-node="false"
           @node-click="onNodeClick"
         >
           <template v-slot="{ data }">
-            <span :class="['custom-tree-node', data.disabled && 'is-disabled']" :title="data.text">{{ data.text }}</span>
+            <div :class="['custom-tree-node', data.disabled && 'is-disabled']">
+              <span :class="['custom-tree-node__icon', data.isPlaying && 'is-playing']">
+                <svg-icon v-if="data.nodeType === 'directory'" :size="16" icon-class="fold"/>
+                <svg-icon v-else-if="data.nodeType === 'device'" :size="16" icon-class="device"/>
+                <svg-icon v-else :size="16" icon-class="camera"/>
+              </span>
+              <span :class="['custom-tree-node__text']" :title="data.name">{{ data.name }}</span>
+            </div>
           </template>
         </el-tree>
       </div>
     </div>
     <div class="grow" style="overflow: hidden; margin-left: 16px;">
-      <Player ref="iPlayer" :live="false" :iWndowType="2" style="height: 100%;" @destroy-window-item="destroyWindowItem" />
+      <Player ref="iPlayer" :live="false" :windowType="2" :videoInfoList="playList" style="height: 100%;" @player-destroyed="destroyWindowItem" />
     </div>
   </div>
 </template>
 
 <script>
 import Player from '@/components/player';
-import { CameraManagementService } from '@/api/video-surveillance/camera-management';
+import { EasyCVRChannelService } from '@/api/video-surveillance/easycvr-channel';
 import api from '@/api/safe_manage/field_plan/index.js';
 import dataRetrunApi from '@/api/instruments-equipment/data-return-record/index.js';
 
@@ -48,21 +54,24 @@ export default {
 
   props: {
     entry: String,
-    id: String
+    id: String,
+    startPlayTime: String
   },
 
   data () {
-    this.playList = [];
     this.treeItems = [];
 
     return {
       defaultProps: {
-        children: 'channelManagerList',
-        label: 'text',
+        children: 'children',
+        label: 'name',
         disabled: 'disabled'
       },
       dataSource: [],
-      defaultExpandedKeys: []
+      defaultExpandedKeys: [],
+      search: '',
+      level: 1,
+      playList: []
     };
   },
 
@@ -77,182 +86,164 @@ export default {
       } else if (this.entry === 'dataReturn') {
         this.getChannelTree3(this.id);
       } else {
-        this.getChannelTree();
+        this.getGroups();
       }
     },
 
-    async getChannelTree () {
-      this.cacheChannels = {};
-      this.treeItems = [];
-
+    async getGroups () {
       try {
-        const { data } = await CameraManagementService.getChannelTree();
+        const { data } = await EasyCVRChannelService.getGroups({
+          key: this.search
+        });
 
         if (data.code === 200) {
           const { tableList } = data.data;
-          const run = (data, parent) => {
-            if (!data) {
+          const { playList } = this;
+          let level = 1;
+
+          const run = (list, l) => {
+            if (!list) {
               return;
             }
 
-            data.forEach(item => {
-              if (parent) {
-                item.text = item.channelName;
-                item.isChannel = true;
-                this.cacheChannels[item.id] = this.serialize({
-                  ...parent,
-                  id: item.id,
-                  ipAddress: item.ipAddress,
-                  channelCode: item.channelCode,
-                  channelName: item.channelName,
-                  title: `${parent.name} ${item.channelName}`
-                });
-              } else {
-                item.text = item.name;
+            level = Math.max(level, l);
 
-                if (+item.isOnline === 0) {
+            list.forEach(item => {
+              if (item.nodeType === 'device') {
+                if (+item.online === 0) {
+                  item.children = [];
                   item.disabled = true;
-                  item.channelManagerList = [];
                 }
               }
 
-              run(item.channelManagerList, item);
+              if (item.nodeType !== 'directory' && item.nodeType !== 'device') {
+                item.id = `channel_${item.parentDeviceID}_${item.channelID}`;
+                item.disabled = +item.online === 0;
+
+                if (!item.disabled) {
+                  item.isPlaying = !!playList.find(i => i && (i.channelId === item.channelID && i.deviceId === item.parentDeviceID));
+                }
+                item.isChannel = true;
+              } else {
+                item.id = `channel_${item.id}_${item.name}`;
+                item.name = `${item.name}（${item.sum}/在线${item.number}）`;
+
+                run(item.children, l + 1);
+              }
             });
           };
 
-          run(tableList);
+          run(tableList, level);
 
-          this.dataSource = tableList;
+          this.level = level;
+          this.dataSource = tableList || [];
         }
       } catch (e) {}
     },
 
     async getChannelTree2 (id) {
-      this.cacheChannels = {};
-      this.treeItems = [];
-
       try {
         const { data } = await api.getChannelTree({ id });
 
         if (data.code === 200) {
-          const { videoRecorderManagerList } = data.data;
-          const run = (data, parent) => {
-            if (!data) {
+          const { videoRecorderManagerList: tableList } = data.data;
+          const { playList } = this;
+
+          const run = (list) => {
+            if (!list) {
               return;
             }
 
-            data.forEach(item => {
-              if (parent) {
-                item.text = item.channelName;
-                item.isChannel = true;
-                this.cacheChannels[item.id] = this.serialize({
-                  ...parent,
-                  id: item.id,
-                  ipAddress: item.ipAddress,
-                  channelCode: item.channelCode,
-                  channelName: item.channelName,
-                  title: `${parent.name} ${item.channelName}`
-                });
-              } else {
-                item.text = item.name;
+            list.forEach(item => {
+              item.id = `channel_${item.parentDeviceID}_${item.channelID}`;
+              item.disabled = +item.online === 0;
 
-                if (+item.isOnline === 0) {
-                  item.disabled = true;
-                  item.channelManagerList = [];
-                }
+              if (!item.disabled) {
+                item.isPlaying = !!playList.find(i => i && (i.channelId === item.channelID && i.deviceId === item.parentDeviceID));
               }
-
-              run(item.channelManagerList, item);
+              item.isChannel = true;
             });
           };
 
-          run(videoRecorderManagerList);
+          run(tableList);
 
-          this.dataSource = videoRecorderManagerList;
+          this.dataSource = tableList || [];
         }
       } catch (e) {}
     },
 
     async getChannelTree3 (id) {
-      this.cacheChannels = {};
-      this.treeItems = [];
-
       try {
         const { data } = await dataRetrunApi.playback({ id });
 
         if (data.code === 200) {
-          const { videoRecorderManagerList } = data.data;
-          const run = (data, parent) => {
-            if (!data) {
+          const { videoRecorderManagerList: tableList } = data.data;
+          const { playList } = this;
+
+          const run = (list) => {
+            if (!list) {
               return;
             }
 
-            data.forEach(item => {
-              if (parent) {
-                item.text = item.channelName;
-                item.isChannel = true;
-                this.cacheChannels[item.id] = this.serialize({
-                  ...parent,
-                  id: item.id,
-                  ipAddress: item.ipAddress,
-                  channelCode: item.channelCode,
-                  channelName: item.channelName,
-                  title: `${parent.name} ${item.channelName}`
-                });
-              } else {
-                item.text = item.name;
+            list.forEach(item => {
+              item.id = `channel_${item.parentDeviceID}_${item.channelID}`;
+              item.disabled = +item.online === 0;
 
-                if (+item.isOnline === 0) {
-                  item.channelManagerList = [];
-                }
+              if (!item.disabled) {
+                item.isPlaying = !!playList.find(i => i && (i.channelId === item.channelID && i.deviceId === item.parentDeviceID));
               }
-
-              if (+item.isOnline === 0) {
-                item.disabled = true;
-              }
-
-              run(item.channelManagerList, item);
+              item.isChannel = true;
             });
           };
 
-          run(videoRecorderManagerList);
+          run(tableList);
 
-          this.dataSource = videoRecorderManagerList;
+          this.dataSource = tableList || [];
         }
       } catch (e) {}
     },
 
-    onNodeClick (data, node, treeItem) {
-      if (data.isChannel) {
-        this.put(data, treeItem);
-      }
+    onSearch () {
+      this.getGroups();
     },
 
-    put (data, treeItem) {
-      const config = this.cacheChannels[data.id];
+    onNodeClick (data) {
+      if (data.isChannel && +data.online === 0) {
+        return this.$message.info('通道已离线，无法播放');
+      }
 
-      if (!config || this.playList.filter(item => item).length > 3 || this.playList.some(item => item && item.id === data.id)) {
+      const _playList = this.playList.filter(item => item);
+
+      if (_playList.length === 4) {
+        return this.$message.info('分屏已满');
+      }
+
+      if (!data.isChannel || data.isPlaying || _playList.find(item => item.channelId === data.channelID && item.deviceId === data.parentDeviceID)) {
         return;
       }
 
+      this.put(data);
+    },
+
+    put (data) {
       const index = this.playList.findIndex(item => item === null);
+      const config = {
+        channelId: data.channelID,
+        deviceId: data.parentDeviceID,
+        startPlayTime: this.startPlayTime || ''
+      };
+
+      data.isPlaying = true;
 
       if (index > -1) {
-        this.playList[index] = config;
+        this.$set(this.playList, index, config);
+        this.treeItems[index] = data;
       } else {
         this.playList.push(config);
+        this.treeItems.push(data);
       }
 
-      this.play(this.playList);
-
-      const el = treeItem.$el.querySelector('.el-tree-node__content');
-
-      this.treeItems.push({
-        id: config.id,
-        el: treeItem
-      });
-
-      el.classList.add('selected-tree-node');
+      // this.play(this.playList);
     },
 
     serialize (record) {
@@ -268,68 +259,33 @@ export default {
       }
 
       const level = +val;
-      const nodes = this.$refs.elTree.store._getAllNodes();
 
-      nodes.forEach(item => {
-        if (item.childNodes.length && item.level > level + 1) {
-          item.collapse();
-        }
-      });
-
-      nodes.forEach(item => {
-        if (item.level === level) {
-          if (item.parent) {
-            item.parent.expand();
-          }
-
-          if (item.childNodes.length) {
-            item.expand();
-          }
+      Object.values(this.$refs.elTree.store.nodesMap).forEach(node => {
+        if (!node.isLeaf) {
+          node.expanded = node.level < level;
         }
       });
     },
 
-    onExpandAll (expand) {
+    onCollapseAll () {
       if (!this.$refs.elTree) {
         return;
       }
-      const nodes = this.$refs.elTree.store._getAllNodes();
 
-      if (expand) {
-        nodes.forEach(item => {
-          if (item.childNodes.length) {
-            item.expand();
-          }
-        });
-      } else {
-        nodes.forEach(item => {
-          if (item.childNodes.length) {
-            item.collapse();
-          }
-        });
-      }
-    },
-
-    play (playList) {
-      this.$nextTick(() => {
-        this.$refs.iPlayer.play(playList);
+      Object.values(this.$refs.elTree.store.nodesMap).forEach(node => {
+        if (!node.isLeaf) {
+          node.expanded = false;
+        }
       });
     },
 
-    destroyWindowItem ({ id }) {
-      const index = this.playList.findIndex(item => item && item.id === id);
-      const resultIndex = this.treeItems.findIndex(item => item.id === id);
+    destroyWindowItem (windowIndex) {
+      this.$set(this.playList, windowIndex, null);
 
-      if (index > -1) {
-        this.playList[index] = null;
+      if (this.treeItems[windowIndex]) {
+        this.treeItems[windowIndex].isPlaying = false;
       }
-
-      if (resultIndex > -1) {
-        const treeItem = this.treeItems[resultIndex].el;
-
-        treeItem.$el.querySelector('.el-tree-node__content').classList.remove('selected-tree-node');
-        this.treeItems.splice(resultIndex, 1);
-      }
+      this.treeItems[windowIndex] = null;
     }
   }
 };
@@ -337,19 +293,41 @@ export default {
 
 <style lang="scss">
 .custom-tree-node {
+  display: flex;
+  align-items: center;
   flex: 1;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 
   &.is-disabled {
     opacity: .5;
     cursor: not-allowed;
   }
-}
 
-.selected-tree-node {
-  color: #fff !important;
-  background-color: var(--t-color-primary) !important;
+  svg {
+    flex-shrink: 0;
+  }
+
+  &__icon {
+    position: relative;
+
+    &.is-playing::after {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 8px;
+      height: 8px;
+      background-color: #36ab36;
+      content: "";
+      border-radius: 50%;
+    }
+  }
+
+  &__text {
+    flex-grow: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    margin-left: 6px;
+  }
 }
 </style>
