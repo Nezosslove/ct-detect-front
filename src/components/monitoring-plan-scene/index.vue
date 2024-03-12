@@ -170,20 +170,20 @@ export default {
     },
 
     setCameraSize (camera, { x, y }, { width, height }) {
-      if (x < 30) {
-        x = 30;
+      if (x < 0) {
+        x = 0;
       }
 
-      if (x + 70 > width) {
-        x = width - 70;
+      if (x + 40 > width) {
+        x = width - 40;
       }
 
       if (y < 0) {
         y = 0;
       }
 
-      if (y + 80 > height) {
-        y = height - 80;
+      if (y + 50 > height) {
+        y = height - 50;
       }
 
       camera.x = x;
@@ -269,6 +269,8 @@ export default {
   render (h) {
     const { editable, planURL } = this;
     const cameraRenderer = this.localCameras.map(item => {
+      const title = `${item.videoRecorderManagerName} ${item.channelName}`;
+
       return (
         <span
           key={item.id}
@@ -276,12 +278,12 @@ export default {
           style={{
             transform: `translate(${item.x}px, ${item.y}px)`
           }}
+          title={title}
           onClick={evt => this.onClick(evt, item)}
         >
-          <svg-icon size={40} icon-class={editable ? 'camera_default' : CameraStatus[item.isOnline] || 'camera_default'} onMousedown={evt => this.onDrag(item, evt)}/>
+          <svg-icon size={32} title={title} icon-class={editable ? 'camera_default' : CameraStatus[item.isOnline] || 'camera_default'} onMousedown={evt => this.onDrag(item, evt)}/>
           {editable && <i class="camera-element__remove el-icon-circle-close" title="删除" onClick={evt => this.remove(item, evt)}></i>}
-          <span class="camera-element__title" title={`${item.videoRecorderManagerName} ${item.channelName}`}>
-            {item.videoRecorderManagerName} <br/>
+          <span class="camera-element__title">
             {item.channelName}
           </span>
         </span>
@@ -332,8 +334,8 @@ export default {
     top: 0;
     left: 0;
     display: block;
-    width: 40px;
-    height: 40px;
+    width: 32px;
+    height: 32px;
 
     .svg-icon {
       cursor: pointer;
@@ -355,7 +357,7 @@ export default {
       top: 100%;
       left: 0;
       width: 100px;
-      line-height: 1.4;
+      line-height: 1.3;
       font-size: 12px;
       text-align: center;
       display: -webkit-box;
@@ -363,13 +365,12 @@ export default {
       text-overflow: ellipsis;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
-      border: 1px solid #000;
-      background-color: #fff;
-      margin-top: 4px;
-      margin-left: -30px;
-      border-radius: 4px;
+      color: #d57c08;
+      font-weight: bold;
+      margin-left: -40px;
       box-sizing: border-box;
       user-select: none;
+      text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff;
     }
   }
 }
