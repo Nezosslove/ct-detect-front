@@ -23,7 +23,8 @@ export default {
       userTree: [],
       roleTree: [],
 
-      token: null
+      token: null,
+      timer: null
     };
   },
   computed: {
@@ -69,6 +70,9 @@ export default {
   async created () {
     this.init(this.params);
     await this.getToken();
+  },
+  beforeDestroy () {
+    clearInterval(this.timer);
   },
   methods: {
     init ({ action, record } = {}) {
@@ -193,9 +197,13 @@ export default {
 
     onUploadSuccess (data) {
       // 成功回调比更新 sessionId 的早，需要延迟
-      setTimeout(async () => {
+      // setTimeout(async () => {
+      //   await this.getPreviewUrl(this.formData.sessionId);
+      // }, 100);
+
+      this.timer = setInterval(async () => {
         await this.getPreviewUrl(this.formData.sessionId);
-      }, 100);
+      }, 1000);
     },
     // 获取链接需要的
     async getToken () {
@@ -208,6 +216,7 @@ export default {
       if (sessionId) {
         const { data } = await api.getPreviewUrl({ dt: this.token, sessionId }, true);
         if (data.code === 200) {
+          clearInterval(this.timer);
           this.$set(this.formData, 'downloadLink', data.data.url || '');
           // this.formData.downloadLink = data.data.url || '';
           console.log('this.formData.downloadLink', this.formData.downloadLink);
