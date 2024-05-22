@@ -113,6 +113,9 @@
                   prop="partName"
                   label="部件"
                 >
+                  <template v-slot:header>
+                    <i style="color: red;">* </i>部件
+                  </template>
                   <template v-slot="scope">
                     <el-form-item v-if="!scope.row.isRowCreate" :prop="`inspectionReportDetailList.${scope.$index}.partName`" :rules="[$validate.RequiredChange]">
                       <el-select
@@ -138,6 +141,9 @@
                   prop="componentName"
                   label="构件名称"
                 >
+                  <template v-slot:header>
+                    <i style="color: red;">* </i>构件名称
+                  </template>
                   <template v-slot="scope">
                     <el-form-item v-if="!scope.row.isRowCreate" :prop="`inspectionReportDetailList.${scope.$index}.componentName`" :rules="[$validate.Required]">
                       <el-input
