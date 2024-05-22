@@ -1,4 +1,4 @@
-import { get, postAsRequestBody, fetchBlob } from '@/common/js/httpMethods';
+import { get, postAsRequestBody, postAsFormData } from '@/common/js/httpMethods';
 import constant from '@/common/js/constant';
 
 const prefix = `${constant.systemCode.back}/testdetect/inspectionreport`;
@@ -26,5 +26,5 @@ export default {
   save: obj => postAsRequestBody(`${prefix}/save`, obj, true),
 
   /** 导出 */
-  export: obj => fetchBlob(`${prefix}/export`, obj, true)
+  export: obj => postAsFormData(`${prefix}/export`, obj, true)
 };
