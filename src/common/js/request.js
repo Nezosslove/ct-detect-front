@@ -24,7 +24,7 @@ let refreshAPI = [];
  */
 const service = axios.create({
   baseURL, // api base_url
-  timeout: 40000 // 请求超时时间
+  timeout: 2 * 60 * 1000 // 请求超时时间
 });
 /**
  * access_token过期后通过refresh_token获取新的access_token
