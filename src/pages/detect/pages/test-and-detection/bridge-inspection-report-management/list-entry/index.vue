@@ -52,14 +52,14 @@
         </el-form>
       </template>
       <template v-slot:actions="{ row }">
-        <Authorized include="edit" :canIAccess="['edit']">
+        <Authorized include="edit" :canIAccess="row.showTableBtns">
           <ProxyButton :code="$ActionTypes.EDIT" type="text" @click="action => handleActions(action, row)" />
         </Authorized>
-        <Authorized include="show" :canIAccess="row.showTableBtns">
-          <ProxyButton code="$ActionTypes.SHOW" text="重新生成" type="text" @click="action => handleActions(action, row)" />
+        <Authorized include="generate" :canIAccess="row.showTableBtns">
+          <ProxyButton code="generate" text="重新生成" type="text" @click="action => handleActions(action, row)" />
         </Authorized>
-        <Authorized include="add" :canIAccess="['add']">
-          <ProxyButton code="export" text="下载报告" type="text" @click="action => handleActions(action, row)" />
+        <Authorized include="downLoad" :canIAccess="row.showTableBtns">
+          <ProxyButton code="downLoad" text="下载报告" type="text" @click="action => handleActions(action, row)" />
         </Authorized>
       </template>
     </ProxyTable>

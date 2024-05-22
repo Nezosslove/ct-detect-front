@@ -1,5 +1,6 @@
 import api from '@/api/test-and-detection/bridge-inspection-report-management';
-import { downloadBlob } from '@/common/js/utils';
+import uploadAPI from '@/api/upload';
+import { downloadByURL } from '@/common/js/utils';
 
 export default {
   data () {
@@ -96,11 +97,11 @@ export default {
         case $ActionTypes.EDIT:
           this.$emit('dispatch', { action, record });
           break;
-        case $ActionTypes.IMPORT:
-          this.doImport();
-          break;
-        case 'export':
+        case 'downLoad':
           this.doExport(record);
+          break;
+        case 'generate':
+          this.genReport(record);
           break;
         case $ActionTypes.REMOVE:
           this.doRemove(this.selection);
@@ -143,14 +144,15 @@ export default {
     onSelectionChange (val) {
       this.selection = val.map(item => item.id);
     },
-    async doExport (record) {
+    async genReport (record) {
       try {
-        const { data } = await api.export({
+        await api.export({
           id: record.id
         });
-
-        downloadBlob(`${record.name}.docx`, data);
       } catch (e) {}
+    },
+    async doExport (record) {
+      this.getFileURL(record.sessionId);
     },
     doQuery () {
       this.init();
@@ -178,6 +180,20 @@ export default {
           this.$message.error(data.msg);
         }
       }).catch((e) => {});
+    },
+
+    getFileURL (sessionId) {
+      uploadAPI.findBySessionId({ sessionId }).then(({ data }) => {
+        if (data.code === this.$constant.responseCode.OK) {
+          const list = data.data;
+
+          list[0] && uploadAPI.getPreviewUrl({ attachmentId: list[0].id }).then(({ data }) => {
+            if (data.code === this.$constant.responseCode.OK) {
+              downloadByURL(data.data.url, list[0].originalFileName);
+            }
+          });
+        }
+      });
     }
   }
 };
