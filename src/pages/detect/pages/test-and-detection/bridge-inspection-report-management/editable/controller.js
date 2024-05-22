@@ -1,4 +1,4 @@
-import api from '@/api/test-and-detection/instrument';
+import api from '@/api/test-and-detection/bridge-inspection-report-management';
 import { validateRequired } from '@/common/js/shared';
 
 export default {
@@ -11,46 +11,35 @@ export default {
   data () {
     return {
       disabled: true,
-      formData: {},
+      formData: {
+        inspectionReportDetailList: []
+      },
       isLoading: false,
-      deptList: []
+      projectRegisterList: [],
+      taskRegisterList: [],
+      bridgeInfoList: [],
+      partNameList: []
     };
   },
   computed: {
-    isShowAction ({ params, $ActionTypes }) {
-      return params && params.action === $ActionTypes.SHOW;
-    },
     rules () {
       return {
         name: [
           validateRequired()
         ],
-        code: [
-          validateRequired(),
-          {
-            required: true,
-            validator: this.validateCode,
-            message: '该编号已存在',
-            trigger: 'blur'
-          }
+        projectId: [
+          validateRequired('change')
         ],
-        deptId: [
+        taskRegisterId: [
+          validateRequired('change')
+        ],
+        taskId: [
           validateRequired('change')
         ]
       };
-    },
-    enableCancelButton ({ currentStep }) {
-      return currentStep === 1;
-    },
-    enableSaveButton ({ currentStep, disabled }) {
-      return currentStep === 3 && !disabled;
-    },
-    enableCloseButton ({ currentStep, disabled }) {
-      return currentStep === 3 && disabled;
     }
   },
   created () {
-    this.getTree();
     this.init(this.params);
   },
   methods: {
@@ -69,20 +58,108 @@ export default {
           break;
       }
     },
-    async getTree () {
+    async getListTaskRegister (projectId) {
       try {
-        const { data } = await api.getTree();
+        const { data } = await api.listTaskRegister({
+          pageNum: 1,
+          pageSize: 10000,
+          projectId,
+          sort: 'createDate',
+          direction: 'desc'
+        });
 
         if (data.code === 200) {
-          this.deptList = data.data.tableList;
+          this.taskRegisterList = Object.freeze(data.data.tableList || []);
         }
       } catch (e) {}
     },
-    fmtResult (result) {
-      const { entity } = result;
+
+    /** 项目变化 */
+    handleProjectChange (val) {
+      let result = null;
+
+      if (val) {
+        result = this.projectRegisterList.find(item => item.id === val);
+      }
+
+      this.formData.projectName = result ? result.projectName : '';
+      this.$set(this.formData, 'taskRegisterId', []);
+
+      this.taskRegisterList = [];
+      this.bridgeInfoList = [];
+      this.$set(this.formData, 'taskId', '');
+      this.getListTaskRegister(val);
+    },
+
+    setBridgeInfoList (taskRegisterIdx) {
+      this.bridgeInfoList = this.taskRegisterList.filter(item => taskRegisterIdx.includes(item.id));
+    },
+
+    /** 任务变化 */
+    handleTaskChange (val) {
+      this.setBridgeInfoList(val || []);
+      this.formData.taskRegisterName = this.bridgeInfoList.map(item => item.taskRegisterName).join(',');
+      this.$set(this.formData, 'taskId', '');
+    },
+
+    /** 桥梁基本状况变化 */
+    handleBridgeInfoChange (val) {
+      let result = null;
+
+      if (val) {
+        result = this.bridgeInfoList.find(item => item.id === val);
+      }
+
+      this.formData.bridgeInfoName = result ? result.taskRegisterName : '';
+    },
+
+    async fmtResult (result) {
+      const { entity, projectRegisterList, partName } = result;
+
+      this.projectRegisterList = Object.freeze(projectRegisterList || []);
+      this.partNameList = Object.freeze(partName || []);
+
+      if (entity.taskRegisterId) {
+        entity.taskRegisterId = entity.taskRegisterId.split(',');
+      } else {
+        entity.taskRegisterId = [];
+      }
+
+      if (!entity.inspectionReportDetailList) {
+        entity.inspectionReportDetailList = [];
+      }
+
+      entity.inspectionReportDetailList.push({
+        isRowCreate: true
+      });
+
+      if (entity.projectId) {
+        await this.getListTaskRegister(entity.projectId);
+
+        if (entity.taskRegisterId.length) {
+          this.setBridgeInfoList(entity.taskRegisterId);
+        }
+      }
 
       this.formData = entity;
+
+      this.$nextTick(() => {
+        this.$refs.elForm.clearValidate();
+      });
     },
+
+    handleRowCreate () {
+      const inspectionReportDetailList = this.formData.inspectionReportDetailList;
+
+      inspectionReportDetailList.splice(inspectionReportDetailList.length - 1, 0, {});
+    },
+
+    handleRowRemove (index) {
+      const inspectionReportDetailList = this.formData.inspectionReportDetailList;
+
+      inspectionReportDetailList.splice(index, 1);
+    },
+
     async doShow ({ id }) {
       try {
         const { data } = await api.show({ id });
@@ -117,7 +194,18 @@ export default {
         if (valid) {
           this.isLoading = true;
 
-          const { data } = await api.save(this.formData);
+          const { taskRegisterId, inspectionReportDetailList } = this.formData;
+
+          const { data } = await api.save({
+            ...this.formData,
+            taskRegisterId: taskRegisterId ? taskRegisterId.join(',') : taskRegisterId,
+            inspectionReportDetailList: inspectionReportDetailList.filter(item => !item.isRowCreate).map((item, index) => {
+              return {
+                ...item,
+                sortOrder: index + 1
+              }
+            })
+          });
 
           if (data.code === 200) {
             this.$message.success('保存成功!');
@@ -130,25 +218,6 @@ export default {
           this.isLoading = false;
         }
       });
-    },
-    onChange (nodes) {
-      this.selectedNodes = Object.freeze(nodes);
-    },
-    async validateCode (rule, value, callback) {
-      try {
-        const { data } = await api.validateCode({ id: this.formData.id, code: value });
-
-        if (data.code === 200) {
-          if (data.data) {
-            callback();
-          } else {
-            callback(new Error(rule.message));
-          }
-        }
-      } catch (e) {}
-    },
-    filterTreeNode () {
-      return true;
     }
   }
 };

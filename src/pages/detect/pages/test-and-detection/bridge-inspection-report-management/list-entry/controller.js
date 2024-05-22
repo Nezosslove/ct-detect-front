@@ -1,4 +1,4 @@
-import api from '@/api/test-and-detection/instrument';
+import api from '@/api/test-and-detection/bridge-inspection-report-management';
 import { downloadBlob } from '@/common/js/utils';
 
 export default {
@@ -14,30 +14,19 @@ export default {
           type: 'index'
         },
         {
-          prop: 'code',
-          label: '设备编号',
-          minWidth: 160,
-          sortable: true
-        },
-        {
           prop: 'name',
-          label: '设备名称',
-          minWidth: 160
-        },
-        {
-          prop: 'brandModel',
-          label: '品牌型号',
-          minWidth: 160
-        },
-        {
-          prop: 'purchasingDate',
-          label: '购买日期',
+          label: '报告名称',
           minWidth: 160,
           sortable: true
         },
         {
-          prop: 'deptName',
-          label: '所属机构',
+          prop: 'projectName',
+          label: '项目名称',
+          minWidth: 160
+        },
+        {
+          prop: 'status',
+          label: '报告生成状态',
           minWidth: 160
         },
         {
@@ -67,24 +56,19 @@ export default {
           label: '操作',
           align: 'right',
           fixed: 'right',
-          width: 110,
+          width: 220,
           useSlot: true
         }
       ]),
       actionButtons: [],
       record: {},
+      statusList: [],
       searchForm: {
         name: '',
-        code: '',
-        brandModel: '',
-        deptName: ''
+        projectName: '',
+        status: []
       },
-      selection: [],
-      showDialog: false,
-      file: null,
-      fileValue: '',
-      importResult: null,
-      dialogTitle: ''
+      selection: []
     };
   },
   computed: {
@@ -115,8 +99,8 @@ export default {
         case $ActionTypes.IMPORT:
           this.doImport();
           break;
-        case $ActionTypes.EXPORT:
-          this.doExport();
+        case 'export':
+          this.doExport(record);
           break;
         case $ActionTypes.REMOVE:
           this.doRemove(this.selection);
@@ -137,98 +121,35 @@ export default {
         sortOrder = 'desc'
       } = query;
 
-      this.sortColumn = sortColumn;
-      this.sortOrder = sortOrder;
-
       try {
         const { data } = await api.listJson({
           pageSize,
           pageNum,
-          sort: sortColumn,
-          direction: sortOrder,
-          ...this.searchForm
+          sort: sortOrder ? sortColumn : 'createDate',
+          direction: sortOrder || 'desc',
+          ...this.searchForm,
+          status: this.searchForm.status.join(',')
         });
 
         if (data.code === 200) {
-          const { operateBtn, tableList } = data.data;
+          const { operateBtn, tableList, statusList } = data.data;
 
           this.actionButtons = Object.freeze(operateBtn || []);
+          this.statusList = Object.freeze(statusList || []);
           resolve({ data: Object.freeze(tableList), total: data.total });
         }
       } catch (e) {}
     },
-    async downloadTemplate () {
-      try {
-        const { data } = await api.getPublicURL({
-          id: '8a7482ed813cbc760181b293e6bf0014'
-        });
-
-        if (data.code === 200) {
-          window.open(data.data);
-        }
-      } catch (e) {}
-    },
-    handleFileChange (e) {
-      const file = e.target.files[0];
-
-      if (!/.(xls|xlsx)$/.test(file.name)) {
-        return this.$message.warning('请上传.xls或.xlsx格式文件！');
-      }
-
-      this.file = e.target.files[0];
-
-      this.doSaveFile(file);
-
-      e.target.value = '';
-    },
-    onFileDelete () {
-      this.file = null;
-      this.fileValue = '';
-    },
-    async doSaveFile (file) {
-      if (!file) {
-        return this.$message.warning('请上传文件！');
-      }
-
-      const formData = new FormData();
-
-      formData.append('files', file);
-
-      const { data } = await api.import(formData);
-
-      if (data.code === 200) {
-        this.showDialog = true;
-        this.importResult = Object.freeze(data.data.entity);
-        this.$message.success('保存成功！');
-        this.init();
-      } else {
-        this.$message.error(data.msg);
-      }
-    },
     onSelectionChange (val) {
       this.selection = val.map(item => item.id);
     },
-    doImport () {
-      this.importResult = null;
-      // this.dialogTitle = '导入';
-      // this.file = null;
-      // this.fileValue = '';
-      // this.importResult = null;
-      // this.showDialog = true;
-      this.$refs.file.click();
-    },
-    async doExport () {
-      const { sortColumn, sortOrder, searchForm } = this;
-
+    async doExport (record) {
       try {
-        const { headers, data } = await api.export({
-          sort: sortColumn,
-          direction: sortOrder,
-          listGridColumnInfo: 'createBy,name,code',
-          ...searchForm
+        const { data } = await api.export({
+          id: record.id
         });
 
-        downloadBlob(headers.filename, data);
+        downloadBlob(`${record.name}.docx`, data);
       } catch (e) {}
     },
     doQuery () {
@@ -257,9 +178,6 @@ export default {
           this.$message.error(data.msg);
         }
       }).catch((e) => {});
-    },
-    onDialogClose () {
-      this.importResult = null;
     }
   }
 };
