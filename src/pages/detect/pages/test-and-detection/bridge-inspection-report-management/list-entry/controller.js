@@ -145,11 +145,17 @@ export default {
       this.selection = val.map(item => item.id);
     },
     async genReport (record) {
-      try {
-        await api.export({
-          id: record.id
-        });
-      } catch (e) {}
+      this.$confirm('确定重新生成, 是否继续?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        try {
+          await api.export({
+            id: record.id
+          });
+        } catch (e) {}
+      }).catch((e) => {});
     },
     async doExport (record) {
       this.getFileURL(record.sessionId);
