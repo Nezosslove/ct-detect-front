@@ -160,6 +160,14 @@ export default {
       inspectionReportDetailList.splice(index, 1);
     },
 
+    async genReport (record) {
+      try {
+        await api.export({
+          id: record.id
+        });
+      } catch (e) {}
+    },
+
     async doShow ({ id }) {
       try {
         const { data } = await api.show({ id });
@@ -203,12 +211,13 @@ export default {
               return {
                 ...item,
                 sortOrder: index + 1
-              }
+              };
             })
           });
 
           if (data.code === 200) {
             this.$message.success('保存成功!');
+            this.genReport(data.data.entity);
             this.$emit('after-save');
           } else {
             this.$message.error(data.msg);

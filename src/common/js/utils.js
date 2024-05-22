@@ -406,6 +406,25 @@ export function downloadFile (item) {
   });
 }
 
+export function downloadByURL (url, filename) {
+  const link = document.createElement('a');
+
+  link.style.display = 'none';
+  link.href = url;
+  link.setAttribute('download', decodeURI(filename));
+  document.body.appendChild(link);
+
+  if (document.all) {
+    link.click();
+  } else {
+    const evt = document.createEvent('MouseEvents');
+    evt.initEvent('click', true, true);
+    link.dispatchEvent(evt);
+  }
+
+  document.body.removeChild(link);
+}
+
 export function downloadBlob (filename, blob) {
   const url = window.URL.createObjectURL(blob);
   const link = document.createElement('a');
