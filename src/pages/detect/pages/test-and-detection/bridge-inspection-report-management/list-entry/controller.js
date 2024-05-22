@@ -151,9 +151,18 @@ export default {
         type: 'warning'
       }).then(async () => {
         try {
-          await api.export({
+          const { data } = await api.export({
             id: record.id
           });
+
+          console.log(data);
+
+          if (data.code === 200) {
+            clearTimeout(this._timer);
+            this._timer = setTimeout(() => {
+              this.$refs.proxyTable.fetch();
+            }, 3 * 1000);
+          }
         } catch (e) {}
       }).catch((e) => {});
     },
