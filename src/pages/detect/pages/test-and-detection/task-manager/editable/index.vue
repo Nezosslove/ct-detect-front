@@ -2223,6 +2223,7 @@ export default {
 
       const formData = new FormData();
       formData.append('multipartFile', this.file);
+      formData.append('taskRegisterId', this.formData.id);
 
       const { data } = await api.importBridge(formData);
       if (data.code === 200) {
